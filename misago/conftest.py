@@ -1,3 +1,4 @@
+# ruff: noqa: F811
 import os
 import random
 from datetime import timedelta
@@ -697,7 +698,11 @@ def private_thread_user_reply(thread_reply_factory, private_thread, user):
 
 @pytest.fixture
 def user_private_thread(
-    thread_factory, private_threads_category, user, other_user, moderator
+    thread_factory,
+    private_threads_category,
+    user,
+    other_user,
+    moderator,
 ):
     thread = thread_factory(
         private_threads_category,
@@ -716,7 +721,11 @@ def user_private_thread(
 
 @pytest.fixture
 def other_user_private_thread(
-    thread_factory, private_threads_category, user, other_user, moderator
+    thread_factory,
+    private_threads_category,
+    user,
+    other_user,
+    moderator,
 ):
     thread = thread_factory(
         private_threads_category,
