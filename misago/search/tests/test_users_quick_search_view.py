@@ -43,22 +43,13 @@ def test_users_quick_search_view_returns_error_403_if_user_cant_search_users(
     assert json.loads(response.content) == {"error": "You can't search for users."}
 
 
-def test_users_quick_search_view_shows_error_403_is_query_is_missing(user_client):
+def test_users_quick_search_view_shows_error_403_is_query_is_empty(user_client):
     response = user_client.get(
         reverse("misago:users-quick-search"),
         headers={"hx-request": "true"},
     )
 
-    assert json.loads(response.content) == {"error": "This field is required."}
-
-
-def test_users_quick_search_view_shows_error_403_is_query_is_empty(user_client):
-    response = user_client.get(
-        reverse("misago:users-quick-search") + "?query=",
-        headers={"hx-request": "true"},
-    )
-
-    assert json.loads(response.content) == {"error": "This field is required."}
+    assert json.loads(response.content) == {"error": "Enter a search query."}
 
 
 def test_users_quick_search_view_shows_search_result(user_client, other_user):

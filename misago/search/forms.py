@@ -32,13 +32,20 @@ class SearchForm(forms.Form):
     url_name: str
     request: HttpRequest
 
+    query = forms.CharField(
+        error_messages={
+            "required": pgettext_lazy(
+                "search form required error", "Enter a search query."
+            ),
+        }
+    )
+
     def __init__(self, *args, request: HttpRequest, **kwargs):
         self.request = request
         super().__init__(*args, **kwargs)
 
 
 class BaseThreadsSearchForm(SearchForm):
-    query = forms.CharField()
     users = UserMultipleChoiceField(max_choices=10, required=False)
     mode = forms.ChoiceField(
         choices=SearchMode.get_choices(),
@@ -250,4 +257,7 @@ class UsersSearchForm(SearchForm):
     template_name = "misago/search/users/form.html"
     url_name = "misago:users-search"
 
-    query = forms.CharField(min_length=1, max_length=255)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["query"].max_length = 255

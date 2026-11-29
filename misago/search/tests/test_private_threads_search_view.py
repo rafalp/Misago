@@ -374,7 +374,7 @@ def test_private_threads_search_view_shows_error_if_query_is_empty(user_client):
     response = user_client.get(reverse("misago:private-threads-search"))
 
     assert_contains(response, "Search private threads")
-    assert_contains(response, "This field is required.")
+    assert_contains(response, "Enter a search query.")
     assert_not_contains(response, "No private threads found")
 
 

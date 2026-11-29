@@ -367,7 +367,7 @@ class BaseThreadsSearchView(BaseSearchView):
             raise Http404()
 
         if offset < 0 or offset > max_offset:
-            raise ValueError()
+            raise Http404()
 
         return offset
 
