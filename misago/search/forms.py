@@ -217,21 +217,17 @@ class ThreadsSearchForm(BaseThreadsSearchForm):
     def clean_category(self) -> list[CategoryProxy]:
         request = self.request
 
-        searchable_categories = get_searchable_category_ids(
-            request.user_permissions, request.categories
-        )
-
         if category_ids := self.cleaned_data["category"]:
             return [
                 request.categories[category_id]
                 for category_id in category_ids
-                if category_id in searchable_categories
+                if category_id in self.searchable_categories
             ]
 
         return [
             category
             for category in request.categories.values()
-            if category.id in searchable_categories
+            if category.id in self.searchable_categories
         ]
 
     def get_search_filters(self) -> dict:

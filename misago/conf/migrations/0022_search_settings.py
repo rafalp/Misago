@@ -47,6 +47,16 @@ class Migration(migrations.Migration):
             dry_value=160,
         ),
         CreateSetting(
+            setting="search_threads_quick_max_results",
+            python_type="int",
+            dry_value=6,
+        ),
+        CreateSetting(
+            setting="search_threads_posts_quick_max_results",
+            python_type="int",
+            dry_value=6,
+        ),
+        CreateSetting(
             setting="search_users_max_results",
             python_type="int",
             dry_value=12,

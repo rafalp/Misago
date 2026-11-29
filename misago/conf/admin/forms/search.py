@@ -16,6 +16,8 @@ class SearchSettingsForm(SettingsForm):
         "search_users_max_results",
         "search_users_max_candidates",
         "search_users_max_suggestions",
+        "search_threads_quick_max_results",
+        "search_threads_posts_quick_max_results",
     ]
 
     search_threads_query_max_length = forms.IntegerField(
@@ -79,6 +81,29 @@ class SearchSettingsForm(SettingsForm):
         help_text=pgettext_lazy(
             "admin search settings form",
             "Maximum search results offset allowed when loading additional batches. Should be divisible by the batch size.",
+        ),
+        min_value=1,
+    )
+
+    search_threads_quick_max_results = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin search settings form",
+            "Maximum quick search threads results",
+        ),
+        help_text=pgettext_lazy(
+            "admin search settings form",
+            "Maximum number of threads returned by the quick search.",
+        ),
+        min_value=1,
+    )
+    search_threads_posts_quick_max_results = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin search settings form",
+            "Maximum quick search posts results",
+        ),
+        help_text=pgettext_lazy(
+            "admin search settings form",
+            "Maximum number of posts returned by the quick search.",
         ),
         min_value=1,
     )

@@ -98,6 +98,7 @@ class ThreadsSearchBackend(ABC):
         order_by: SearchSort = SearchSort.RELEVANCE,
         offset: int = 0,
         limit: int = 40,
+        long_excerpts: bool = True,
         **kwargs,
     ) -> ThreadsSearchResult:
         pass
@@ -115,6 +116,7 @@ class ThreadsSearchBackend(ABC):
         order_by: SearchSort = SearchSort.RELEVANCE,
         offset: int = 0,
         limit: int = 40,
+        long_excerpts: bool = True,
         **kwargs,
     ) -> ThreadsSearchResult:
         pass
@@ -183,12 +185,19 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
     search_config: str
     min_rank: float | None
 
-    excerpt_lead_length: int
-    excerpt_tail_length: int
+    long_excerpt_lead_length: int
+    long_excerpt_tail_length: int
+
+    short_excerpt_lead_length: int
+    short_excerpt_tail_length: int
+
+    long_headline_min_words: int | None
+    long_headline_max_words: int | None
+
+    short_headline_min_words: int | None
+    short_headline_max_words: int | None
 
     headline_marker_characters = string.ascii_letters + string.digits
-    headline_min_words: int | None
-    headline_max_words: int | None
     headline_max_fragments: int | None
     headline_short_word: int | None
 
@@ -231,13 +240,20 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         self.search_config = search_config
         self.min_rank = options.get("PG_MIN_RANK", 0.0001)
 
-        self.excerpt_lead_length = options.get("PG_EXCERPT_LEAD_LENGTH", 50)
-        self.excerpt_tail_length = options.get("PG_EXCERPT_TAIL_LENGTH", 50)
+        self.long_excerpt_lead_length = options.get("PG_LONG_EXCERPT_LEAD_LENGTH", 50)
+        self.long_excerpt_tail_length = options.get("PG_LONG_EXCERPT_TAIL_LENGTH", 50)
+
+        self.short_excerpt_lead_length = options.get("PG_SHORT_EXCERPT_LEAD_LENGTH", 15)
+        self.short_excerpt_tail_length = options.get("PG_SHORT_EXCERPT_TAIL_LENGTH", 15)
+
+        self.long_headline_min_words = options.get("PG_HEADLINE_LONG_MIN_WORDS", 50)
+        self.long_headline_max_words = options.get("PG_HEADLINE_LONG_MAX_WORDS", 51)
+
+        self.short_headline_min_words = options.get("PG_HEADLINE_SHORT_MIN_WORDS", 25)
+        self.short_headline_max_words = options.get("PG_HEADLINE_SHORT_MAX_WORDS", 26)
 
         self.headline_start_html = options.get("HEADLINE_START_HTML", "<strong>")
         self.headline_stop_html = options.get("HEADLINE_STOP_HTML", "</strong>")
-        self.headline_min_words = options.get("PG_HEADLINE_MIN_WORDS", 50)
-        self.headline_max_words = options.get("PG_HEADLINE_MAX_WORDS", 51)
         self.headline_max_fragments = options.get("PG_HEADLINE_MAX_FRAGMENTS", 1)
         self.headline_short_word = options.get("PG_HEADLINE_SHORT_WORD", 0)
 
@@ -254,6 +270,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         before: datetime | None = None,
         mode: SearchMode = SearchMode.THREADS,
         order_by: SearchSort = SearchSort.RELEVANCE,
+        long_excerpts: bool = True,
         offset: int = 0,
         limit: int = 40,
         **kwargs,
@@ -268,6 +285,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
             after=after,
             before=before,
             order_by=order_by,
+            long_excerpts=long_excerpts,
             offset=offset,
             limit=limit,
             **kwargs,
@@ -298,6 +316,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         before: datetime | None = None,
         mode: SearchMode = SearchMode.THREADS,
         order_by: SearchSort = SearchSort.RELEVANCE,
+        long_excerpts: bool = True,
         offset: int = 0,
         limit: int = 40,
         **kwargs,
@@ -316,6 +335,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
             after=after,
             before=before,
             order_by=order_by,
+            long_excerpts=long_excerpts,
             offset=offset,
             limit=limit,
             **kwargs,
@@ -346,6 +366,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         after: datetime | None = None,
         before: datetime | None = None,
         order_by: SearchSort = SearchSort.RELEVANCE,
+        long_excerpts: bool = True,
         offset: int = 0,
         limit: int = 50,
         **kwargs,
@@ -395,7 +416,9 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
             thread_id__in=[thread.thread_id for thread in threads],
             is_first_post=True,
         ).annotate(
-            headline=self.get_content_headline(rank_query, headline_markers),
+            headline=self.get_content_headline(
+                rank_query, headline_markers, long_excerpts
+            ),
         )
         posts = {post.thread_id: post for post in posts_queryset}
 
@@ -414,7 +437,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
                         thread.headline, headline_markers
                     ),
                     post_content=self.create_search_result_excerpt(
-                        post.content, post.headline, headline_markers
+                        post.content, post.headline, headline_markers, long_excerpts
                     ),
                 )
             )
@@ -434,6 +457,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         after: datetime | None = None,
         before: datetime | None = None,
         order_by: SearchSort = SearchSort.RELEVANCE,
+        long_excerpts: bool = True,
         offset: int = 0,
         limit: int = 50,
         **kwargs,
@@ -497,7 +521,9 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
             )
             .order_by("thread_id", "post_id")
             .annotate(
-                headline=self.get_content_headline(rank_query, headline_markers),
+                headline=self.get_content_headline(
+                    rank_query, headline_markers, long_excerpts
+                ),
             )
             .distinct("thread_id")
         )
@@ -521,7 +547,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
                             thread_headlines.get(thread_id, "MISSING"), headline_markers
                         ),
                         post_content=self.create_search_result_excerpt(
-                            post.content, post.headline, headline_markers
+                            post.content, post.headline, headline_markers, long_excerpts
                         ),
                     )
                 )
@@ -543,6 +569,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         after: datetime | None = None,
         before: datetime | None = None,
         order_by: SearchSort = SearchSort.RELEVANCE,
+        long_excerpts: bool = True,
         offset: int = 0,
         limit: int = 50,
         **kwargs,
@@ -564,7 +591,9 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         queryset = queryset.filter(
             post_search_vector=self.build_pg_search_query(search_query),
         ).annotate(
-            headline=self.get_content_headline(rank_query, headline_markers),
+            headline=self.get_content_headline(
+                rank_query, headline_markers, long_excerpts
+            ),
         )
 
         if order_by == SearchSort.RELEVANCE or self.min_rank:
@@ -604,7 +633,7 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
                         headline_markers,
                     ),
                     post_content=self.create_search_result_excerpt(
-                        result.content, result.headline, headline_markers
+                        result.content, result.headline, headline_markers, long_excerpts
                     ),
                 )
                 for result in results
@@ -709,23 +738,34 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
         )
 
     def get_content_headline(
-        self, rank_query: PgSearchQuery, markers: tuple[str, str]
+        self, rank_query: PgSearchQuery, markers: tuple[str, str], long: bool = True
     ) -> SearchHeadline:
         start_sel, stop_sel = markers
+
+        if long:
+            max_words = self.long_headline_max_words
+            min_words = self.long_headline_min_words
+        else:
+            max_words = self.short_headline_max_words
+            min_words = self.short_headline_min_words
 
         return SearchHeadline(
             Left("content", 2000),
             rank_query,
             start_sel=start_sel,
             stop_sel=stop_sel,
-            max_words=self.headline_max_words,
-            min_words=self.headline_min_words,
+            max_words=max_words,
+            min_words=min_words,
             short_word=self.headline_short_word,
             max_fragments=self.headline_max_fragments,
         )
 
     def create_search_result_excerpt(
-        self, content: str, headline: str, headline_markers: tuple[str, str]
+        self,
+        content: str,
+        headline: str,
+        headline_markers: tuple[str, str],
+        long: bool = True,
     ) -> str:
         headline_start, headline_stop = headline_markers
         raw_headline = headline.replace(headline_start, "").replace(headline_stop, "")
@@ -739,12 +779,19 @@ class PostgreSQLSearchBackend(ThreadsSearchBackend):
 
         formatted_headline = self.format_headline(headline, headline_markers)
 
-        if headline_start < self.excerpt_lead_length:
+        if long:
+            lead_length = self.long_excerpt_lead_length
+            tail_length = self.long_excerpt_tail_length
+        else:
+            lead_length = self.short_excerpt_lead_length
+            tail_length = self.short_excerpt_tail_length
+
+        if headline_start < lead_length:
             formatted_headline = escape(content[:headline_start]) + formatted_headline
         elif headline_start:
             formatted_headline = "..." + formatted_headline
 
-        if content_end - headline_end < self.excerpt_tail_length:
+        if content_end - headline_end < tail_length:
             formatted_headline += escape(content[headline_end:])
         elif headline_end < content_end:
             formatted_headline = formatted_headline + "..."

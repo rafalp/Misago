@@ -120,12 +120,143 @@ class BaseSearchView(View):
         }
 
 
-class ThreadsSearchView(BaseSearchView):
+# Threads search mixins
+# Implement search logic shared between full and quick search views
+# Fat base class with thin inheritors
+
+
+class BaseThreadsSearchMixin:
+    is_search_public: bool
+
+    def check_permission(self):
+        check_search_permission(self.request.user_permissions)
+
+    def get_search_throttling(self) -> int:
+        if self.request.user_permissions.bypass_search_throttling:
+            return 0
+
+        return throttle_search(self.request)
+
+    def get_search_throttled_message(self, throttled: int) -> dict[str]:
+        params = {"seconds": throttled}
+
+        return {
+            "auto_refresh": npgettext(
+                "search results throttled message",
+                "Search results will load automatically in %(seconds)s second.",
+                "Search results will load automatically in %(seconds)s seconds.",
+                throttled,
+            )
+            % params,
+            "noscript": npgettext(
+                "search results throttled message",
+                "Wait %(seconds)s second before searching again.",
+                "Wait %(seconds)s seconds before searching again.",
+                throttled,
+            )
+            % params,
+        }
+
+    def log_search(self, search_query: str):
+        if self.request.user.is_authenticated:
+            user = self.request.user
+        else:
+            user = None
+
+        log_search(user, self.request.user_ip, search_query, self.is_search_public)
+
+    def get_posts_queryset(self, post_ids: list[int]) -> QuerySet[Post]:
+        return Post.objects.filter(id__in=post_ids)
+
+    def get_search_result_data(
+        self, result: ThreadsSearchResultItem, post: Post
+    ) -> dict:
+        return {
+            "id": post.id,
+            "poster": post.poster,
+            "poster_name": post.poster_name,
+            "posted_at": post.posted_at,
+            "categories": self.get_search_result_categories(post),
+            "thread_title": result.thread_title,
+            "post_content": result.post_content,
+            "post_url": reverse("misago:post", kwargs={"post_id": post.id}),
+        }
+
+    def get_search_result_categories(self, post: Post) -> list[dict] | None:
+        return None
+
+
+class ThreadsSearchMixin(BaseThreadsSearchMixin):
+    is_search_public: bool = True
+
+    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
+        results_num = len(results)
+
+        if not results_num:
+            return pgettext("search threads results title", "No threads found")
+
+        if results.has_more:
+            message = npgettext(
+                "search threads results title",
+                "Found %(results)s+ thread",
+                "Found %(results)s+ threads",
+                results_num,
+            )
+        else:
+            message = npgettext(
+                "search threads results title",
+                "Found %(results)s thread",
+                "Found %(results)s threads",
+                results_num,
+            )
+
+        return message % {"results": results_num}
+
+    def get_search_result_categories(self, post: Post) -> list[dict] | None:
+        return self.request.categories.get_ancestors(
+            post.category_id, include_self=True
+        )
+
+
+class PrivateThreadsSearchMixin(BaseThreadsSearchMixin):
+    is_search_public: bool = False
+
+    def check_permission(self):
+        super().check_permission()
+
+        check_private_threads_permission(self.request.user_permissions)
+
+    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
+        results_num = len(results)
+
+        if not results_num:
+            return pgettext(
+                "search private threads results title", "No private threads found"
+            )
+
+        if results.has_more:
+            message = npgettext(
+                "search private threads results title",
+                "Found %(results)s+ private thread",
+                "Found %(results)s+ private threads",
+                results_num,
+            )
+        else:
+            message = npgettext(
+                "search private threads results title",
+                "Found %(results)s private thread",
+                "Found %(results)s private threads",
+                results_num,
+            )
+
+        return message % {"results": results_num}
+
+
+class BaseThreadsSearchView(BaseSearchView):
     template_name = "misago/search/threads/index.html"
     results_template_name = "misago/search/threads/results.html"
 
-    form_class = ThreadsSearchForm
-    is_search_public: bool = True
+    search_form: ThreadsSearchForm
 
     def get(self, request: HttpRequest) -> HttpResponse:
         self.check_permission()
@@ -139,7 +270,7 @@ class ThreadsSearchView(BaseSearchView):
         return render(request, template_name, context)
 
     def check_permission(self):
-        check_search_permission(self.request.user_permissions)
+        raise NotImplementedError()
 
     def get_context_data(self) -> dict:
         form = self.get_search_form()
@@ -176,38 +307,13 @@ class ThreadsSearchView(BaseSearchView):
         return extended_form_class(self.request.GET, request=self.request)
 
     def get_search_throttling(self) -> int:
-        if self.request.user_permissions.bypass_search_throttling:
-            return 0
-
-        return throttle_search(self.request)
+        raise NotImplementedError()
 
     def get_search_throttled_message(self, throttled: int) -> dict[str]:
-        params = {"seconds": throttled}
-
-        return {
-            "auto_refresh": npgettext(
-                "search results throttled message",
-                "Search results will load automatically in %(seconds)s second.",
-                "Search results will load automatically in %(seconds)s seconds.",
-                throttled,
-            )
-            % params,
-            "noscript": npgettext(
-                "search results throttled message",
-                "Wait %(seconds)s second before searching again.",
-                "Wait %(seconds)s seconds before searching again.",
-                throttled,
-            )
-            % params,
-        }
+        raise NotImplementedError()
 
     def log_search(self, search_query: str):
-        if self.request.user.is_authenticated:
-            user = self.request.user
-        else:
-            user = None
-
-        log_search(user, self.request.user_ip, search_query, self.is_search_public)
+        raise NotImplementedError()
 
     def get_search_results_data(self, form: BaseThreadsSearchForm) -> dict:
         from_throttle = (
@@ -248,103 +354,36 @@ class ThreadsSearchView(BaseSearchView):
             "more_url": more_url,
         }
 
+    def search(self, form: ThreadsSearchForm, offset: int) -> ThreadsSearchResult:
+        raise NotImplementedError()
+
     def get_max_search_offset(self) -> int:
         return self.request.settings.search_threads_max_offset
 
     def get_search_offset(self, max_offset: int) -> int:
         try:
-            if offset := self.request.GET.get("offset", 0):
-                offset = int(offset)
-            if offset < 0 or offset > max_offset:
-                raise ValueError()
-
-            return offset
+            offset = int(self.request.GET.get("offset", 0))
         except (ValueError, TypeError):
             raise Http404()
 
-    def search(self, form: ThreadsSearchForm, offset: int) -> ThreadsSearchResult:
-        filters = form.get_search_filters()
+        if offset < 0 or offset > max_offset:
+            raise ValueError()
 
-        return threads_search.search_threads(
-            filters["search_query"],
-            self.request.user_permissions,
-            categories=filters["categories"],
-            users=filters["users"],
-            after=filters["date_from"],
-            before=filters["date_to"],
-            mode=SearchMode(filters["mode"]),
-            order_by=SearchSort(filters["sort"]),
-            offset=offset,
-            limit=self.get_search_limit(),
-        )
-
-    def get_categories_filter(self, filters: dict) -> list[Category | CategoryProxy]:
-        request = self.request
-
-        searchable_categories = get_searchable_category_ids(
-            request.user_permissions, request.categories
-        )
-
-        if category_ids := filters.get("categories"):
-            return [
-                request.categories[category_id]
-                for category_id in category_ids
-                if category_id in searchable_categories
-            ]
-
-        return [
-            category
-            for category in request.categories.values()
-            if category.id in searchable_categories
-        ]
+        return offset
 
     def get_search_limit(self) -> int:
         return self.request.settings.search_threads_batch_size
 
     def get_posts_queryset(self, post_ids: list[int]) -> QuerySet[Post]:
-        return Post.objects.filter(id__in=post_ids)
+        raise NotImplementedError()
+
+    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
+        raise NotImplementedError()
 
     def get_search_result_data(
         self, result: ThreadsSearchResultItem, post: Post
     ) -> dict:
-        return {
-            "id": post.id,
-            "poster": post.poster,
-            "poster_name": post.poster_name,
-            "posted_at": post.posted_at,
-            "categories": self.get_search_result_categories(post),
-            "thread_title": result.thread_title,
-            "post_content": result.post_content,
-            "post_url": reverse("misago:post", kwargs={"post_id": post.id}),
-        }
-
-    def get_search_result_categories(self, post: Post) -> list[dict] | None:
-        return self.request.categories.get_ancestors(
-            post.category_id, include_self=True
-        )
-
-    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
-        results_num = len(results)
-
-        if not results_num:
-            return pgettext("search threads results title", "No threads found")
-
-        if results.has_more:
-            message = npgettext(
-                "search threads results title",
-                "Found %(results)s+ thread",
-                "Found %(results)s+ threads",
-                results_num,
-            )
-        else:
-            message = npgettext(
-                "search threads results title",
-                "Found %(results)s thread",
-                "Found %(results)s threads",
-                results_num,
-            )
-
-        return message % {"results": results_num}
+        raise NotImplementedError()
 
     def get_more_url(self, form: ThreadsSearchForm, offset: int | None = None) -> str:
         cleaned_data = form.cleaned_data
@@ -375,14 +414,28 @@ class ThreadsSearchView(BaseSearchView):
         return f"{self.request.path}?{urlencode(data)}"
 
 
-class PrivateThreadsSearchView(ThreadsSearchView):
-    is_search_public: bool = False
+class ThreadsSearchView(ThreadsSearchMixin, BaseThreadsSearchView):
+    form_class = ThreadsSearchForm
+
+    def search(self, form: ThreadsSearchForm, offset: int) -> ThreadsSearchResult:
+        filters = form.get_search_filters()
+
+        return threads_search.search_threads(
+            filters["search_query"],
+            self.request.user_permissions,
+            categories=filters["categories"],
+            users=filters["users"],
+            after=filters["date_from"],
+            before=filters["date_to"],
+            mode=SearchMode(filters["mode"]),
+            order_by=SearchSort(filters["sort"]),
+            offset=offset,
+            limit=self.get_search_limit(),
+        )
+
+
+class PrivateThreadsSearchView(PrivateThreadsSearchMixin, BaseThreadsSearchView):
     form_class = PrivateThreadsSearchForm
-
-    def check_permission(self):
-        super().check_permission()
-
-        check_private_threads_permission(self.request.user_permissions)
 
     def search(
         self, form: PrivateThreadsSearchForm, offset: int
@@ -401,36 +454,34 @@ class PrivateThreadsSearchView(ThreadsSearchView):
             limit=self.get_search_limit(),
         )
 
-    def get_search_result_categories(self, post: Post) -> None:
-        return None
 
-    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
+class UsersSearchMixin:
+    def get_search_results_title(self, results: list["User"]) -> str:
         results_num = len(results)
 
         if not results_num:
-            return pgettext(
-                "search private threads results title", "No private threads found"
-            )
+            return pgettext("search users results title", "No users found")
 
-        if results.has_more:
-            message = npgettext(
-                "search private threads results title",
-                "Found %(results)s+ private thread",
-                "Found %(results)s+ private threads",
-                results_num,
-            )
-        else:
-            message = npgettext(
-                "search private threads results title",
-                "Found %(results)s private thread",
-                "Found %(results)s private threads",
-                results_num,
-            )
+        return npgettext(
+            "search users results title",
+            "Found %(results)s user",
+            "Found %(results)s users",
+            results_num,
+        ) % {"results": results_num}
 
-        return message % {"results": results_num}
+    def search(self, form: UsersSearchForm) -> list["User"]:
+        request = self.request
+
+        return search_users(
+            request.user_permissions,
+            form.cleaned_data["query"],
+            request.settings.search_users_max_results,
+            request.settings.search_users_max_candidates,
+            include_self=True,
+        )
 
 
-class UsersSearchView(BaseSearchView):
+class UsersSearchView(UsersSearchMixin, BaseSearchView):
     template_name = "misago/search/users/index.html"
     results_template_name = "misago/search/users/results.html"
 
@@ -481,30 +532,6 @@ class UsersSearchView(BaseSearchView):
             "title": self.get_search_results_title(results),
             "results": [self.get_search_result_data(user) for user in results],
         }
-
-    def search(self, form: UsersSearchForm) -> list["User"]:
-        request = self.request
-
-        return search_users(
-            request.user_permissions,
-            form.cleaned_data["query"],
-            request.settings.search_users_max_results,
-            request.settings.search_users_max_candidates,
-            include_self=True,
-        )
-
-    def get_search_results_title(self, results: list["User"]) -> str:
-        results_num = len(results)
-
-        if not results_num:
-            return pgettext("search users results title", "No users found")
-
-        return npgettext(
-            "search users results title",
-            "Found %(results)s user",
-            "Found %(results)s users",
-            results_num,
-        ) % {"results": results_num}
 
     def get_search_result_data(self, user: "User") -> dict:
         group = self.request.groups[user.group_id]
@@ -607,7 +634,6 @@ class UsersSearchView(BaseSearchView):
 
 class QuickSearchView(View):
     form_class: SearchForm
-    no_results_template_name: str
 
     def get(self, request: HttpRequest):
         self.check_permissions()
@@ -618,7 +644,7 @@ class QuickSearchView(View):
             raise PermissionDenied(error)
 
         results = self.search(form)
-        context_data = self.get_context_data(results)
+        context_data = self.get_context_data(form, results)
 
         return render(request, self.template_name, context_data)
 
@@ -646,67 +672,121 @@ class QuickSearchView(View):
     def search(self, form: SearchForm) -> list:
         raise NotImplementedError()
 
-    def get_context_data(self, results: list) -> dict:
+    def get_context_data(self, form: SearchForm, results: list) -> dict:
         raise NotImplementedError()
 
 
-class ThreadsQuickSearchView(QuickSearchView):
-    form_class = ThreadsSearchForm
-    template_name = "misago/quick_search/threads.html"
+class BaseThreadsQuickSearchView(QuickSearchView):
+    form_class: SearchForm
+    full_search_url: str
+    template_name: str = "misago/quick_search/threads.html"
 
-    def search(self, form: SearchForm) -> list["User"]:
-        request = self.request
+    def search(self, form: SearchForm) -> ThreadsSearchResult | int:
+        if search_throttled := self.get_search_throttling():
+            return search_throttled
 
-        return threads_search.search_threads(
-            form.cleaned_data["search_query"],
-            request.user_permissions,
-            categories=self.get_searchable_categories(),
-            mode=SearchMode.THREADS,
-            order_by=SearchSort.RELEVANCE,
-            limit=self.get_search_limit(),
-        )
+        self.log_search(form.cleaned_data["query"])
 
-    def get_searchable_categories(self) -> list[CategoryProxy]:
-        request = self.request
+        return self.search_threads(form)
 
-        searchable_categories = get_searchable_category_ids(
-            request.user_permissions, request.categories
-        )
+    def get_search_throttling(self) -> int:
+        raise NotImplementedError()
 
-        return [
-            category
-            for category in request.categories.values()
-            if category.id in searchable_categories
-        ]
+    def log_search(self, search_query: str):
+        raise NotImplementedError()
+
+    def search_threads(self, form: SearchForm) -> ThreadsSearchResult:
+        raise NotImplementedError()
 
     def get_search_limit(self) -> int:
-        return self.request.settings.search_threads_batch_size
+        return self.request.settings.search_threads_quick_max_results
 
-    def get_context_data(self, results: list["User"]) -> dict:
-        return {"results": results}
+    def get_context_data(
+        self, form: ThreadsSearchForm, results: ThreadsSearchResult | int
+    ) -> dict:
+        if isinstance(results, int):
+            return {
+                "title": self.get_search_throttled_message(results)["noscript"],
+                "query": form.cleaned_data["query"],
+                "results": [],
+                "search_throttled": results,
+                "full_search_url": self.get_full_search_url(),
+            }
+
+        post_ids = [result.post_id for result in results]
+
+        posts: dict[int, Post] = {}
+        for post in self.get_posts_queryset(post_ids):
+            posts[post.id] = post
+
+        prefetch_related_objects(list(posts.values()), "poster")
+
+        return {
+            "title": self.get_search_results_title(results),
+            "query": form.cleaned_data["query"],
+            "results": [
+                self.get_search_result_data(result, posts[result.post_id])
+                for result in results
+                if result.post_id in posts
+            ],
+            "has_more": bool(results.has_more),
+            "full_search_url": self.get_full_search_url(),
+        }
+
+    def get_search_throttled_message(self, throttled: int) -> dict[str]:
+        raise NotImplementedError()
+
+    def get_posts_queryset(self, post_ids: list[int]) -> QuerySet[Post]:
+        raise NotImplementedError()
+
+    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
+        raise NotImplementedError()
+
+    def get_search_result_data(
+        self, result: ThreadsSearchResultItem, post: Post
+    ) -> dict:
+        raise NotImplementedError()
+
+    def get_full_search_url(self) -> str:
+        return reverse(self.full_search_url)
 
 
-class PrivateThreadsQuickSearchView(ThreadsQuickSearchView):
-    form_class = PrivateThreadsSearchForm
+class ThreadsQuickSearchView(ThreadsSearchMixin, BaseThreadsQuickSearchView):
+    form_class = ThreadsSearchForm
+    full_search_url = "misago:threads-search"
 
-    def check_permissions(self):
-        super().check_permissions()
+    def search_threads(self, form: SearchForm) -> ThreadsSearchResult:
+        filters = form.get_search_filters()
 
-        check_private_threads_permission(self.request.user_permissions)
-
-    def search(self, form: SearchForm) -> list["User"]:
-        request = self.request
-
-        return threads_search.search_private_threads(
-            form.cleaned_data["search_query"],
-            request.user_permissions,
+        return threads_search.search_threads(
+            filters["search_query"],
+            self.request.user_permissions,
+            categories=filters["categories"],
             mode=SearchMode.THREADS,
             order_by=SearchSort.RELEVANCE,
+            long_excerpts=False,
             limit=self.get_search_limit(),
         )
 
 
-class UsersQuickSearchView(QuickSearchView):
+class PrivateThreadsQuickSearchView(
+    PrivateThreadsSearchMixin, BaseThreadsQuickSearchView
+):
+    form_class = PrivateThreadsSearchForm
+    full_search_url = "misago:private-threads-search"
+
+    def search_threads(self, form: SearchForm) -> ThreadsSearchResult:
+        return threads_search.search_private_threads(
+            form.cleaned_data["search_query"],
+            self.request.user_permissions,
+            mode=SearchMode.THREADS,
+            order_by=SearchSort.RELEVANCE,
+            long_excerpts=False,
+            limit=self.get_search_limit(),
+        )
+
+
+class UsersQuickSearchView(UsersSearchMixin, QuickSearchView):
     form_class = UsersSearchForm
     template_name = "misago/quick_search/users.html"
 
@@ -715,46 +795,12 @@ class UsersQuickSearchView(QuickSearchView):
 
         check_search_users_permission(self.request.user_permissions)
 
-    def search(self, form: SearchForm) -> list["User"]:
-        request = self.request
-
-        return search_users(
-            request.user_permissions,
-            form.cleaned_data["query"],
-            request.settings.search_users_max_results,
-            request.settings.search_users_max_candidates,
-            include_self=True,
-        )
-
-    def search(self, form: UsersSearchForm) -> list["User"]:
-        request = self.request
-
-        return search_users(
-            request.user_permissions,
-            form.cleaned_data["query"],
-            request.settings.search_users_max_results,
-            request.settings.search_users_max_candidates,
-            include_self=True,
-        )
-
-    def get_context_data(self, results: list["User"]) -> dict:
+    def get_context_data(self, form: UsersSearchForm, results: list["User"]) -> dict:
         return {
             "title": self.get_search_results_title(results),
+            "query": form.cleaned_data["query"],
             "results": [self.get_search_result_data(user) for user in results],
         }
-
-    def get_search_results_title(self, results: list["User"]) -> str:
-        results_num = len(results)
-
-        if not results_num:
-            return pgettext("search users results title", "No users found")
-
-        return npgettext(
-            "search users results title",
-            "Found %(results)s user",
-            "Found %(results)s users",
-            results_num,
-        ) % {"results": results_num}
 
     def get_search_result_data(self, user: "User") -> dict:
         group = self.request.groups[user.group_id]
@@ -828,7 +874,7 @@ class UsersQuickSearchView(QuickSearchView):
 
 
 class UsersSuggestView(View):
-    LIMIT_EXCLUDES = 50
+    EXCLUDES_LIMIT = 50
 
     def get(self, request):
         if query := self.get_search_query():
@@ -844,7 +890,7 @@ class UsersSuggestView(View):
     def get_excluded_ids(self) -> set[int]:
         excluded_ids: set[int] = set()
 
-        for user_id in self.request.GET.getlist("exclude")[: self.LIMIT_EXCLUDES]:
+        for user_id in self.request.GET.getlist("exclude")[: self.EXCLUDES_LIMIT]:
             try:
                 excluded_ids.add(int(user_id))
             except (TypeError, ValueError):

@@ -1,6 +1,6 @@
 {% load i18n misago_avatars misago_component %}
 
-<div class="quick-search-results{% if not results %} quick-search-results-empty{% endif %}">
+<div class="quick-search-users quick-search-results{% if not results %} quick-search-results-empty{% endif %}">
   {% if results %}
     <h5 class="quick-search-results-title">{{ title }}</h5>
     <ul class="quick-search-results-users">
@@ -35,9 +35,13 @@
       {{ title }}
     </p>
   {% endif %}
-  <p class="quick-search-results-go-advanced">
+  <p class="quick-search-results-footer">
     <a href="{% url 'misago:users-search' %}">
-      {% translate "Advanced search" context "quick search go advanced" %}
+      {% if results %}
+        {% translate "See full results" context "quick search results footer" %}
+      {% else %}
+        {% translate "Advanced search" context "quick search results footer" %}
+      {% endif %}
     </a>
   </p>
 </div>

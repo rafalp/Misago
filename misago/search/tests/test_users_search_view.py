@@ -21,6 +21,12 @@ def test_users_search_view_returns_error_403_if_user_cant_search_users(
     assert_contains(response, "You can&#x27;t search for users.", status_code=403)
 
 
+def test_users_search_view_shows_validation_error_if_query_is_missing(user_client):
+    response = user_client.get(reverse("misago:users-search"))
+
+    print(response.content.decode())
+
+
 def test_users_search_view_shows_search_result(user_client, other_user):
     response = user_client.get(
         reverse("misago:users-search") + f"?query={other_user.username}"
