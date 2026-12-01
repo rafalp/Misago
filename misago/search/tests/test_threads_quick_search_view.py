@@ -7,13 +7,8 @@ from ..models import SearchLog
 from ..threads import threads_search
 
 
-def test_threads_quick_search_view_returns_error_404_if_request_is_not_htmx(
-    user_client, user
-):
-    user.group.can_search = False
-    user.group.save()
-
-    response = user_client.get(reverse("misago:threads-quick-search"))
+def test_threads_quick_search_view_returns_error_404_if_request_is_not_htmx(db, client):
+    response = client.get(reverse("misago:threads-quick-search"))
     assert response.status_code == 404
 
 
@@ -24,7 +19,8 @@ def test_threads_quick_search_view_returns_error_403_if_user_cant_search(
     user.group.save()
 
     response = user_client.get(
-        reverse("misago:threads-quick-search"), headers={"hx-request": "true"}
+        reverse("misago:threads-quick-search"),
+        headers={"hx-request": "true"},
     )
 
     assert response.status_code == 403
@@ -46,9 +42,7 @@ def test_threads_quick_search_view_shows_user_result(user_client, user_thread):
     assert_not_contains(response, "No threads found")
 
 
-def test_threads_quick_search_view_shows_deleted_user_threads_result(
-    user_client, thread
-):
+def test_threads_quick_search_view_shows_deleted_user_result(user_client, thread):
     threads_search.index_thread(thread)
     threads_search.index_post(thread.first_post, thread.first_post.content)
 
@@ -74,7 +68,8 @@ def test_threads_quick_search_view_shows_no_results_page(user_client):
 
 def test_threads_quick_search_view_shows_error_if_query_is_empty(user_client):
     response = user_client.get(
-        reverse("misago:threads-quick-search"), headers={"hx-request": "true"}
+        reverse("misago:threads-quick-search"),
+        headers={"hx-request": "true"},
     )
 
     assert response.status_code == 403

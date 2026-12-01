@@ -1,7 +1,6 @@
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet, prefetch_related_objects
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
@@ -10,8 +9,6 @@ from django.urls import reverse
 from django.utils.translation import npgettext, pgettext
 from django.views import View
 
-from ..categories.models import Category
-from ..categories.proxy import CategoryProxy
 from ..metadata import (
     DatetimeMetadata,
     NumberMetadata,
@@ -127,9 +124,6 @@ class BaseSearchView(View):
 
 class BaseThreadsSearchMixin:
     is_search_public: bool
-
-    def check_permission(self):
-        check_search_permission(self.request.user_permissions)
 
     def get_search_throttling(self) -> int:
         if self.request.user_permissions.bypass_search_throttling:
@@ -268,9 +262,6 @@ class BaseThreadsSearchView(BaseSearchView):
             template_name = self.template_name
 
         return render(request, template_name, context)
-
-    def check_permission(self):
-        raise NotImplementedError()
 
     def get_context_data(self) -> dict:
         form = self.get_search_form()
@@ -636,7 +627,7 @@ class QuickSearchView(View):
     form_class: SearchForm
 
     def get(self, request: HttpRequest):
-        self.check_permissions()
+        self.check_permission()
 
         form = self.get_search_form()
 
@@ -648,7 +639,7 @@ class QuickSearchView(View):
 
         return render(request, self.template_name, context_data)
 
-    def check_permissions(self):
+    def check_permission(self):
         check_search_permission(self.request.user_permissions)
 
     def get_search_form(self) -> ThreadsSearchForm:
@@ -790,8 +781,8 @@ class UsersQuickSearchView(UsersSearchMixin, QuickSearchView):
     form_class = UsersSearchForm
     template_name = "misago/quick_search/users.html"
 
-    def check_permissions(self):
-        super().check_permissions()
+    def check_permission(self):
+        super().check_permission()
 
         check_search_users_permission(self.request.user_permissions)
 

@@ -5,13 +5,8 @@ from django.urls import reverse
 from ...test import assert_contains, assert_not_contains
 
 
-def test_users_quick_search_view_returns_error_404_if_request_is_not_htmx(
-    user_client, user
-):
-    user.group.can_search = False
-    user.group.save()
-
-    response = user_client.get(reverse("misago:users-quick-search"))
+def test_users_quick_search_view_returns_error_404_if_request_is_not_htmx(db, client):
+    response = client.get(reverse("misago:users-quick-search"))
     assert response.status_code == 404
 
 
@@ -22,7 +17,8 @@ def test_users_quick_search_view_returns_error_403_if_user_cant_search(
     user.group.save()
 
     response = user_client.get(
-        reverse("misago:users-quick-search"), headers={"hx-request": "true"}
+        reverse("misago:users-quick-search"),
+        headers={"hx-request": "true"},
     )
 
     assert response.status_code == 403
@@ -36,7 +32,8 @@ def test_users_quick_search_view_returns_error_403_if_user_cant_search_users(
     user.group.save()
 
     response = user_client.get(
-        reverse("misago:users-quick-search"), headers={"hx-request": "true"}
+        reverse("misago:users-quick-search"),
+        headers={"hx-request": "true"},
     )
 
     assert response.status_code == 403
