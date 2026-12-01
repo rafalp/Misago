@@ -43,6 +43,7 @@
   {% if search_throttled %}
     <p class="quick-search-results-footer">
       <button
+        class="btn"
         type="button"
         hx-get="{{ full_path }}"
         hx-trigger="click, load delay:{{ search_throttled|add:5 }}s"

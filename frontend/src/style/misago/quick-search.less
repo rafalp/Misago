@@ -208,17 +208,29 @@
   text-align: center;
   font-weight: bold;
 
-  a,
-  a:link,
-  a:visited {
-    color: @gray-700;
-    text-decoration: none;
+  button {
+    padding: 0;
   }
 
-  a:hover,
-  a:active {
-    color: @gray-700;
-    text-decoration: underline;
+  a,
+  button {
+    &,
+    &:link,
+    &:visited {
+      background-color: transparent;
+      border: none;
+      color: @gray-700;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    &:hover,
+    &:active {
+      background-color: transparent;
+      border: none;
+      color: @gray-700;
+      text-decoration: underline;
+    }
   }
 }
 
