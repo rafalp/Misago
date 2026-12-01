@@ -36,7 +36,7 @@
     </p>
   {% endif %}
   <p class="quick-search-results-footer">
-    <a href="{% url 'misago:users-search' %}">
+    <a href="{% url 'misago:users-search' %}?query={{ query|urlencode }}">
       {% if results %}
         {% translate "See full results" context "quick search results footer" %}
       {% else %}

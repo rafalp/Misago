@@ -121,3 +121,18 @@ def test_users_quick_search_view_shows_no_results_page(user_client):
     )
 
     assert_contains(response, "No users found")
+
+
+def test_users_quick_search_view_keeps_query_in_all_results_url(
+    user_client, other_user
+):
+    response = user_client.get(
+        reverse("misago:users-quick-search") + f"?query={other_user.username}",
+        headers={"hx-request": "true"},
+    )
+
+    assert_contains(
+        response,
+        reverse("misago:users-search") + f"?query={other_user.username}",
+    )
+    assert_not_contains(response, "No users found")
