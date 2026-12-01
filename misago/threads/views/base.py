@@ -1,27 +1,17 @@
 from typing import Iterable
 
-from django.core.paginator import Paginator
 from django.db.models import QuerySet
-from django.http import Http404, HttpRequest, HttpResponse
-from django.urls import reverse
+from django.http import HttpRequest, HttpResponse
 from django.views import View
 
 from ...categories.models import Category
 from ...permissions.proxy import UserPermissionsProxy
-from ...permissions.threads import (
-    check_see_thread_permission,
-    filter_thread_events_queryset,
-    filter_thread_posts_queryset,
-)
-from ...readtracker.tracker import (
-    threads_annotate_user_readcategory_time,
-    threads_select_related_user_readthread,
-)
+from ...search.quicksearch import QuickSearchScope
 from ...threadevents.models import ThreadEvent
 from ..models import Post, Thread
 from ..nexturl import get_next_thread_url
 from ..paginator import ThreadPostsPaginator
-from ..postfeed import PostFeed, ThreadPostFeed
+from ..postfeed import PostFeed
 from ..threadtypes import BaseThreadType
 
 
@@ -124,6 +114,9 @@ class BaseThreadView(View):
 
     def get_thread_breadcrumbs(self, request: HttpRequest, thread: Thread) -> dict:
         return self.thread_type.get_thread_breadcrumbs(request, thread)
+
+    def get_thread_quick_search_scope(self, thread: Thread) -> QuickSearchScope | None:
+        return self.thread_type.get_thread_quick_search_scope(self.request, thread)
 
     def has_moderator_permission(
         self, user_permissions: UserPermissionsProxy, thread: Thread

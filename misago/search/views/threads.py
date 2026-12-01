@@ -9,7 +9,9 @@ from django.utils.translation import npgettext, pgettext
 
 from ...permissions.privatethreads import check_private_threads_permission
 from ...plugins import extensions
-from ...threads.models import Post
+from ...privatethreads.threadtypes import private_thread_type
+from ...threads.models import Post, Thread
+from ...threads.threadtypes import thread_type
 from ..enums import SearchMode, SearchSort
 from ..forms import (
     BaseThreadsSearchForm,
@@ -319,7 +321,7 @@ class ThreadsSearchView(ThreadsSearchMixin, BaseThreadsSearchView):
         return threads_search.search_threads(
             filters["search_query"],
             self.request.user_permissions,
-            categories=filters["categories"],
+            filters["categories"],
             users=filters["users"],
             after=filters["date_from"],
             before=filters["date_to"],
@@ -436,7 +438,7 @@ class ThreadsQuickSearchView(ThreadsSearchMixin, BaseThreadsQuickSearchView):
         return threads_search.search_threads(
             filters["search_query"],
             self.request.user_permissions,
-            categories=filters["categories"],
+            filters["categories"],
             mode=SearchMode.THREADS,
             order_by=SearchSort.RELEVANCE,
             long_excerpts=False,
@@ -455,6 +457,105 @@ class PrivateThreadsQuickSearchView(
             form.cleaned_data["search_query"],
             self.request.user_permissions,
             mode=SearchMode.THREADS,
+            order_by=SearchSort.RELEVANCE,
+            long_excerpts=False,
+            limit=self.get_search_limit(),
+        )
+
+
+class ThreadPostsQuickSearchMixin:
+    template_name: str = "misago/quick_search/thread-posts.html"
+
+    def get(self, request: HttpRequest, thread_id: int):
+        self.check_permission()
+
+        thread = self.get_thread(thread_id)
+        form = self.get_search_form()
+
+        if error := self.get_validation_error(form):
+            raise PermissionDenied(error)
+
+        results = self.search(form, thread)
+        context_data = self.get_context_data(form, results)
+
+        return render(request, self.template_name, context_data)
+
+    def search(self, form: SearchForm, thread: Thread) -> ThreadsSearchResult:
+        if search_throttled := self.get_search_throttling():
+            return search_throttled
+
+        self.log_search(form.cleaned_data["query"])
+
+        return self.search_thread_posts(form, thread)
+
+    def get_search_results_title(self, results: ThreadsSearchResult) -> str:
+        results_num = len(results)
+
+        if not results_num:
+            return pgettext("search thread posts results title", "No posts found")
+
+        if results.has_more:
+            message = npgettext(
+                "search thread posts results title",
+                "Found %(results)s+ post",
+                "Found %(results)s+ posts",
+                results_num,
+            )
+        else:
+            message = npgettext(
+                "search thread posts results title",
+                "Found %(results)s post",
+                "Found %(results)s posts",
+                results_num,
+            )
+
+        return message % {"results": results_num}
+
+    def get_full_search_url(self) -> None:
+        return None
+
+
+class ThreadPostsQuickSearchView(
+    ThreadPostsQuickSearchMixin, ThreadsSearchMixin, BaseThreadsQuickSearchView
+):
+    form_class = ThreadsSearchForm
+
+    def get_thread(self, thread_id: int) -> Thread:
+        return thread_type.get_thread(self.request, thread_id)
+
+    def search_thread_posts(
+        self, form: PrivateThreadsSearchForm, thread: Thread
+    ) -> ThreadsSearchResult:
+        filters = form.get_search_filters()
+
+        return threads_search.search_threads(
+            filters["search_query"],
+            self.request.user_permissions,
+            filters["categories"],
+            threads=[thread],
+            mode=SearchMode.POSTS,
+            order_by=SearchSort.RELEVANCE,
+            long_excerpts=False,
+            limit=self.get_search_limit(),
+        )
+
+
+class PrivateThreadPostsQuickSearchView(
+    ThreadPostsQuickSearchMixin, PrivateThreadsSearchMixin, BaseThreadsQuickSearchView
+):
+    form_class = PrivateThreadsSearchForm
+
+    def get_thread(self, thread_id: int) -> Thread:
+        return private_thread_type.get_thread(self.request, thread_id)
+
+    def search_thread_posts(
+        self, form: PrivateThreadsSearchForm, thread: Thread
+    ) -> ThreadsSearchResult:
+        return threads_search.search_private_threads(
+            form.cleaned_data["search_query"],
+            self.request.user_permissions,
+            threads=[thread],
+            mode=SearchMode.POSTS,
             order_by=SearchSort.RELEVANCE,
             long_excerpts=False,
             limit=self.get_search_limit(),

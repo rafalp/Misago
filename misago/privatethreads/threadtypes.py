@@ -3,6 +3,7 @@ from typing import Iterable
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.urls import reverse
+from django.utils.translation import pgettext
 
 from ..categories.models import Category
 from ..permissions.privatethreads import (
@@ -13,6 +14,7 @@ from ..permissions.privatethreads import (
     filter_private_thread_posts_queryset,
 )
 from ..permissions.proxy import UserPermissionsProxy
+from ..search.quicksearch import QuickSearchScope
 from ..threadevents.models import ThreadEvent
 from ..threads.models import Post, Thread
 from ..threads.threadtypes import BaseThreadType
@@ -130,6 +132,21 @@ class PrivateThreadType(BaseThreadType):
 
     def get_thread_breadcrumbs(self, request: HttpRequest, thread: Thread) -> dict:
         return get_private_thread_breadcrumbs(request, thread)
+
+    def get_thread_quick_search_scope(
+        self, request: HttpRequest, thread: Thread
+    ) -> QuickSearchScope | None:
+        if not request.user_permissions.can_search:
+            return None
+
+        return QuickSearchScope(
+            id="current-thread",
+            name=pgettext("thread posts search scope", "This thread"),
+            url=reverse(
+                "misago:private-thread-posts-quick-search",
+                kwargs={"thread_id": thread.id},
+            ),
+        )
 
     def has_moderator_permission(
         self, user_permissions: UserPermissionsProxy, thread: Thread

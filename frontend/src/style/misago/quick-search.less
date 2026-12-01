@@ -227,6 +227,11 @@
   padding: 0;
 
   list-style: none;
+
+  &:last-child .quick-search-result-thread:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
 }
 
 .quick-search-result-thread {
@@ -253,7 +258,7 @@
 
   &-header {
     display: flex;
-    gap: @padding-base-horizontal;
+    gap: @padding-small-horizontal;
 
     margin-bottom: @padding-base-vertical;
 
@@ -274,8 +279,8 @@
     line-height: 0;
 
     img {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
 
       border-radius: @border-radius-small;
     }
@@ -288,6 +293,18 @@
     }
   }
 
+  &-poster {
+    max-width: 100%;
+
+    padding: 0;
+    margin: 0;
+
+    color: @gray-800;
+    font-size: @font-size-base;
+    font-weight: bold;
+    line-height: @line-height-computed;
+  }
+
   &-title {
     max-width: 100%;
 
@@ -297,6 +314,7 @@
     color: @gray-700;
     font-size: @font-size-base;
     font-weight: 400;
+    line-height: @line-height-computed;
 
     strong {
       color: @gray-900;
@@ -309,7 +327,7 @@
     flex-wrap: wrap;
     gap: @padding-small-vertical @padding-large-horizontal;
 
-    margin: @padding-small-vertical 0 0 0;
+    margin: 0;
     padding: 0;
 
     list-style: none;
