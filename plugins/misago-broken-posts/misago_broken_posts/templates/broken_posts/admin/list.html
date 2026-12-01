@@ -1,0 +1,44 @@
+{% extends "misago/admin/generic/list.html" %}
+{% load i18n %}
+
+
+{% block title %}
+{{ active_link.name }} | {{ block.super }}
+{% endblock title %}
+
+
+{% block table-header %}
+<th>{% translate "ID" context "admin broken posts list" %}</th>
+<th>{% translate "Post" context "admin broken posts list" %}</th>
+<th style="width: 1px;">&nbsp;</th>
+{% endblock table-header %}
+
+
+{% block table-row %}
+<td class="small" style="width: 1%;">{{ item.id }}</td>
+<td class="item-name small">
+  <a href="{% url 'misago:post' post_id=item.id %}">
+    {{ item.content|truncatechars:150 }}
+  </a>
+</td>
+<td>
+  <a
+    class="btn btn-light btn-sm"
+    href="{% url 'misago:admin:attachments:index' %}?filetype={{ item.id }}"
+    target="_blank"
+    data-tooltip="left"
+    title="{% blocktranslate trimmed with filetype=item.id context 'admin broken posts' %}
+    Search attachments with the &quot;{{ filetype }}&quot; file type
+    {% endblocktranslate %}"
+  >
+    <i class="fas fa-search fa-fw"></i>
+  </a>
+</td>
+{% endblock table-row %}
+
+
+{% block blankslate %}
+<td colspan="3">
+  {% translate "No posts with broken markup found." context "admin broken posts" %}
+</td>
+{% endblock blankslate %}

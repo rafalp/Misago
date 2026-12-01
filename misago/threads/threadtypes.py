@@ -5,6 +5,7 @@ from django.db.models import QuerySet
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.translation import pgettext
 
 from ..categories.models import Category
 from ..permissions.proxy import UserPermissionsProxy
@@ -18,6 +19,7 @@ from ..readtracker.tracker import (
     threads_annotate_user_readcategory_time,
     threads_select_related_user_readthread,
 )
+from ..search.quicksearch import QuickSearchScope
 from ..threadevents.models import ThreadEvent
 from .breadcrumbs import get_category_breadcrumbs, get_thread_breadcrumbs
 from .models import Post, Thread
@@ -152,6 +154,12 @@ class BaseThreadType(ABC):
 
     @abstractmethod
     def get_thread_breadcrumbs(self, request: HttpRequest, thread: Thread) -> dict:
+        pass
+
+    @abstractmethod
+    def get_thread_quick_search_scope(
+        self, request: HttpRequest, thread: Thread
+    ) -> QuickSearchScope | None:
         pass
 
     @abstractmethod
@@ -374,6 +382,20 @@ class ThreadType(BaseThreadType):
 
     def get_thread_breadcrumbs(self, request: HttpRequest, thread: Thread) -> dict:
         return get_thread_breadcrumbs(request, thread)
+
+    def get_thread_quick_search_scope(
+        self, request: HttpRequest, thread: Thread
+    ) -> QuickSearchScope | None:
+        if not request.user_permissions.can_search:
+            return None
+
+        return QuickSearchScope(
+            id="thread-posts",
+            name=pgettext("thread posts search scope", "This thread"),
+            url=reverse(
+                "misago:thread-posts-quick-search", kwargs={"thread_id": thread.id}
+            ),
+        )
 
     def has_moderator_permission(
         self, user_permissions: UserPermissionsProxy, thread: Thread

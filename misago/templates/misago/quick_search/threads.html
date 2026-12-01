@@ -1,0 +1,81 @@
+{% load i18n misago_avatars misago_formats %}
+
+<div class="quick-search-threads quick-search-results{% if not results %} quick-search-results-empty{% endif %}">
+  {% if results %}
+    <h5 class="quick-search-results-title">{{ title }}</h5>
+    <ul class="quick-search-results-threads">
+      {% for result in results %}
+        <li class="quick-search-result-thread">
+          <a class="quick-search-result-thread-link" href="{{ result.post_url }}">
+            <div class="quick-search-result-thread-header">
+              <div class="quick-search-result-thread-header-start">
+                <span class="quick-search-result-thread-avatar">
+                  {% if result.poster %}
+                    <img src="{{ result.poster|avatar:40 }}" srcset="{{ result.poster|avatar:100 }}" alt="">
+                  {% else %}
+                    <img src="{{ BLANK_AVATAR_URL }}" alt="">
+                  {% endif %}
+                </span>
+              </div>
+              <div class="quick-search-result-thread-header-end">
+                <h6 class="quick-search-result-thread-title">
+                  {{ result.thread_title|safe }}
+                </h6>
+                {% if result.categories %}
+                  <ul class="quick-search-result-thread-categories">
+                    {% for category in result.categories %}
+                      <li class="quick-search-result-thread-category"{% if category.color %} style="--category-color: {{ category.color }};"{% endif %}>
+                        <span class="quick-search-result-thread-category-icon" aria-hidden="true">
+                          {% include "tabler/label-filled.svg" %}
+                        </span>
+                        {% if category.short_name %}
+                          <span class="quick-search-result-thread-category-name-short">
+                            {{ category.short_name }}
+                          </span>
+                        {% endif %}
+                        <span class="quick-search-result-thread-category-name">
+                          {{ category.name }}
+                        </span>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+            </div>
+            <p class="quick-search-result-thread-excerpt">
+              <span
+                class="quick-search-result-thread-timestamp"
+                title="{{ result.posted_at|date:'DATETIME_FORMAT' }}"
+                mg-timestamp="{{ result.posted_at.isoformat }}"
+              >{{ result.posted_at|date_relative }}</span> &mdash;
+              {{ result.post_content|safe }}
+            </p>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="quick-search-results-blankslate">
+      {{ title }}
+    </p>
+  {% endif %}
+  <p class="quick-search-results-footer">
+    {% if search_throttled %}
+      <a
+        href="{{ full_search_url }}?query={{ query|urlencode }}"
+        hx-get="{{ full_path }}"
+        hx-trigger="click, load delay:{{ search_throttled|add:5 }}s"
+      >
+        {% translate "Try again" context "quick search results footer" %}
+      </a>
+    {% else %}
+      <a href="{{ full_search_url }}?query={{ query|urlencode }}">
+        {% if results %}
+          {% translate "See all results" context "quick search results footer" %}
+        {% else %}
+          {% translate "Advanced search" context "quick search results footer" %}
+        {% endif %}
+      </a>
+    {% endif %}
+  </p>
+</div>

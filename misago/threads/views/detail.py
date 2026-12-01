@@ -83,7 +83,7 @@ class DetailView(BaseThreadView):
     template_name: str
     template_partial_name: str
     header_template_name: str
-    header_meta_template_name: str = "misago/header_meta.html"
+    header_meta_template_name: str = "misago/meta.html"
     footer_template_name: str
 
     status_messages_template_name: str = "misago/thread/status_messages.html"
@@ -273,6 +273,9 @@ class DetailView(BaseThreadView):
                     "moderation_action": action_obj,
                     "moderation_type": "posts_moderation",
                     "breadcrumbs": self.get_thread_breadcrumbs(request, thread),
+                    "quick_search_extra_scopes": [
+                        self.get_thread_quick_search_scope(thread)
+                    ],
                     "thread": thread,
                     "selection": selected_posts,
                     "cancel_url": request.get_full_path(),
@@ -319,6 +322,9 @@ class DetailView(BaseThreadView):
                     "moderation_action": action_obj,
                     "moderation_type": "post_moderation",
                     "breadcrumbs": self.get_thread_breadcrumbs(request, thread),
+                    "quick_search_extra_scopes": [
+                        self.get_thread_quick_search_scope(thread)
+                    ],
                     "thread": thread,
                     "selection": post,
                     "cancel_url": self.get_post_url(post),
@@ -498,6 +504,7 @@ class DetailView(BaseThreadView):
             "metatags": self.get_metatags(thread),
             "canonical_link": self.request.path,
             "breadcrumbs": self.get_category_breadcrumbs(request, thread.category),
+            "quick_search_extra_scopes": [self.get_thread_quick_search_scope(thread)],
             "header": self.get_header_data(request, thread),
             "footer": self.get_footer_data(request, thread),
             "status_messages": self.get_thread_status_messages(request, thread),
