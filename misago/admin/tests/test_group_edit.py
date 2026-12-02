@@ -36,14 +36,6 @@ def get_form_data(group: Group) -> dict:
         "own_threads_hide_time_limit": str(group.own_threads_hide_time_limit),
         "can_hide_own_replies": str(group.can_hide_own_replies),
         "own_replies_hide_time_limit": str(group.own_replies_hide_time_limit),
-        "can_hide_own_unapproved_threads": str(group.can_hide_own_unapproved_threads),
-        "own_unapproved_threads_hide_time_limit": str(
-            group.own_unapproved_threads_hide_time_limit
-        ),
-        "can_hide_own_unapproved_replies": str(group.can_hide_own_unapproved_replies),
-        "own_unapproved_replies_hide_time_limit": str(
-            group.own_unapproved_replies_hide_time_limit
-        ),
         "can_use_private_threads": str(group.can_use_private_threads),
         "can_start_private_threads": str(group.can_start_private_threads),
         "private_thread_members_limit": str(group.private_thread_members_limit),

@@ -45,26 +45,20 @@ class Group(PluginDataModel):
     own_threads_edit_time_limit = models.PositiveIntegerField(default=0)
     can_edit_own_posts = models.PositiveIntegerField(default=PermissionValue.NO)
     own_posts_edit_time_limit = models.PositiveIntegerField(default=0)
+    bypass_flood_control = models.PositiveIntegerField(default=PermissionValue.NO)
+    bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
+
     can_see_others_post_edits = models.PositiveIntegerField(default=CanSeePostEdits.NO)
     can_hide_own_post_edits = models.PositiveIntegerField(
         default=CanHideOwnPostEdits.NO
     )
     own_post_edits_hide_time_limit = models.PositiveIntegerField(default=0)
     own_post_edits_delete_time_limit = models.PositiveIntegerField(default=0)
+
     can_hide_own_threads = models.PositiveIntegerField(default=CanHideOwnContent.NO)
     own_threads_hide_time_limit = models.PositiveIntegerField(default=0)
     can_hide_own_replies = models.PositiveIntegerField(default=CanHideOwnContent.NO)
     own_replies_hide_time_limit = models.PositiveIntegerField(default=0)
-    can_hide_own_unapproved_threads = models.PositiveIntegerField(
-        default=PermissionValue.NO
-    )
-    own_unapproved_threads_hide_time_limit = models.PositiveIntegerField(default=0)
-    can_hide_own_unapproved_replies = models.PositiveIntegerField(
-        default=PermissionValue.NO
-    )
-    own_unapproved_replies_hide_time_limit = models.PositiveIntegerField(default=0)
-    bypass_flood_control = models.PositiveIntegerField(default=PermissionValue.NO)
-    bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
 
     can_use_private_threads = models.PositiveIntegerField(default=PermissionValue.NO)
     can_start_private_threads = models.PositiveIntegerField(default=PermissionValue.NO)

@@ -44,6 +44,8 @@ class Migration(migrations.Migration):
                 ("own_threads_edit_time_limit", models.PositiveIntegerField(default=0)),
                 ("can_edit_own_posts", models.PositiveIntegerField(default=0)),
                 ("own_posts_edit_time_limit", models.PositiveIntegerField(default=0)),
+                ("bypass_flood_control", models.PositiveIntegerField(default=0)),
+                ("bypass_content_approval", models.PositiveIntegerField(default=0)),
                 ("can_see_others_post_edits", models.PositiveIntegerField(default=0)),
                 ("can_hide_own_post_edits", models.PositiveIntegerField(default=0)),
                 (
@@ -58,24 +60,6 @@ class Migration(migrations.Migration):
                 ("own_threads_hide_time_limit", models.PositiveIntegerField(default=0)),
                 ("can_hide_own_replies", models.PositiveIntegerField(default=0)),
                 ("own_replies_hide_time_limit", models.PositiveIntegerField(default=0)),
-                (
-                    "can_hide_own_unapproved_threads",
-                    models.PositiveIntegerField(default=0),
-                ),
-                (
-                    "own_unapproved_threads_hide_time_limit",
-                    models.PositiveIntegerField(default=0),
-                ),
-                (
-                    "can_hide_own_unapproved_replies",
-                    models.PositiveIntegerField(default=0),
-                ),
-                (
-                    "own_unapproved_replies_hide_time_limit",
-                    models.PositiveIntegerField(default=0),
-                ),
-                ("bypass_flood_control", models.PositiveIntegerField(default=0)),
-                ("bypass_content_approval", models.PositiveIntegerField(default=0)),
                 ("can_use_private_threads", models.PositiveIntegerField(default=0)),
                 ("can_start_private_threads", models.PositiveIntegerField(default=0)),
                 (
