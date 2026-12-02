@@ -2,11 +2,11 @@ from django.db import models
 from django.utils.translation import pgettext
 
 from ...permissions.enums import (
+    CanHideOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
     CanUploadAttachments,
-    HideOwnContentPermissionValue,
     PermissionValue,
 )
 from ...plugins.models import PluginDataModel
@@ -51,22 +51,18 @@ class Group(PluginDataModel):
     )
     own_post_edits_hide_time_limit = models.PositiveIntegerField(default=0)
     own_post_edits_delete_time_limit = models.PositiveIntegerField(default=0)
-    can_hide_own_threads = models.PositiveIntegerField(
-        default=HideOwnContentPermissionValue.NO
-    )
+    can_hide_own_threads = models.PositiveIntegerField(default=CanHideOwnContent.NO)
     own_threads_hide_time_limit = models.PositiveIntegerField(default=0)
-    can_hide_own_posts = models.PositiveIntegerField(
-        default=HideOwnContentPermissionValue.NO
-    )
-    own_posts_hide_time_limit = models.PositiveIntegerField(default=0)
+    can_hide_own_replies = models.PositiveIntegerField(default=CanHideOwnContent.NO)
+    own_replies_hide_time_limit = models.PositiveIntegerField(default=0)
     can_hide_own_unapproved_threads = models.PositiveIntegerField(
         default=PermissionValue.NO
     )
     own_unapproved_threads_hide_time_limit = models.PositiveIntegerField(default=0)
-    can_hide_own_unapproved_posts = models.PositiveIntegerField(
+    can_hide_own_unapproved_replies = models.PositiveIntegerField(
         default=PermissionValue.NO
     )
-    own_unapproved_posts_hide_time_limit = models.PositiveIntegerField(default=0)
+    own_unapproved_replies_hide_time_limit = models.PositiveIntegerField(default=0)
     bypass_flood_control = models.PositiveIntegerField(default=PermissionValue.NO)
     bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
 

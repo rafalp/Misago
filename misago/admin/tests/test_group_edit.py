@@ -26,12 +26,24 @@ def get_form_data(group: Group) -> dict:
         "own_threads_edit_time_limit": str(group.own_threads_edit_time_limit),
         "can_edit_own_posts": str(group.can_edit_own_posts),
         "own_posts_edit_time_limit": str(group.own_posts_edit_time_limit),
+        "bypass_flood_control": str(group.bypass_flood_control),
+        "bypass_content_approval": str(group.bypass_content_approval),
         "can_see_others_post_edits": str(group.can_see_others_post_edits),
         "can_hide_own_post_edits": str(group.can_hide_own_post_edits),
         "own_post_edits_hide_time_limit": str(group.own_post_edits_hide_time_limit),
         "own_post_edits_delete_time_limit": str(group.own_post_edits_delete_time_limit),
-        "bypass_flood_control": str(group.bypass_flood_control),
-        "bypass_content_approval": str(group.bypass_content_approval),
+        "can_hide_own_threads": str(group.can_hide_own_threads),
+        "own_threads_hide_time_limit": str(group.own_threads_hide_time_limit),
+        "can_hide_own_replies": str(group.can_hide_own_replies),
+        "own_replies_hide_time_limit": str(group.own_replies_hide_time_limit),
+        "can_hide_own_unapproved_threads": str(group.can_hide_own_unapproved_threads),
+        "own_unapproved_threads_hide_time_limit": str(
+            group.own_unapproved_threads_hide_time_limit
+        ),
+        "can_hide_own_unapproved_replies": str(group.can_hide_own_unapproved_replies),
+        "own_unapproved_replies_hide_time_limit": str(
+            group.own_unapproved_replies_hide_time_limit
+        ),
         "can_use_private_threads": str(group.can_use_private_threads),
         "can_start_private_threads": str(group.can_start_private_threads),
         "private_thread_members_limit": str(group.private_thread_members_limit),

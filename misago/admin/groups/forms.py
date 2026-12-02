@@ -9,6 +9,7 @@ from ...parser.metadata import get_tokens_metadata
 from ...parser.plaintext import render_tokens_to_plaintext
 from ...parser.tokenizer import tokenize
 from ...permissions.enums import (
+    CanHideOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
@@ -180,6 +181,21 @@ class EditGroupForm(forms.ModelForm):
         min_value=0,
     )
 
+    bypass_flood_control = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Bypass flood control"),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enable this option to allow members of this group to bypass flood control.",
+        ),
+    )
+    bypass_content_approval = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Bypass content approval"),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enable this option to allow members of this group to bypass content approval.",
+        ),
+    )
+
     can_see_others_post_edits = forms.TypedChoiceField(
         label=pgettext_lazy(
             "admin group permissions form", "Can see other users post edits"
@@ -215,19 +231,69 @@ class EditGroupForm(forms.ModelForm):
         min_value=0,
     )
 
-    bypass_flood_control = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Bypass flood control"),
+    can_hide_own_threads = forms.TypedChoiceField(
+        label=pgettext_lazy("admin group permissions form", "Can hide own threads"),
+        choices=CanHideOwnContent.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
+    )
+    own_threads_hide_time_limit = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Time limit for hiding own threads"
+        ),
         help_text=pgettext_lazy(
             "admin group permissions form",
-            "Enable this option to allow members of this group to bypass flood control.",
+            "Enter the number of minutes after a user posts a thread during which they can still hide it. Enter 0 to remove this time limit.",
+        ),
+        min_value=0,
+    )
+    can_hide_own_replies = forms.TypedChoiceField(
+        label=pgettext_lazy("admin group permissions form", "Can hide own replies"),
+        choices=CanHideOwnContent.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
+    )
+    own_replies_hide_time_limit = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Time limit for hiding own replies"
+        ),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enter the number of minutes after a user posts a reply during which they can still hide it. Enter 0 to remove this time limit.",
+        ),
+        min_value=0,
+    )
+    can_hide_own_unapproved_threads = YesNoNeverField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Can hide own unapproved threads"
         ),
     )
-    bypass_content_approval = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Bypass content approval"),
+    own_unapproved_threads_hide_time_limit = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin group permissions form",
+            "Time limit for hiding own unapproved threads",
+        ),
         help_text=pgettext_lazy(
             "admin group permissions form",
-            "Enable this option to allow members of this group to bypass content approval.",
+            "Enter the number of minutes after a user starts an unapproved thread during which they can still hide it. Enter 0 to remove this time limit.",
         ),
+        min_value=0,
+    )
+    can_hide_own_unapproved_replies = YesNoNeverField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Can hide own unapproved replies"
+        ),
+    )
+    own_unapproved_replies_hide_time_limit = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin group permissions form",
+            "Time limit for hiding own unapproved replies",
+        ),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enter the number of minutes after a user posts an unapproved reply during which they can still hide it. Enter 0 to remove this time limit.",
+        ),
+        min_value=0,
     )
 
     can_use_private_threads = YesNoNeverField(
@@ -452,6 +518,14 @@ class EditGroupForm(forms.ModelForm):
             "can_hide_own_post_edits",
             "own_post_edits_hide_time_limit",
             "own_post_edits_delete_time_limit",
+            "can_hide_own_threads",
+            "own_threads_hide_time_limit",
+            "can_hide_own_replies",
+            "own_replies_hide_time_limit",
+            "can_hide_own_unapproved_threads",
+            "own_unapproved_threads_hide_time_limit",
+            "can_hide_own_unapproved_replies",
+            "own_unapproved_replies_hide_time_limit",
             "bypass_flood_control",
             "bypass_content_approval",
             "can_use_private_threads",
