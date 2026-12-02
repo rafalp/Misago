@@ -29,7 +29,7 @@ def get_form_data(group: Group) -> dict:
         "can_see_others_post_edits": str(group.can_see_others_post_edits),
         "can_hide_own_post_edits": str(group.can_hide_own_post_edits),
         "own_post_edits_hide_time_limit": str(group.own_post_edits_hide_time_limit),
-        "own_delete_post_edits_time_limit": str(group.own_delete_post_edits_time_limit),
+        "own_post_edits_delete_time_limit": str(group.own_post_edits_delete_time_limit),
         "bypass_flood_control": str(group.bypass_flood_control),
         "bypass_content_approval": str(group.bypass_content_approval),
         "can_use_private_threads": str(group.can_use_private_threads),

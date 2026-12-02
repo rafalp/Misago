@@ -111,6 +111,25 @@ class PermissionValue(IntEnum):
         )
 
 
+class HideOwnContentPermissionValue(IntEnum):
+    YES = 2
+    YES_IF_NO_REPLIES = 1
+    NO = 0
+    NEVER = 3
+
+    @classmethod
+    def get_choices(cls):
+        return (
+            (cls.YES, pgettext_lazy("permission value", "Yes")),
+            (
+                cls.YES_IF_NO_REPLIES,
+                pgettext_lazy("permission value", "Yes, if no replies"),
+            ),
+            (cls.NO, pgettext_lazy("permission value", "No")),
+            (cls.NEVER, pgettext_lazy("permission value", "Never")),
+        )
+
+
 class CategoryPermission(StrEnum):
     SEE = "see"
     BROWSE = "browse"

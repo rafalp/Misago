@@ -93,7 +93,7 @@ PERMISSION_RULES = {
     "can_see_others_post_edits": can_see_post_edits,
     "can_hide_own_post_edits": can_hide_own_post_edits,
     "own_post_edits_hide_time_limit": zero_or_greater,
-    "own_delete_post_edits_time_limit": zero_or_greater,
+    "own_post_edits_delete_time_limit": zero_or_greater,
     "bypass_flood_control": yes_no_never,
     "bypass_content_approval": yes_no_never,
     "can_upload_attachments": can_upload_attachments,
@@ -127,7 +127,7 @@ PERMISSION_DEFAULTS = {
     "own_threads_edit_time_limit": 0,
     "own_posts_edit_time_limit": 0,
     "own_post_edits_hide_time_limit": 0,
-    "own_delete_post_edits_time_limit": 0,
+    "own_post_edits_delete_time_limit": 0,
     "attachment_storage_limit": 0,
     "unused_attachments_storage_limit": 0,
     "attachment_size_limit": 0,
@@ -156,7 +156,7 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         "can_see_others_post_edits": set(),
         "can_hide_own_post_edits": set(),
         "own_post_edits_hide_time_limit": set(),
-        "own_delete_post_edits_time_limit": set(),
+        "own_post_edits_delete_time_limit": set(),
         "bypass_flood_control": set(),
         "bypass_content_approval": set(),
         "can_upload_attachments": set(),
@@ -217,8 +217,8 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
                 group.own_post_edits_hide_time_limit
             )
         if group.can_hide_own_post_edits == CanHideOwnPostEdits.DELETE:
-            groups_permissions["own_delete_post_edits_time_limit"].add(
-                group.own_delete_post_edits_time_limit
+            groups_permissions["own_post_edits_delete_time_limit"].add(
+                group.own_post_edits_delete_time_limit
             )
         groups_permissions["bypass_flood_control"].add(group.bypass_flood_control)
         groups_permissions["bypass_content_approval"].add(group.bypass_content_approval)

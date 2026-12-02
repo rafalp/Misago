@@ -51,7 +51,27 @@ class Migration(migrations.Migration):
                     models.PositiveIntegerField(default=0),
                 ),
                 (
-                    "own_delete_post_edits_time_limit",
+                    "own_post_edits_delete_time_limit",
+                    models.PositiveIntegerField(default=0),
+                ),
+                ("can_hide_own_threads", models.PositiveIntegerField(default=0)),
+                ("own_threads_hide_time_limit", models.PositiveIntegerField(default=0)),
+                ("can_hide_own_posts", models.PositiveIntegerField(default=0)),
+                ("own_posts_hide_time_limit", models.PositiveIntegerField(default=0)),
+                (
+                    "can_hide_own_unapproved_threads",
+                    models.PositiveIntegerField(default=0),
+                ),
+                (
+                    "own_unapproved_threads_hide_time_limit",
+                    models.PositiveIntegerField(default=0),
+                ),
+                (
+                    "can_hide_own_unapproved_posts",
+                    models.PositiveIntegerField(default=0),
+                ),
+                (
+                    "own_unapproved_posts_hide_time_limit",
                     models.PositiveIntegerField(default=0),
                 ),
                 ("bypass_flood_control", models.PositiveIntegerField(default=0)),

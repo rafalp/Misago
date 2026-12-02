@@ -53,7 +53,7 @@ COPY_GROUP_PERMISSIONS = (
     "can_see_others_post_edits",
     "can_hide_own_post_edits",
     "own_post_edits_hide_time_limit",
-    "own_delete_post_edits_time_limit",
+    "own_post_edits_delete_time_limit",
     "bypass_flood_control",
     "bypass_content_approval",
     "can_use_private_threads",
