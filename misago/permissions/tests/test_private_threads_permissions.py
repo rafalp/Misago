@@ -3,13 +3,14 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 
 from ...privatethreads.models import PrivateThreadMember
-from ..enums import PermissionValue
+from ..enums import CanHideOwnContent, PermissionValue
 from ..models import Moderator
 from ..privatethreads import (
     check_add_private_thread_members_permission,
     check_change_private_thread_owner_permission,
     check_edit_private_thread_permission,
     check_edit_private_thread_post_permission,
+    check_hide_private_thread_permission,
     check_locked_private_thread_permission,
     check_private_threads_permission,
     check_remove_private_thread_member_permission,
@@ -22,6 +23,132 @@ from ..privatethreads import (
     filter_private_threads_queryset,
 )
 from ..proxy import UserPermissionsProxy
+
+
+def test_check_edit_private_thread_permission_passes_if_user_is_starter(
+    user, user_private_thread, cache_versions
+):
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_passes_if_user_is_poster_in_time_limit(
+    user, user_private_thread, cache_versions
+):
+    user.group.own_posts_edit_time_limit = 5
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_fails_if_user_has_no_edit_permission(
+    user, user_private_thread, cache_versions
+):
+    user.group.can_edit_own_threads = PermissionValue.NO
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_fails_if_user_is_not_thread_owner(
+    user, other_user_private_thread, cache_versions
+):
+    user.group.can_edit_own_threads = PermissionValue.NO
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_edit_private_thread_permission(permissions, other_user_private_thread)
+
+
+def test_check_edit_private_thread_permission_fails_if_user_is_out_of_time_limit(
+    user, user_private_thread, cache_versions
+):
+    user.group.own_threads_edit_time_limit = 1
+    user.group.save()
+
+    user_private_thread.started_at = user_private_thread.started_at.replace(year=2015)
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_passes_for_global_moderator_if_out_of_time(
+    moderator, user_private_thread, cache_versions
+):
+    moderator.group.own_threads_edit_time_limit = 1
+    moderator.group.save()
+
+    user_private_thread.started_at = user_private_thread.started_at.replace(year=2015)
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(moderator, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_passes_for_private_threads_moderator_if_out_of_time(
+    user, user_private_thread, cache_versions
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        private_threads=True,
+    )
+
+    user.group.own_threads_edit_time_limit = 1
+    user.group.save()
+
+    user_private_thread.started_at = user_private_thread.started_at.replace(year=2015)
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_fails_if_thread_is_locked(
+    user, user_private_thread, cache_versions
+):
+    user_private_thread.is_locked = True
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_passes_for_global_moderator_if_thread_is_locked(
+    moderator, user_private_thread, cache_versions
+):
+    user_private_thread.is_locked = True
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(moderator, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_passes_for_private_threads_moderator_if_thread_is_locked(
+    user, user_private_thread, cache_versions
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        private_threads=True,
+    )
+
+    user_private_thread.is_locked = True
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
 
 
 def test_check_edit_private_thread_post_permission_passes_if_user_is_poster(
@@ -249,51 +376,87 @@ def test_check_edit_private_thread_post_permission_passes_for_private_threads_mo
     )
 
 
-def test_check_edit_private_thread_permission_passes_if_user_is_starter(
+def test_check_hide_private_thread_permission_passes_if_user_is_starter(
     user, user_private_thread, cache_versions
 ):
-    permissions = UserPermissionsProxy(user, cache_versions)
-    check_edit_private_thread_permission(permissions, user_private_thread)
-
-
-def test_check_edit_private_thread_permission_passes_if_user_is_poster_in_time_limit(
-    user, user_private_thread, cache_versions
-):
-    user.group.own_posts_edit_time_limit = 5
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
     user.group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
-    check_edit_private_thread_permission(permissions, user_private_thread)
+    check_hide_private_thread_permission(permissions, user_private_thread)
 
 
-def test_check_edit_private_thread_permission_fails_if_user_has_no_edit_permission(
+def test_check_hide_private_thread_permission_passes_if_user_is_starter_in_thread_with_replies(
+    user, user_private_thread, user_private_thread_reply, cache_versions
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_passes_if_user_is_starter_in_thread_without_replies(
     user, user_private_thread, cache_versions
 ):
-    user.group.can_edit_own_threads = PermissionValue.NO
+    user.group.can_hide_own_threads = CanHideOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_passes_if_user_is_starter_in_time_limit(
+    user, user_private_thread, cache_versions
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.own_threads_hide_time_limit = 5
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_fails_if_user_has_no_hide_permission(
+    user, user_private_thread, cache_versions
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.NEVER
     user.group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
     with pytest.raises(PermissionDenied):
-        check_edit_private_thread_permission(permissions, user_private_thread)
+        check_hide_private_thread_permission(permissions, user_private_thread)
 
 
-def test_check_edit_private_thread_permission_fails_if_user_is_not_thread_owner(
-    user, other_user_private_thread, cache_versions
+def test_check_hide_private_thread_permission_fails_if_user_is_not_starter(
+    user, private_thread, cache_versions
 ):
-    user.group.can_edit_own_threads = PermissionValue.NO
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
     user.group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
     with pytest.raises(PermissionDenied):
-        check_edit_private_thread_permission(permissions, other_user_private_thread)
+        check_hide_private_thread_permission(permissions, private_thread)
 
 
-def test_check_edit_private_thread_permission_fails_if_user_is_out_of_time_limit(
+def test_check_hide_private_thread_permission_fails_if_user_is_starter_in_thread_with_replies(
+    user, user_private_thread, user_private_thread_reply, cache_versions
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_fails_if_user_is_starter_out_of_time_limit(
     user, user_private_thread, cache_versions
 ):
-    user.group.own_threads_edit_time_limit = 1
+    user.group.own_threads_hide_time_limit = 1
     user.group.save()
 
     user_private_thread.started_at = user_private_thread.started_at.replace(year=2015)
@@ -302,23 +465,64 @@ def test_check_edit_private_thread_permission_fails_if_user_is_out_of_time_limit
     permissions = UserPermissionsProxy(user, cache_versions)
 
     with pytest.raises(PermissionDenied):
-        check_edit_private_thread_permission(permissions, user_private_thread)
+        check_hide_private_thread_permission(permissions, user_private_thread)
 
 
-def test_check_edit_private_thread_permission_passes_for_global_moderator_if_out_of_time(
+def test_check_hide_private_thread_permission_fails_if_thread_is_locked(
+    user, user_private_thread, cache_versions
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
+    user_private_thread.is_locked = True
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_passes_for_global_moderator_if_thread_is_locked(
     moderator, user_private_thread, cache_versions
 ):
-    moderator.group.own_threads_edit_time_limit = 1
+    user_private_thread.is_locked = True
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(moderator, cache_versions)
+    check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_passes_for_private_threads_moderator_if_thread_is_locked(
+    user, user_private_thread, cache_versions
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        private_threads=True,
+    )
+
+    user_private_thread.is_locked = True
+    user_private_thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_hide_private_thread_permission_passes_for_global_moderator_if_out_of_time(
+    moderator, user_private_thread, cache_versions
+):
+    moderator.group.own_threads_hide_time_limit = 1
     moderator.group.save()
 
     user_private_thread.started_at = user_private_thread.started_at.replace(year=2015)
     user_private_thread.save()
 
     permissions = UserPermissionsProxy(moderator, cache_versions)
-    check_edit_private_thread_permission(permissions, user_private_thread)
+    check_hide_private_thread_permission(permissions, user_private_thread)
 
 
-def test_check_edit_private_thread_permission_passes_for_private_threads_moderator_if_out_of_time(
+def test_check_hide_private_thread_permission_passes_for_private_threads_moderator_if_out_of_time(
     user, user_private_thread, cache_versions
 ):
     Moderator.objects.create(
@@ -327,52 +531,14 @@ def test_check_edit_private_thread_permission_passes_for_private_threads_moderat
         private_threads=True,
     )
 
-    user.group.own_threads_edit_time_limit = 1
+    user.group.own_threads_hide_time_limit = 1
     user.group.save()
 
     user_private_thread.started_at = user_private_thread.started_at.replace(year=2015)
     user_private_thread.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
-    check_edit_private_thread_permission(permissions, user_private_thread)
-
-
-def test_check_edit_private_thread_permission_fails_if_thread_is_locked(
-    user, user_private_thread, cache_versions
-):
-    user_private_thread.is_locked = True
-    user_private_thread.save()
-
-    permissions = UserPermissionsProxy(user, cache_versions)
-
-    with pytest.raises(PermissionDenied):
-        check_edit_private_thread_permission(permissions, user_private_thread)
-
-
-def test_check_edit_private_thread_permission_passes_for_global_moderator_if_thread_is_locked(
-    moderator, user_private_thread, cache_versions
-):
-    user_private_thread.is_locked = True
-    user_private_thread.save()
-
-    permissions = UserPermissionsProxy(moderator, cache_versions)
-    check_edit_private_thread_permission(permissions, user_private_thread)
-
-
-def test_check_edit_private_thread_permission_passes_for_private_threads_moderator_if_thread_is_locked(
-    user, user_private_thread, cache_versions
-):
-    Moderator.objects.create(
-        user=user,
-        is_global=False,
-        private_threads=True,
-    )
-
-    user_private_thread.is_locked = True
-    user_private_thread.save()
-
-    permissions = UserPermissionsProxy(user, cache_versions)
-    check_edit_private_thread_permission(permissions, user_private_thread)
+    check_hide_private_thread_permission(permissions, user_private_thread)
 
 
 def test_check_locked_private_thread_permission_passes_if_thread_is_open(
