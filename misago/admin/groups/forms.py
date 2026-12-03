@@ -139,20 +139,6 @@ class EditGroupForm(forms.ModelForm):
 
     # Permissions
 
-    can_search = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Can search the site"),
-    )
-    can_search_users = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Can search users"),
-    )
-    bypass_search_throttling = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Bypass search throttling"),
-        help_text=pgettext_lazy(
-            "admin group permissions form",
-            "Enable this option to allow members of this group to bypass search throttling.",
-        ),
-    )
-
     can_edit_own_threads = YesNoNeverField(
         label=pgettext_lazy("admin group permissions form", "Can edit own threads"),
     )
@@ -166,7 +152,6 @@ class EditGroupForm(forms.ModelForm):
         ),
         min_value=0,
     )
-
     can_edit_own_posts = YesNoNeverField(
         label=pgettext_lazy("admin group permissions form", "Can edit own posts"),
     )
@@ -180,20 +165,37 @@ class EditGroupForm(forms.ModelForm):
         ),
         min_value=0,
     )
-
-    bypass_flood_control = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Bypass flood control"),
-        help_text=pgettext_lazy(
-            "admin group permissions form",
-            "Enable this option to allow members of this group to bypass flood control.",
-        ),
+    can_hide_own_threads = forms.TypedChoiceField(
+        label=pgettext_lazy("admin group permissions form", "Can hide own threads"),
+        choices=CanHideOwnContent.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
     )
-    bypass_content_approval = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Bypass content approval"),
+    own_threads_hide_time_limit = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Time limit for hiding own threads"
+        ),
         help_text=pgettext_lazy(
             "admin group permissions form",
-            "Enable this option to allow members of this group to bypass content approval.",
+            "Enter the number of minutes after a user posts a thread during which they can still hide it. Enter 0 to remove this time limit.",
         ),
+        min_value=0,
+    )
+    can_hide_own_replies = forms.TypedChoiceField(
+        label=pgettext_lazy("admin group permissions form", "Can hide own replies"),
+        choices=CanHideOwnContent.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
+    )
+    own_replies_hide_time_limit = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Time limit for hiding own replies"
+        ),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enter the number of minutes after a user posts a reply during which they can still hide it. Enter 0 to remove this time limit.",
+        ),
+        min_value=0,
     )
 
     can_see_others_post_edits = forms.TypedChoiceField(
@@ -229,56 +231,6 @@ class EditGroupForm(forms.ModelForm):
             "Enter the number of minutes after a user edits a post during which they can still delete the edit record. Enter 0 to remove this time limit.",
         ),
         min_value=0,
-    )
-
-    can_hide_own_threads = forms.TypedChoiceField(
-        label=pgettext_lazy("admin group permissions form", "Can hide own threads"),
-        choices=CanHideOwnContent.get_choices(),
-        widget=forms.RadioSelect(),
-        coerce=int,
-    )
-    own_threads_hide_time_limit = forms.IntegerField(
-        label=pgettext_lazy(
-            "admin group permissions form", "Time limit for hiding own threads"
-        ),
-        help_text=pgettext_lazy(
-            "admin group permissions form",
-            "Enter the number of minutes after a user posts a thread during which they can still hide it. Enter 0 to remove this time limit.",
-        ),
-        min_value=0,
-    )
-    can_hide_own_replies = forms.TypedChoiceField(
-        label=pgettext_lazy("admin group permissions form", "Can hide own replies"),
-        choices=CanHideOwnContent.get_choices(),
-        widget=forms.RadioSelect(),
-        coerce=int,
-    )
-    own_replies_hide_time_limit = forms.IntegerField(
-        label=pgettext_lazy(
-            "admin group permissions form", "Time limit for hiding own replies"
-        ),
-        help_text=pgettext_lazy(
-            "admin group permissions form",
-            "Enter the number of minutes after a user posts a reply during which they can still hide it. Enter 0 to remove this time limit.",
-        ),
-        min_value=0,
-    )
-
-    can_use_private_threads = YesNoNeverField(
-        label=pgettext_lazy("admin group permissions form", "Can use private threads"),
-    )
-    can_start_private_threads = YesNoNeverField(
-        label=pgettext_lazy(
-            "admin group permissions form", "Can start new private threads"
-        ),
-    )
-    private_thread_members_limit = forms.IntegerField(
-        label=pgettext_lazy("admin group permissions form", "Members limit"),
-        help_text=pgettext_lazy(
-            "admin group permissions form",
-            "Enter the maximum number of other members that can be added to private threads started by members of this group.",
-        ),
-        min_value=1,
     )
 
     can_upload_attachments = forms.TypedChoiceField(
@@ -424,6 +376,58 @@ class EditGroupForm(forms.ModelForm):
         min_value=0,
     )
 
+    can_use_private_threads = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Can use private threads"),
+    )
+    can_start_private_threads = YesNoNeverField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Can start new private threads"
+        ),
+    )
+    private_thread_members_limit = forms.IntegerField(
+        label=pgettext_lazy("admin group permissions form", "Members limit"),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enter the maximum number of other members that can be added to private threads started by members of this group.",
+        ),
+        min_value=1,
+    )
+
+    bypass_flood_control = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Bypass flood control"),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enable this option to allow members of this group to bypass flood control.",
+        ),
+    )
+    bypass_content_approval = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Bypass content approval"),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enable this option to allow members of this group to bypass content approval.",
+        ),
+    )
+
+    can_see_user_profiles = YesNoNeverField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Can see other users' profiles"
+        ),
+    )
+
+    can_search = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Can search the site"),
+    )
+    can_search_users = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Can search users"),
+    )
+    bypass_search_throttling = YesNoNeverField(
+        label=pgettext_lazy("admin group permissions form", "Bypass search throttling"),
+        help_text=pgettext_lazy(
+            "admin group permissions form",
+            "Enable this option to allow members of this group to bypass search throttling.",
+        ),
+    )
+
     can_change_username = YesNoNeverField(
         label=pgettext_lazy("admin group permissions form", "Can change username"),
     )
@@ -456,12 +460,6 @@ class EditGroupForm(forms.ModelForm):
         min_value=0,
     )
 
-    can_see_user_profiles = YesNoNeverField(
-        label=pgettext_lazy(
-            "admin group permissions form", "Can see other users' profiles"
-        ),
-    )
-
     class Meta:
         model = Group
         fields = [
@@ -475,26 +473,18 @@ class EditGroupForm(forms.ModelForm):
             "css_suffix",
             "is_page",
             "is_hidden",
-            "can_search",
-            "can_search_users",
-            "bypass_search_throttling",
             "can_edit_own_threads",
             "own_threads_edit_time_limit",
             "can_edit_own_posts",
             "own_posts_edit_time_limit",
-            "can_see_others_post_edits",
-            "can_hide_own_post_edits",
-            "own_post_edits_hide_time_limit",
-            "own_post_edits_delete_time_limit",
             "can_hide_own_threads",
             "own_threads_hide_time_limit",
             "can_hide_own_replies",
             "own_replies_hide_time_limit",
-            "bypass_flood_control",
-            "bypass_content_approval",
-            "can_use_private_threads",
-            "can_start_private_threads",
-            "private_thread_members_limit",
+            "can_see_others_post_edits",
+            "can_hide_own_post_edits",
+            "own_post_edits_hide_time_limit",
+            "own_post_edits_delete_time_limit",
             "can_upload_attachments",
             "attachment_storage_limit",
             "unused_attachments_storage_limit",
@@ -514,11 +504,19 @@ class EditGroupForm(forms.ModelForm):
             "own_thread_solutions_change_time_limit",
             "can_clear_own_thread_solutions",
             "own_thread_solutions_clear_time_limit",
+            "can_use_private_threads",
+            "can_start_private_threads",
+            "private_thread_members_limit",
+            "bypass_flood_control",
+            "bypass_content_approval",
+            "can_see_user_profiles",
+            "can_search",
+            "can_search_users",
+            "bypass_search_throttling",
             "can_change_username",
             "username_changes_limit",
             "username_changes_expire",
             "username_changes_span",
-            "can_see_user_profiles",
         ]
 
     def __init__(self, *args, **kwargs):

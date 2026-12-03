@@ -1,6 +1,7 @@
 from typing import Any, Iterable
 
 from .enums import (
+    CanHideOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
@@ -19,6 +20,13 @@ def yes_no_never(permissions: Iterable[PermissionValue]) -> bool:
 def zero_or_greater(permissions: Iterable[int]) -> int:
     if 0 in permissions:
         return 0
+
+    return max(permissions)
+
+
+def can_hide_own_content(permissions: Iterable[CanHideOwnContent]) -> int:
+    if CanHideOwnContent.NEVER in permissions:
+        return CanHideOwnContent.NO
 
     return max(permissions)
 

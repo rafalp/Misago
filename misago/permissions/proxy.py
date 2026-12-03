@@ -24,22 +24,19 @@ class UserPermissionsProxy:
 
     # Type hints for permissions checks
     categories: dict[str, list[int]]
-    can_search: bool
-    can_search_users: bool
-    bypass_search_throttling: int
-    can_use_private_threads: bool
-    can_start_private_threads: bool
-    private_thread_members_limit: int
+
     can_edit_own_threads: bool
     own_threads_edit_time_limit: int
     can_edit_own_posts: bool
     own_posts_edit_time_limit: int
+    can_hide_own_threads: bool
+    own_threads_hide_time_limit: int
+    can_hide_own_replies: bool
+    own_replies_hide_time_limit: int
     can_see_others_post_edits: int
     can_hide_own_post_edits: int
     own_post_edits_hide_time_limit: int
     own_post_edits_delete_time_limit: int
-    bypass_flood_control: bool
-    bypass_content_approval: bool
     can_upload_attachments: int
     attachment_size_limit: int
     can_always_delete_own_attachments: bool
@@ -57,11 +54,19 @@ class UserPermissionsProxy:
     own_thread_solutions_change_time_limit: int
     can_clear_own_thread_solutions: bool
     own_thread_solutions_clear_time_limit: int
+    can_use_private_threads: bool
+    can_start_private_threads: bool
+    private_thread_members_limit: int
+    bypass_flood_control: bool
+    bypass_content_approval: bool
+    can_see_user_profiles: bool
+    can_search: bool
+    can_search_users: bool
+    bypass_search_throttling: int
     can_change_username: bool
     username_changes_limit: int
     username_changes_expire: int
     username_changes_span: int
-    can_see_user_profiles: bool
 
     def __init__(self, user: Union["User", AnonymousUser], cache_versions: dict):
         self.user = user
