@@ -2,6 +2,7 @@ import pytest
 from django.urls import reverse
 
 from ...conf.test import override_dynamic_settings
+from ...permissions.enums import CanHideOwnContent
 from ...permissions.models import Moderator
 from ...test import assert_contains, assert_not_contains
 from ...threads.models import Post, Thread
@@ -140,6 +141,21 @@ def test_thread_detail_view_doesnt_show_thread_moderation_form_to_user(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
     )
     assert_not_contains(response, THREAD_MODERATION_FORM_HTML)
+
+
+def test_thread_detail_view_shows_thread_moderation_form_to_user_with_own_content_permission(
+    user_client, members_group, user_thread
+):
+    members_group.can_hide_own_threads = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.get(
+        reverse(
+            "misago:thread",
+            kwargs={"thread_id": user_thread.id, "slug": user_thread.slug},
+        )
+    )
+    assert_contains(response, THREAD_MODERATION_FORM_HTML)
 
 
 def test_thread_detail_view_doesnt_show_posts_moderation_form_to_user(

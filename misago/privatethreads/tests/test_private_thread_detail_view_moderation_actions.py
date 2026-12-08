@@ -1,6 +1,7 @@
 import pytest
 from django.urls import reverse
 
+from ...permissions.enums import CanHideOwnContent
 from ...postedits.models import PostEdit
 from ...privatethreads.members import get_private_thread_members
 from ...privatethreads.models import PrivateThreadMember
@@ -165,6 +166,65 @@ def test_private_thread_detail_view_hide_thread_moderation_action_hides_thread(
     assert user_private_thread.hidden_by == moderator
     assert user_private_thread.hidden_by_name == moderator.username
     assert user_private_thread.hidden_by_slug == moderator.slug
+    assert user_private_thread.hide_reason == "Lorem ipsum"
+    assert user_private_thread.has_events
+
+    ThreadEvent.objects.get(
+        thread=user_private_thread,
+        event_type=ThreadEventTypeName.HIDDEN,
+    )
+
+    mock_thread_synchronize_categories.delay.assert_called_once_with(
+        [user_private_thread.category_id]
+    )
+
+
+def test_private_thread_detail_view_hide_own_thread_moderation_action_hides_thread(
+    user_client,
+    user,
+    members_group,
+    user_private_thread,
+    mock_thread_synchronize_categories,
+):
+    members_group.can_hide_own_threads = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.post(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": user_private_thread.id,
+                "slug": user_private_thread.slug,
+            },
+        ),
+        {"thread_moderation": "hide"},
+    )
+    assert_contains(response, "Hide thread")
+    assert_contains(response, "Reason for hiding")
+
+    response = user_client.post(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": user_private_thread.id,
+                "slug": user_private_thread.slug,
+            },
+        ),
+        {
+            "thread_moderation": "hide",
+            "moderation-hide_reason": "Lorem ipsum",
+            "confirm": "true",
+        },
+    )
+    assert response.status_code == 302
+    assert response["location"] == reverse("misago:private-thread-list")
+
+    user_private_thread.refresh_from_db()
+    assert user_private_thread.is_hidden
+    assert user_private_thread.hidden_at
+    assert user_private_thread.hidden_by == user
+    assert user_private_thread.hidden_by_name == user.username
+    assert user_private_thread.hidden_by_slug == user.slug
     assert user_private_thread.hide_reason == "Lorem ipsum"
     assert user_private_thread.has_events
 
