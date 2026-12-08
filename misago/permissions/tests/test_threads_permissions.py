@@ -9,6 +9,7 @@ from ..threads import (
     check_edit_thread_permission,
     check_edit_thread_post_permission,
     check_hide_thread_permission,
+    check_hide_thread_post_permission,
     check_locked_thread_permission,
     check_reply_thread_permission,
     check_see_thread_permission,
@@ -431,6 +432,9 @@ def test_check_hide_thread_permission_fails_if_user_has_no_start_permission(
         permission=CategoryPermission.START,
     ).delete()
 
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
     permissions = UserPermissionsProxy(user, cache_versions)
 
     with pytest.raises(PermissionDenied):
@@ -559,6 +563,239 @@ def test_check_hide_thread_permission_passes_for_category_moderator_if_out_of_ti
 
     permissions = UserPermissionsProxy(user, cache_versions)
     check_hide_thread_permission(permissions, thread)
+
+
+def test_check_hide_thread_post_permission_passes_if_user_is_poster(
+    user, user_reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_passes_if_user_is_poster_and_post_has_no_replies(
+    user, user_reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_passes_if_user_is_poster_in_time_limit(
+    user, user_reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.own_replies_hide_time_limit = 5
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_user_has_no_reply_permission(
+    user, user_reply, cache_versions, default_category
+):
+    CategoryGroupPermission.objects.filter(
+        group=user.group,
+        category=default_category,
+        permission=CategoryPermission.REPLY,
+    ).delete()
+
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_user_has_no_hide_permission(
+    user, user_reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.NEVER
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_user_is_not_poster(
+    user, reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_user_is_poster_but_post_has_replies(
+    thread_reply_factory, user, user_reply, cache_versions
+):
+    thread_reply_factory(user_reply.thread)
+
+    user.group.can_hide_own_replies = CanHideOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_user_is_poster_out_of_time_limit(
+    user, user_reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.own_replies_hide_time_limit = 1
+    user.group.save()
+
+    user_reply.posted_at = user_reply.posted_at.replace(year=2015)
+    user_reply.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_thread_is_locked(
+    user, thread, user_reply, cache_versions
+):
+    thread.is_locked = True
+    thread.save()
+
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_fails_if_post_is_locked(
+    user, user_reply, cache_versions
+):
+    user.group.can_hide_own_replies = CanHideOwnContent.YES
+    user.group.save()
+
+    user_reply.is_locked = True
+    user_reply.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_global_moderator_if_thread_is_locked(
+    moderator, thread, user_reply, cache_versions
+):
+    thread.is_locked = True
+    thread.save()
+
+    permissions = UserPermissionsProxy(moderator, cache_versions)
+    check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_category_moderator_if_thread_is_locked(
+    user, thread, reply, cache_versions, default_category
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        categories=[default_category.id],
+    )
+
+    thread.is_locked = True
+    thread.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_global_moderator_if_post_is_locked(
+    moderator, user_reply, cache_versions
+):
+    user_reply.is_locked = True
+    user_reply.save()
+
+    permissions = UserPermissionsProxy(moderator, cache_versions)
+    check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_category_moderator_if_post_is_locked(
+    user, reply, cache_versions, default_category
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        categories=[default_category.id],
+    )
+
+    reply.is_locked = True
+    reply.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_category_moderator_if_post_is_hidden(
+    user, reply, cache_versions, default_category
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        categories=[default_category.id],
+    )
+
+    reply.is_hidden = True
+    reply.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_global_moderator_if_out_of_time(
+    moderator, user_reply, cache_versions
+):
+    moderator.group.own_replies_hide_time_limit = 1
+    moderator.group.save()
+
+    user_reply.posted_at = user_reply.posted_at.replace(year=2015)
+    user_reply.save()
+
+    permissions = UserPermissionsProxy(moderator, cache_versions)
+    check_hide_thread_post_permission(permissions, user_reply)
+
+
+def test_check_hide_thread_post_permission_passes_for_category_moderator_if_out_of_time(
+    user, reply, cache_versions, default_category
+):
+    Moderator.objects.create(
+        user=user,
+        is_global=False,
+        categories=[default_category.id],
+    )
+
+    user.group.own_replies_hide_time_limit = 1
+    user.group.save()
+
+    reply.posted_at = reply.posted_at.replace(year=2015)
+    reply.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_hide_thread_post_permission(permissions, reply)
 
 
 def test_check_locked_thread_permission_passes_if_thread_is_open(

@@ -484,14 +484,6 @@ def _check_hide_thread_post_permission_action(
             )
         )
 
-    if post.id == post.thread.first_post_id:
-        raise PermissionDenied(
-            pgettext(
-                "threads permission error",
-                "You can't hide a thread's first post.",
-            )
-        )
-
     if not permissions.can_hide_own_replies:
         raise PermissionDenied(
             pgettext(
@@ -502,7 +494,7 @@ def _check_hide_thread_post_permission_action(
 
     if (
         permissions.can_hide_own_replies == CanHideOwnContent.YES_IF_NO_REPLIES
-        and post.id > post.thread.last_post_id
+        and post.id < post.thread.last_post_id
     ):
         raise PermissionDenied(
             pgettext(
