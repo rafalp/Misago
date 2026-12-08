@@ -15,6 +15,7 @@ from .hooks import (
     check_edit_private_thread_permission_hook,
     check_edit_private_thread_post_permission_hook,
     check_hide_private_thread_permission_hook,
+    check_hide_private_thread_post_permission_hook,
     check_locked_private_thread_permission_hook,
     check_private_threads_permission_hook,
     check_remove_private_thread_member_permission_hook,
@@ -402,6 +403,107 @@ def _check_edit_private_thread_post_permission_action(
                 "threads permission error",
                 "You can't edit posts older than %(minutes)s minute.",
                 "You can't edit posts older than %(minutes)s minutes.",
+                minutes,
+            )
+            % {"minutes": minutes}
+        )
+
+
+def check_hide_private_thread_post_permission(
+    permissions: UserPermissionsProxy, post: Post
+):
+    check_hide_private_thread_post_permission_hook(
+        _check_hide_private_thread_post_permission_action, permissions, post
+    )
+
+
+def _check_hide_private_thread_post_permission_action(
+    permissions: UserPermissionsProxy, post: Post
+):
+    if permissions.is_private_threads_moderator:
+        return
+
+    check_locked_private_thread_permission(permissions, post.thread)
+
+    user_id = permissions.user.id
+    is_poster = user_id and post.poster_id and post.poster_id == user_id
+
+    if not is_poster:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't hide other users' posts.",
+            )
+        )
+
+    if post.id == post.thread.first_post_id:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't hide a thread's first post.",
+            )
+        )
+
+    if not permissions.can_hide_own_replies:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't hide posts.",
+            )
+        )
+
+    if (
+        permissions.can_hide_own_replies == CanHideOwnContent.YES_IF_NO_REPLIES
+        and post.id > post.thread.last_post_id
+    ):
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't hide posts with replies.",
+            )
+        )
+
+    if post.is_locked:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't hide locked posts.",
+            )
+        )
+
+    time_limit = permissions.own_replies_hide_time_limit * 60
+
+    if time_limit and (timezone.now() - post.posted_at).total_seconds() > time_limit:
+        if time_limit >= 86400:
+            days = ceil(time_limit / 86400)
+            raise PermissionDenied(
+                npgettext(
+                    "threads permission error",
+                    "You can't hide posts older than %(days)s day.",
+                    "You can't hide posts older than %(days)s days.",
+                    days,
+                )
+                % {"days": days}
+            )
+
+        if time_limit >= 90 * 60:
+            hours = ceil(time_limit / 3600)
+            raise PermissionDenied(
+                npgettext(
+                    "threads permission error",
+                    "You can't hide posts older than %(hours)s hour.",
+                    "You can't hide posts older than %(hours)s hours.",
+                    hours,
+                )
+                % {"hours": hours}
+            )
+
+        minutes = ceil(time_limit / 60)
+        raise PermissionDenied(
+            npgettext(
+                "threads permission error",
+                "You can't hide posts older than %(minutes)s minute.",
+                "You can't hide posts older than %(minutes)s minutes.",
                 minutes,
             )
             % {"minutes": minutes}

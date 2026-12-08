@@ -422,6 +422,21 @@ def test_check_hide_thread_permission_passes_if_user_is_starter_in_time_limit(
     check_hide_thread_permission(permissions, user_thread)
 
 
+def test_check_hide_thread_permission_fails_if_user_has_no_start_permission(
+    user, user_thread, cache_versions, default_category
+):
+    CategoryGroupPermission.objects.filter(
+        group=user.group,
+        category=default_category,
+        permission=CategoryPermission.START,
+    ).delete()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_hide_thread_permission(permissions, user_thread)
+
+
 def test_check_hide_thread_permission_fails_if_user_has_no_hide_permission(
     user, user_thread, cache_versions
 ):

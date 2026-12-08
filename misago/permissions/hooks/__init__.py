@@ -48,7 +48,11 @@ from .check_hide_post_edit_permission import check_hide_post_edit_permission_hoo
 from .check_hide_private_thread_permission import (
     check_hide_private_thread_permission_hook,
 )
+from .check_hide_private_thread_post_permission import (
+    check_hide_private_thread_post_permission_hook,
+)
 from .check_hide_thread_permission import check_hide_thread_permission_hook
+from .check_hide_thread_post_permission import check_hide_thread_post_permission_hook
 from .check_like_post_permission import check_like_post_permission_hook
 from .check_lock_thread_solution_permission import (
     check_lock_thread_solution_permission_hook,
@@ -165,7 +169,9 @@ __all__ = [
     "check_edit_thread_post_permission_hook",
     "check_hide_post_edit_permission_hook",
     "check_hide_private_thread_permission_hook",
+    "check_hide_private_thread_post_permission_hook",
     "check_hide_thread_permission_hook",
+    "check_hide_thread_post_permission_hook",
     "check_like_post_permission_hook",
     "check_lock_thread_solution_permission_hook",
     "check_locked_private_thread_permission_hook",
