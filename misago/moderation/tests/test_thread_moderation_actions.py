@@ -1,5 +1,7 @@
+from ...permissions.enums import CanHideOwnContent
 from ...permissions.models import Moderator
 from ..thread import (
+    HideOwnThreadModerationAction,
     get_private_thread_moderation_actions,
     get_thread_moderation_actions,
 )
@@ -38,9 +40,31 @@ def test_get_thread_moderation_actions_returns_empty_list_for_other_category_mod
     assert not get_thread_moderation_actions(user_permissions, thread)
 
 
-def test_get_thread_moderation_actions_returns_empty_list_for_user(
+def test_get_thread_moderation_actions_returns_empty_list_for_user_without_own_content_permission(
+    user_permissions_factory, user, user_thread
+):
+    user_permissions = user_permissions_factory(user)
+    assert not get_thread_moderation_actions(user_permissions, user_thread)
+
+
+def test_get_thread_moderation_actions_returns_actions_for_user_with_own_content_permission(
+    user_permissions_factory, user, user_thread
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
+    user_permissions = user_permissions_factory(user)
+    assert get_thread_moderation_actions(user_permissions, user_thread) == [
+        HideOwnThreadModerationAction
+    ]
+
+
+def test_get_thread_moderation_actions_returns_empty_list_for_user_with_own_content_permission(
     user_permissions_factory, user, thread
 ):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
     user_permissions = user_permissions_factory(user)
     assert not get_thread_moderation_actions(user_permissions, thread)
 
@@ -81,11 +105,35 @@ def test_get_private_thread_moderation_actions_returns_empty_list_for_category_m
     assert not get_private_thread_moderation_actions(user_permissions, thread)
 
 
-def test_get_private_thread_moderation_actions_returns_empty_list_for_user(
-    user_permissions_factory, user, thread
+def test_get_private_thread_moderation_actions_returns_empty_list_for_user_without_own_content_permission(
+    user_permissions_factory, user, user_private_thread
 ):
     user_permissions = user_permissions_factory(user)
-    assert not get_private_thread_moderation_actions(user_permissions, thread)
+    assert not get_private_thread_moderation_actions(
+        user_permissions, user_private_thread
+    )
+
+
+def test_get_private_thread_moderation_actions_returns_actions_for_user_with_own_content_permission(
+    user_permissions_factory, user, user_private_thread
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
+    user_permissions = user_permissions_factory(user)
+    assert get_private_thread_moderation_actions(
+        user_permissions, user_private_thread
+    ) == [HideOwnThreadModerationAction]
+
+
+def test_get_private_thread_moderation_actions_returns_empty_list_for_user_with_own_content_permission(
+    user_permissions_factory, user, private_thread
+):
+    user.group.can_hide_own_threads = CanHideOwnContent.YES
+    user.group.save()
+
+    user_permissions = user_permissions_factory(user)
+    assert not get_private_thread_moderation_actions(user_permissions, private_thread)
 
 
 def test_get_private_thread_moderation_actions_returns_empty_list_for_anonymous_user(
