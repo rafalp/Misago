@@ -3644,6 +3644,46 @@ def test_thread_detail_view_hide_post_moderation_action_hides_post(
     assert reply.hide_reason == "Lorem ipsum"
 
 
+def test_thread_detail_view_hide_post_moderation_action_hides_own_post(
+    user_client, user, members_group, thread, user_reply
+):
+    members_group.can_hide_own_replies = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {"post_moderation": "hide", "post": user_reply.id},
+    )
+    assert_contains(response, "Reason for hiding")
+    assert_contains(response, "Hide post")
+
+    response = user_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "hide",
+            "post": user_reply.id,
+            "moderation-hide_reason": "Lorem ipsum",
+            "confirm": "true",
+        },
+    )
+    assert response.status_code == 302
+    assert (
+        response["location"]
+        == reverse(
+            "misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}
+        )
+        + f"#post-{user_reply.id}"
+    )
+
+    user_reply.refresh_from_db()
+    assert user_reply.is_hidden
+    assert user_reply.hidden_at
+    assert user_reply.hidden_by == user
+    assert user_reply.hidden_by_name == user.username
+    assert user_reply.hidden_by_slug == user.slug
+    assert user_reply.hide_reason == "Lorem ipsum"
+
+
 def test_thread_detail_view_unhide_post_moderation_action_unhides_post(
     moderator_client, thread, reply
 ):

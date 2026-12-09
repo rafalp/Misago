@@ -1804,6 +1804,64 @@ def test_private_thread_detail_view_hide_post_moderation_action_hides_post(
     assert reply.hide_reason == "Lorem ipsum"
 
 
+def test_private_thread_detail_view_hide_post_moderation_action_hides_own_post(
+    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+):
+    reply = thread_reply_factory(other_user_private_thread, poster=user)
+
+    members_group.can_hide_own_replies = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.post(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": other_user_private_thread.id,
+                "slug": other_user_private_thread.slug,
+            },
+        ),
+        {"post_moderation": "hide", "post": reply.id},
+    )
+    assert_contains(response, "Reason for hiding")
+    assert_contains(response, "Hide post")
+
+    response = user_client.post(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": other_user_private_thread.id,
+                "slug": other_user_private_thread.slug,
+            },
+        ),
+        {
+            "post_moderation": "hide",
+            "post": reply.id,
+            "moderation-hide_reason": "Lorem ipsum",
+            "confirm": "true",
+        },
+    )
+    assert response.status_code == 302
+    assert (
+        response["location"]
+        == reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": other_user_private_thread.id,
+                "slug": other_user_private_thread.slug,
+            },
+        )
+        + f"#post-{reply.id}"
+    )
+
+    reply.refresh_from_db()
+    assert reply.is_hidden
+    assert reply.hidden_at
+    assert reply.hidden_by == user
+    assert reply.hidden_by_name == user.username
+    assert reply.hidden_by_slug == user.slug
+    assert reply.hide_reason == "Lorem ipsum"
+
+
 def test_private_thread_detail_view_unhide_post_moderation_action_unhides_post(
     thread_reply_factory, moderator_client, user_private_thread
 ):
