@@ -9,6 +9,7 @@ from ..categories.models import Category
 from ..users.enums import DefaultGroupId
 from ..users.models import Group
 from .enums import (
+    CanEditOwnContent,
     CanHideOwnContent,
     CanHideOwnPostEdits,
     CanUploadAttachments,
@@ -22,6 +23,7 @@ from .hooks import (
 )
 from .models import CategoryGroupPermission
 from .rules import (
+    can_edit_own_content,
     can_hide_own_content,
     can_hide_own_post_edits,
     can_see_post_edits,
@@ -82,9 +84,9 @@ def build_user_permissions(user: Union["User", AnonymousUser]) -> dict:
 if_true = lambda x: bool(max())
 
 PERMISSION_RULES = {
-    "can_edit_own_threads": yes_no_never,
+    "can_edit_own_threads": can_edit_own_content,
     "own_threads_edit_time_limit": zero_or_greater,
-    "can_edit_own_posts": yes_no_never,
+    "can_edit_own_posts": can_edit_own_content,
     "can_hide_own_threads": can_hide_own_content,
     "own_threads_hide_time_limit": zero_or_greater,
     "can_hide_own_replies": can_hide_own_content,
@@ -199,12 +201,18 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
 
     for group in groups:
         groups_permissions["can_edit_own_threads"].add(group.can_edit_own_threads)
-        if group.can_edit_own_threads == PermissionValue.YES:
+        if group.can_edit_own_threads in (
+            CanEditOwnContent.YES,
+            CanEditOwnContent.YES_IF_NO_REPLIES,
+        ):
             groups_permissions["own_threads_edit_time_limit"].add(
                 group.own_threads_edit_time_limit
             )
         groups_permissions["can_edit_own_posts"].add(group.can_edit_own_posts)
-        if group.can_edit_own_posts == PermissionValue.YES:
+        if group.can_edit_own_posts in (
+            CanEditOwnContent.YES,
+            CanEditOwnContent.YES_IF_NO_REPLIES,
+        ):
             groups_permissions["own_posts_edit_time_limit"].add(
                 group.own_posts_edit_time_limit
             )

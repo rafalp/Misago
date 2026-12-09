@@ -3,6 +3,7 @@
 from django.db import migrations
 
 from ...permissions.enums import (
+    CanEditOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
@@ -32,9 +33,9 @@ def create_default_groups(apps, schema_editor):
                 is_page=True,
                 ordering=0,
                 # Permissions
-                can_edit_own_threads=PermissionValue.YES,
+                can_edit_own_threads=CanEditOwnContent.YES,
                 own_threads_edit_time_limit=0,
-                can_edit_own_posts=PermissionValue.YES,
+                can_edit_own_posts=CanEditOwnContent.YES,
                 own_posts_edit_time_limit=0,
                 can_see_others_post_edits=CanSeePostEdits.HISTORY,
                 can_hide_own_post_edits=CanHideOwnPostEdits.DELETE,
@@ -78,9 +79,9 @@ def create_default_groups(apps, schema_editor):
                 is_page=True,
                 ordering=1,
                 # Permissions
-                can_edit_own_threads=PermissionValue.YES,
+                can_edit_own_threads=CanEditOwnContent.YES,
                 own_threads_edit_time_limit=0,
-                can_edit_own_posts=PermissionValue.YES,
+                can_edit_own_posts=CanEditOwnContent.YES,
                 own_posts_edit_time_limit=0,
                 can_see_others_post_edits=CanSeePostEdits.HISTORY,
                 can_hide_own_post_edits=CanHideOwnPostEdits.DELETE,
@@ -123,9 +124,9 @@ def create_default_groups(apps, schema_editor):
                 # Permissions
                 can_search=PermissionValue.YES,
                 can_search_users=PermissionValue.YES,
-                can_edit_own_threads=PermissionValue.YES,
+                can_edit_own_threads=CanEditOwnContent.YES,
                 own_threads_edit_time_limit=0,
-                can_edit_own_posts=PermissionValue.YES,
+                can_edit_own_posts=CanEditOwnContent.YES,
                 own_posts_edit_time_limit=0,
                 can_see_others_post_edits=CanSeePostEdits.HISTORY,
                 can_hide_own_post_edits=CanHideOwnPostEdits.HIDE,

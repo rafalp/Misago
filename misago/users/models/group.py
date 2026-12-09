@@ -2,6 +2,7 @@ from django.db import models
 from django.utils.translation import pgettext
 
 from ...permissions.enums import (
+    CanEditOwnContent,
     CanHideOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
@@ -37,9 +38,9 @@ class Group(PluginDataModel):
 
     ordering = models.PositiveIntegerField(default=0)
 
-    can_edit_own_threads = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_edit_own_threads = models.PositiveIntegerField(default=CanEditOwnContent.NO)
     own_threads_edit_time_limit = models.PositiveIntegerField(default=0)
-    can_edit_own_posts = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_edit_own_posts = models.PositiveIntegerField(default=CanEditOwnContent.NO)
     own_posts_edit_time_limit = models.PositiveIntegerField(default=0)
     can_hide_own_threads = models.PositiveIntegerField(default=CanHideOwnContent.NO)
     own_threads_hide_time_limit = models.PositiveIntegerField(default=0)

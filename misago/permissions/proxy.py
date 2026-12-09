@@ -25,13 +25,13 @@ class UserPermissionsProxy:
     # Type hints for permissions checks
     categories: dict[str, list[int]]
 
-    can_edit_own_threads: bool
+    can_edit_own_threads: int
     own_threads_edit_time_limit: int
-    can_edit_own_posts: bool
+    can_edit_own_posts: int
     own_posts_edit_time_limit: int
-    can_hide_own_threads: bool
+    can_hide_own_threads: int
     own_threads_hide_time_limit: int
-    can_hide_own_replies: bool
+    can_hide_own_replies: int
     own_replies_hide_time_limit: int
     can_see_others_post_edits: int
     can_hide_own_post_edits: int

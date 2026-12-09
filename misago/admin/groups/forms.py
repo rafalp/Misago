@@ -9,6 +9,7 @@ from ...parser.metadata import get_tokens_metadata
 from ...parser.plaintext import render_tokens_to_plaintext
 from ...parser.tokenizer import tokenize
 from ...permissions.enums import (
+    CanEditOwnContent,
     CanHideOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
@@ -139,8 +140,11 @@ class EditGroupForm(forms.ModelForm):
 
     # Permissions
 
-    can_edit_own_threads = YesNoNeverField(
+    can_edit_own_threads = forms.TypedChoiceField(
         label=pgettext_lazy("admin group permissions form", "Can edit own threads"),
+        choices=CanEditOwnContent.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
     )
     own_threads_edit_time_limit = forms.IntegerField(
         label=pgettext_lazy(
@@ -152,8 +156,11 @@ class EditGroupForm(forms.ModelForm):
         ),
         min_value=0,
     )
-    can_edit_own_posts = YesNoNeverField(
+    can_edit_own_posts = forms.TypedChoiceField(
         label=pgettext_lazy("admin group permissions form", "Can edit own posts"),
+        choices=CanEditOwnContent.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
     )
     own_posts_edit_time_limit = forms.IntegerField(
         label=pgettext_lazy(
