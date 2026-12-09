@@ -4,7 +4,7 @@ from django.shortcuts import render
 from django.utils.translation import pgettext
 from django.views import View
 
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.privatethreads import check_private_threads_permission
 from ...permissions.search import check_search_permission, check_search_users_permission
 from ...plugins import extensions
@@ -74,13 +74,13 @@ class SearchView(View):
             return form_class(request=self.request)
 
     def get_private_threads_search_form(self) -> PrivateThreadsSearchForm | None:
-        with check_permissions():
+        with permission_check():
             check_private_threads_permission(self.request.user_permissions)
             form_class = extensions.get(PrivateThreadsSearchForm)
             return form_class(request=self.request)
 
     def get_users_search_form(self) -> UsersSearchForm | None:
-        with check_permissions():
+        with permission_check():
             check_search_users_permission(self.request.user_permissions)
             form_class = extensions.get(UsersSearchForm)
             return form_class(request=self.request)

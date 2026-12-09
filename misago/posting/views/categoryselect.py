@@ -6,7 +6,7 @@ from django.utils.translation import pgettext
 from django.views import View
 
 from ...categories.models import Category
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.threads import check_start_thread_permission
 
 
@@ -39,7 +39,7 @@ class ThreadStartCategorySelectView(View):
 
         choices: list[dict] = []
         for category in queryset:
-            with check_permissions() as has_permission:
+            with permission_check() as has_permission:
                 check_start_thread_permission(request.user_permissions, category)
 
             choice = {

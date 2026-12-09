@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils.translation import pgettext
 
 from ...notifications.tasks import notify_on_new_private_thread
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.privatethreads import (
     check_add_private_thread_members_permission,
     check_change_private_thread_owner_permission,
@@ -430,7 +430,7 @@ def get_private_thread_members_context_data(
 
     add_members_url = None
 
-    with check_permissions():
+    with permission_check():
         check_add_private_thread_members_permission(request.user_permissions, thread)
         add_members_url = (
             reverse(

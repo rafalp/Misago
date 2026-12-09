@@ -8,7 +8,7 @@ from ..notifications.tasks import (
     delete_duplicate_watched_threads,
     notify_on_new_private_thread,
 )
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.privatethreads import check_hide_private_thread_permission
 from ..permissions.proxy import UserPermissionsProxy
 from ..permissions.threads import check_hide_thread_permission
@@ -138,9 +138,10 @@ def _get_user_thread_moderation_actions(
     user_permissions: UserPermissionsProxy,
     thread: Thread,
 ) -> list[type[ThreadModerationAction]]:
-    with check_permissions():
-        check_hide_thread_permission(user_permissions, thread)
-        return [HideOwnThreadModerationAction]
+    if not thread.is_hidden:
+        with permission_check():
+            check_hide_thread_permission(user_permissions, thread)
+            return [HideOwnThreadModerationAction]
 
     return []
 
@@ -204,9 +205,10 @@ def _get_user_private_thread_moderation_actions(
     user_permissions: UserPermissionsProxy,
     thread: Thread,
 ) -> list[type[ThreadModerationAction]]:
-    with check_permissions():
-        check_hide_private_thread_permission(user_permissions, thread)
-        return [HideOwnThreadModerationAction]
+    if not thread.is_hidden:
+        with permission_check():
+            check_hide_private_thread_permission(user_permissions, thread)
+            return [HideOwnThreadModerationAction]
 
     return []
 

@@ -103,7 +103,7 @@ class CheckOpenThreadPollPermissionHook(
     from misago.categories.models import Category
     from misago.polls.models import Poll
     from misago.threads.models import Thread
-    from misago.permissions.checkutils import check_permissions
+    from misago.permissions.check import permission_check
     from misago.permissions.hooks import check_open_thread_poll_permission_hook
     from misago.permissions.proxy import UserPermissionsProxy
 
@@ -115,7 +115,7 @@ class CheckOpenThreadPollPermissionHook(
         thread: Thread,
         poll: Poll,
     ) -> None:
-        with check_permissions() as can_open_poll:
+        with permission_check() as can_open_poll:
             action(permissions, category, thread, poll)
 
         if can_open_poll:

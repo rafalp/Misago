@@ -104,7 +104,7 @@ from django.utils.translation import pgettext
 from misago.categories.models import Category
 from misago.polls.models import Poll
 from misago.threads.models import Thread
-from misago.permissions.checkutils import check_permissions
+from misago.permissions.check import permission_check
 from misago.permissions.hooks import check_delete_thread_poll_permission_hook
 from misago.permissions.proxy import UserPermissionsProxy
 
@@ -116,7 +116,7 @@ def check_user_can_delete_poll(
     thread: Thread,
     poll: Poll,
 ) -> None:
-    with check_permissions() as can_delete_poll:
+    with permission_check() as can_delete_poll:
         action(permissions, category, thread, poll)
 
     if can_delete_poll:
