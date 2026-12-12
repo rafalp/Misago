@@ -34,7 +34,7 @@ from ...moderation.views import (
     set_moderation_response_headers,
 )
 from ...notifications.threads import get_watched_thread, update_watched_thread_read_time
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.polls import check_start_thread_poll_permission
 from ...permissions.threads import (
     check_edit_thread_permission,
@@ -939,7 +939,7 @@ class ThreadDetailView(DetailView):
             context["poll"] = self.get_poll_context_data(request, thread, poll)
             context["allow_start_poll"] = False
         else:
-            with check_permissions() as allow_start_poll:
+            with permission_check() as allow_start_poll:
                 check_start_thread_poll_permission(
                     request.user_permissions, thread.category, thread
                 )
@@ -962,7 +962,7 @@ class ThreadDetailView(DetailView):
         if request.user.is_anonymous:
             return False
 
-        with check_permissions() as can_edit_thread:
+        with permission_check() as can_edit_thread:
             check_edit_thread_permission(
                 request.user_permissions, thread.category, thread
             )

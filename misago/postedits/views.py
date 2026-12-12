@@ -9,7 +9,7 @@ from django.utils.translation import pgettext
 from ..attachments.filetypes import filetypes
 from ..metadata import NumberMetadata, UserDatetimeMetadata
 from ..metatags.robots import robots_noindex_follow_metatag
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.postedits import (
     check_delete_post_edit_permission,
     check_hide_post_edit_permission,
@@ -112,22 +112,22 @@ class GenericPostEditView(BaseThreadView):
             request.user_permissions, post_edit.thread
         )
 
-        with check_permissions() as can_restore:
+        with permission_check() as can_restore:
             self.check_restore_post_edit_permission(request, post_edit)
 
         can_hide = False
         can_unhide = False
 
         if post_edit.is_hidden:
-            with check_permissions():
+            with permission_check():
                 check_unhide_post_edit_permission(request.user_permissions, post_edit)
                 can_unhide = True
         else:
-            with check_permissions():
+            with permission_check():
                 check_hide_post_edit_permission(request.user_permissions, post_edit)
                 can_hide = True
 
-        with check_permissions() as can_delete:
+        with permission_check() as can_delete:
             check_delete_post_edit_permission(request.user_permissions, post_edit)
 
         context.update(

@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from ...attachments.models import Attachment
 from ...html.element import html_element
-from ...permissions.checkutils import PermissionCheckResult
+from ...permissions.check import PermissionCheckResult
 from ..richtext import replace_rich_text_tokens
 
 

@@ -1,7 +1,7 @@
 import pytest
 from django.urls import reverse
 
-from ...permissions.enums import CategoryPermission
+from ...permissions.enums import CanHideOwnContent, CategoryPermission
 from ...permissions.models import Moderator
 from ...polls.models import Poll
 from ...postedits.models import PostEdit
@@ -292,6 +292,63 @@ def test_thread_detail_view_hide_thread_moderation_action_hides_thread(
 
     mock_thread_synchronize_categories.delay.assert_called_once_with(
         [thread.category_id]
+    )
+
+
+def test_thread_detail_view_hide_own_thread_moderation_action_hides_thread(
+    user_client,
+    user,
+    members_group,
+    user_thread,
+    default_category,
+    mock_thread_synchronize_categories,
+):
+    members_group.can_hide_own_threads = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.post(
+        reverse(
+            "misago:thread",
+            kwargs={"thread_id": user_thread.id, "slug": user_thread.slug},
+        ),
+        {"thread_moderation": "hide"},
+    )
+    assert_contains(response, "Hide thread")
+    assert_contains(response, "Reason for hiding")
+
+    response = user_client.post(
+        reverse(
+            "misago:thread",
+            kwargs={"thread_id": user_thread.id, "slug": user_thread.slug},
+        ),
+        {
+            "thread_moderation": "hide",
+            "moderation-hide_reason": "Lorem ipsum",
+            "confirm": "true",
+        },
+    )
+    assert response.status_code == 302
+    assert response["location"] == reverse(
+        "misago:category-thread-list",
+        kwargs={"category_id": default_category.id, "slug": default_category.slug},
+    )
+
+    user_thread.refresh_from_db()
+    assert user_thread.is_hidden
+    assert user_thread.hidden_at
+    assert user_thread.hidden_by == user
+    assert user_thread.hidden_by_name == user.username
+    assert user_thread.hidden_by_slug == user.slug
+    assert user_thread.hide_reason == "Lorem ipsum"
+    assert user_thread.has_events
+
+    ThreadEvent.objects.get(
+        thread=user_thread,
+        event_type=ThreadEventTypeName.HIDDEN,
+    )
+
+    mock_thread_synchronize_categories.delay.assert_called_once_with(
+        [user_thread.category_id]
     )
 
 
@@ -3585,6 +3642,46 @@ def test_thread_detail_view_hide_post_moderation_action_hides_post(
     assert reply.hidden_by_name == moderator.username
     assert reply.hidden_by_slug == moderator.slug
     assert reply.hide_reason == "Lorem ipsum"
+
+
+def test_thread_detail_view_hide_post_moderation_action_hides_own_post(
+    user_client, user, members_group, thread, user_reply
+):
+    members_group.can_hide_own_replies = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {"post_moderation": "hide", "post": user_reply.id},
+    )
+    assert_contains(response, "Reason for hiding")
+    assert_contains(response, "Hide post")
+
+    response = user_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "hide",
+            "post": user_reply.id,
+            "moderation-hide_reason": "Lorem ipsum",
+            "confirm": "true",
+        },
+    )
+    assert response.status_code == 302
+    assert (
+        response["location"]
+        == reverse(
+            "misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}
+        )
+        + f"#post-{user_reply.id}"
+    )
+
+    user_reply.refresh_from_db()
+    assert user_reply.is_hidden
+    assert user_reply.hidden_at
+    assert user_reply.hidden_by == user
+    assert user_reply.hidden_by_name == user.username
+    assert user_reply.hidden_by_slug == user.slug
+    assert user_reply.hide_reason == "Lorem ipsum"
 
 
 def test_thread_detail_view_unhide_post_moderation_action_unhides_post(

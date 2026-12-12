@@ -13,7 +13,7 @@ from ...htmx.response import htmx_redirect
 from ...notifications.tasks import notify_on_new_thread_reply
 from ...notifications.threads import watch_replied_thread
 from ...notifications.views import get_watched_thread_context_data
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.privatethreads import (
     check_edit_private_thread_post_permission,
     check_reply_private_thread_permission,
@@ -336,7 +336,7 @@ class ThreadReplyView(ReplyView):
 
     def get_last_post(self, request: HttpRequest, thread: Thread) -> Post | None:
         if last_post := super().get_last_post(request, thread):
-            with check_permissions() as can_edit_post:
+            with permission_check() as can_edit_post:
                 check_edit_thread_post_permission(
                     request.user_permissions, thread.category, thread, last_post
                 )
@@ -385,7 +385,7 @@ class PrivateThreadReplyView(ReplyView):
 
     def get_last_post(self, request: HttpRequest, thread: Thread) -> Post | None:
         if last_post := super().get_last_post(request, thread):
-            with check_permissions() as can_edit_post:
+            with permission_check() as can_edit_post:
                 check_edit_private_thread_post_permission(
                     request.user_permissions, thread, last_post
                 )

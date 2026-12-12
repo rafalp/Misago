@@ -72,24 +72,16 @@
 </div>
 <div class="form-fieldset">
   <fieldset>
-    <legend>{% translate "Search" context "admin group form" %}</legend>
-
-    {% form_row form.can_search %}
-    {% form_row form.can_search_users %}
-    {% form_row form.bypass_search_throttling %}
-
-  </fieldset>
-</div>
-<div class="form-fieldset">
-  <fieldset>
-    <legend>{% translate "Posting" context "admin group permissions form" %}</legend>
+    <legend>{% translate "Threads and replies" context "admin group permissions form" %}</legend>
 
     {% form_row form.can_edit_own_threads %}
     {% form_row form.own_threads_edit_time_limit %}
     {% form_row form.can_edit_own_posts %}
     {% form_row form.own_posts_edit_time_limit %}
-    {% form_row form.bypass_flood_control %}
-    {% form_row form.bypass_content_approval %}
+    {% form_row form.can_hide_own_threads %}
+    {% form_row form.own_threads_hide_time_limit %}
+    {% form_row form.can_hide_own_replies %}
+    {% form_row form.own_replies_hide_time_limit %}
 
   </fieldset>
 </div>
@@ -100,17 +92,7 @@
     {% form_row form.can_see_others_post_edits %}
     {% form_row form.can_hide_own_post_edits %}
     {% form_row form.own_post_edits_hide_time_limit %}
-    {% form_row form.own_delete_post_edits_time_limit %}
-
-  </fieldset>
-</div>
-<div class="form-fieldset">
-  <fieldset>
-    <legend>{% translate "Private threads" context "admin group permissions form" %}</legend>
-
-    {% form_row form.can_use_private_threads %}
-    {% form_row form.can_start_private_threads %}
-    {% form_row form.private_thread_members_limit %}
+    {% form_row form.own_post_edits_delete_time_limit %}
 
   </fieldset>
 </div>
@@ -155,7 +137,7 @@
 
     <p>
       {% blocktranslate trimmed context "admin group permissions form" %}
-        Those permissions only apply to categories with the solutions option enabled.
+        These permissions only apply to categories with the solutions option enabled.
       {% endblocktranslate %}
     </p>
 
@@ -169,12 +151,20 @@
 </div>
 <div class="form-fieldset">
   <fieldset>
-    <legend>{% translate "Usernames" context "admin group permissions form" %}</legend>
+    <legend>{% translate "Private threads" context "admin group permissions form" %}</legend>
 
-    {% form_row form.can_change_username %}
-    {% form_row form.username_changes_limit %}
-    {% form_row form.username_changes_expire %}
-    {% form_row form.username_changes_span %}
+    {% form_row form.can_use_private_threads %}
+    {% form_row form.can_start_private_threads %}
+    {% form_row form.private_thread_members_limit %}
+
+  </fieldset>
+</div>
+<div class="form-fieldset">
+  <fieldset>
+    <legend>{% translate "Posting" context "admin group permissions form" %}</legend>
+
+    {% form_row form.bypass_flood_control %}
+    {% form_row form.bypass_content_approval %}
 
   </fieldset>
 </div>
@@ -183,6 +173,27 @@
     <legend>{% translate "User profiles" context "admin group permissions form" %}</legend>
 
     {% form_row form.can_see_user_profiles %}
+
+  </fieldset>
+</div>
+<div class="form-fieldset">
+  <fieldset>
+    <legend>{% translate "Search" context "admin group permissions form" %}</legend>
+
+    {% form_row form.can_search %}
+    {% form_row form.can_search_users %}
+    {% form_row form.bypass_search_throttling %}
+
+  </fieldset>
+</div>
+<div class="form-fieldset">
+  <fieldset>
+    <legend>{% translate "Usernames" context "admin group permissions form" %}</legend>
+
+    {% form_row form.can_change_username %}
+    {% form_row form.username_changes_limit %}
+    {% form_row form.username_changes_expire %}
+    {% form_row form.username_changes_span %}
 
   </fieldset>
 </div>

@@ -2,6 +2,7 @@ import pytest
 from django.urls import reverse
 
 from ...conf.test import override_dynamic_settings
+from ...permissions.enums import CanHideOwnContent
 from ...permissions.models import Moderator
 from ...test import assert_contains, assert_not_contains
 from ...threads.models import Post, Thread
@@ -208,6 +209,24 @@ def test_private_thread_detail_view_doesnt_show_thread_moderation_form_to_user(
     assert_not_contains(response, THREAD_MODERATION_FORM_HTML)
 
 
+def test_private_thread_detail_view_shows_thread_moderation_form_to_user_with_own_content_permission(
+    user_client, members_group, user_private_thread
+):
+    members_group.can_hide_own_threads = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.get(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": user_private_thread.id,
+                "slug": user_private_thread.slug,
+            },
+        )
+    )
+    assert_contains(response, THREAD_MODERATION_FORM_HTML)
+
+
 def test_private_thread_detail_view_doesnt_show_posts_moderation_form_to_user(
     user_client, user_private_thread
 ):
@@ -254,18 +273,38 @@ def test_private_thread_detail_view_doesnt_show_fixed_posts_moderation_form_to_u
 
 
 def test_private_thread_detail_view_doesnt_show_post_moderation_form_to_user(
-    user_client, user_private_thread
+    user_client, other_user_private_thread
 ):
     response = user_client.get(
         reverse(
             "misago:private-thread",
             kwargs={
-                "thread_id": user_private_thread.id,
-                "slug": user_private_thread.slug,
+                "thread_id": other_user_private_thread.id,
+                "slug": other_user_private_thread.slug,
             },
         )
     )
     assert_not_contains(response, POST_MODERATION_FORM_HTML)
+
+
+def test_private_thread_detail_view_shows_post_moderation_form_to_user_with_own_content_permission(
+    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+):
+    thread_reply_factory(other_user_private_thread, poster=user)
+
+    members_group.can_hide_own_replies = CanHideOwnContent.YES
+    members_group.save()
+
+    response = user_client.get(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": other_user_private_thread.id,
+                "slug": other_user_private_thread.slug,
+            },
+        )
+    )
+    assert_contains(response, POST_MODERATION_FORM_HTML)
 
 
 def test_private_thread_detail_view_executes_thread_moderation_action(

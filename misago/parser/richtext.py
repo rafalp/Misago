@@ -10,7 +10,7 @@ from ..html.replace import (
     replace_html_void_element,
     replace_html_void_element_func,
 )
-from ..permissions.checkutils import PermissionCheckResult
+from ..permissions.check import PermissionCheckResult
 from ..threads.models import Thread
 from .hooks import replace_rich_text_tokens_hook
 
@@ -119,7 +119,7 @@ def render_attachment_permission_denied(
     return render_to_string(
         template_name,
         {
-            "error": error.error,
+            "error": error.exception,
             "attachment": attachment_data,
         },
     )
