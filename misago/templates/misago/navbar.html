@@ -35,7 +35,7 @@
           {% endfor %}
         </ul>
       {% endif %}
-      {% if user_acl.can_search %}
+      {% if user_permissions.can_search %}
         <div id="navbar-search-link">
           <a class="btn btn-navbar-icon" href="{% url 'misago:search' %}" title="{% translate 'Open search' context 'navbar' %}">
             <span class="material-icon">search</span>
@@ -47,7 +47,7 @@
           <span class="material-icon">menu</span>
         </button>
       </div>
-      {% if user.is_authenticated and user_acl.can_use_private_threads %}
+      {% if user.is_authenticated and user_permissions.can_use_private_threads %}
         <a id="navbar-private-threads" class="btn btn-navbar-icon" href="{% url 'misago:private-thread-list' %}" title="{% translate 'Open private threads' context 'navbar' %}">
           <span class="material-icon">inbox</span>
         </a>

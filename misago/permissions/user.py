@@ -9,6 +9,8 @@ from ..categories.models import Category
 from ..users.enums import DefaultGroupId
 from ..users.models import Group
 from .enums import (
+    CanEditOwnContent,
+    CanHideOwnContent,
     CanHideOwnPostEdits,
     CanUploadAttachments,
     CategoryPermission,
@@ -21,6 +23,8 @@ from .hooks import (
 )
 from .models import CategoryGroupPermission
 from .rules import (
+    can_edit_own_content,
+    can_hide_own_content,
     can_hide_own_post_edits,
     can_see_post_edits,
     can_see_post_likes,
@@ -80,22 +84,18 @@ def build_user_permissions(user: Union["User", AnonymousUser]) -> dict:
 if_true = lambda x: bool(max())
 
 PERMISSION_RULES = {
-    "can_search": yes_no_never,
-    "can_search_users": yes_no_never,
-    "bypass_search_throttling": yes_no_never,
-    "can_use_private_threads": yes_no_never,
-    "can_start_private_threads": yes_no_never,
-    "private_thread_members_limit": max,
-    "can_edit_own_threads": yes_no_never,
+    "can_edit_own_threads": can_edit_own_content,
     "own_threads_edit_time_limit": zero_or_greater,
-    "can_edit_own_posts": yes_no_never,
+    "can_edit_own_posts": can_edit_own_content,
+    "can_hide_own_threads": can_hide_own_content,
+    "own_threads_hide_time_limit": zero_or_greater,
+    "can_hide_own_replies": can_hide_own_content,
+    "own_replies_hide_time_limit": zero_or_greater,
     "own_posts_edit_time_limit": zero_or_greater,
     "can_see_others_post_edits": can_see_post_edits,
     "can_hide_own_post_edits": can_hide_own_post_edits,
     "own_post_edits_hide_time_limit": zero_or_greater,
-    "own_delete_post_edits_time_limit": zero_or_greater,
-    "bypass_flood_control": yes_no_never,
-    "bypass_content_approval": yes_no_never,
+    "own_post_edits_delete_time_limit": zero_or_greater,
     "can_upload_attachments": can_upload_attachments,
     "attachment_storage_limit": zero_or_greater,
     "unused_attachments_storage_limit": zero_or_greater,
@@ -115,19 +115,28 @@ PERMISSION_RULES = {
     "own_thread_solutions_change_time_limit": zero_or_greater,
     "can_clear_own_thread_solutions": yes_no_never,
     "own_thread_solutions_clear_time_limit": zero_or_greater,
+    "can_use_private_threads": yes_no_never,
+    "can_start_private_threads": yes_no_never,
+    "private_thread_members_limit": max,
+    "bypass_flood_control": yes_no_never,
+    "bypass_content_approval": yes_no_never,
+    "can_see_user_profiles": yes_no_never,
+    "can_search": yes_no_never,
+    "can_search_users": yes_no_never,
+    "bypass_search_throttling": yes_no_never,
     "can_change_username": yes_no_never,
     "username_changes_limit": zero_or_greater,
     "username_changes_expire": zero_or_greater,
     "username_changes_span": zero_or_greater,
-    "can_see_user_profiles": yes_no_never,
 }
 
 PERMISSION_DEFAULTS = {
-    "private_thread_members_limit": 1,
     "own_threads_edit_time_limit": 0,
     "own_posts_edit_time_limit": 0,
+    "own_threads_hide_time_limit": 0,
+    "own_replies_hide_time_limit": 0,
     "own_post_edits_hide_time_limit": 0,
-    "own_delete_post_edits_time_limit": 0,
+    "own_post_edits_delete_time_limit": 0,
     "attachment_storage_limit": 0,
     "unused_attachments_storage_limit": 0,
     "attachment_size_limit": 0,
@@ -135,6 +144,7 @@ PERMISSION_DEFAULTS = {
     "own_polls_close_time_limit": 0,
     "own_thread_solutions_change_time_limit": 0,
     "own_thread_solutions_clear_time_limit": 0,
+    "private_thread_members_limit": 1,
     "username_changes_limit": 0,
     "username_changes_expire": 0,
     "username_changes_span": 0,
@@ -143,22 +153,18 @@ PERMISSION_DEFAULTS = {
 
 def _build_user_permissions_action(groups: list[Group]) -> dict:
     groups_permissions = {
-        "can_search": set(),
-        "can_search_users": set(),
-        "bypass_search_throttling": set(),
-        "can_use_private_threads": set(),
-        "can_start_private_threads": set(),
-        "private_thread_members_limit": {1},
         "can_edit_own_threads": set(),
         "own_threads_edit_time_limit": set(),
         "can_edit_own_posts": set(),
         "own_posts_edit_time_limit": set(),
+        "can_hide_own_threads": set(),
+        "own_threads_hide_time_limit": set(),
+        "can_hide_own_replies": set(),
+        "own_replies_hide_time_limit": set(),
         "can_see_others_post_edits": set(),
         "can_hide_own_post_edits": set(),
         "own_post_edits_hide_time_limit": set(),
-        "own_delete_post_edits_time_limit": set(),
-        "bypass_flood_control": set(),
-        "bypass_content_approval": set(),
+        "own_post_edits_delete_time_limit": set(),
         "can_upload_attachments": set(),
         "attachment_storage_limit": set(),
         "unused_attachments_storage_limit": set(),
@@ -178,35 +184,53 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         "own_thread_solutions_change_time_limit": set(),
         "can_clear_own_thread_solutions": set(),
         "own_thread_solutions_clear_time_limit": set(),
+        "can_use_private_threads": set(),
+        "can_start_private_threads": set(),
+        "private_thread_members_limit": {1},
+        "bypass_flood_control": set(),
+        "bypass_content_approval": set(),
+        "can_see_user_profiles": set(),
+        "can_search": set(),
+        "can_search_users": set(),
+        "bypass_search_throttling": set(),
         "can_change_username": set(),
         "username_changes_limit": set(),
         "username_changes_expire": set(),
         "username_changes_span": set(),
-        "can_see_user_profiles": set(),
     }
 
     for group in groups:
-        groups_permissions["can_search"].add(group.can_search)
-        groups_permissions["can_search_users"].add(group.can_search_users)
-        groups_permissions["bypass_search_throttling"].add(
-            group.bypass_search_throttling
-        )
-        groups_permissions["can_use_private_threads"].add(group.can_use_private_threads)
-        groups_permissions["can_start_private_threads"].add(
-            group.can_start_private_threads
-        )
-        groups_permissions["private_thread_members_limit"].add(
-            group.private_thread_members_limit
-        )
         groups_permissions["can_edit_own_threads"].add(group.can_edit_own_threads)
-        if group.can_edit_own_threads == PermissionValue.YES:
+        if group.can_edit_own_threads in (
+            CanEditOwnContent.YES,
+            CanEditOwnContent.YES_IF_NO_REPLIES,
+        ):
             groups_permissions["own_threads_edit_time_limit"].add(
                 group.own_threads_edit_time_limit
             )
         groups_permissions["can_edit_own_posts"].add(group.can_edit_own_posts)
-        if group.can_edit_own_posts == PermissionValue.YES:
+        if group.can_edit_own_posts in (
+            CanEditOwnContent.YES,
+            CanEditOwnContent.YES_IF_NO_REPLIES,
+        ):
             groups_permissions["own_posts_edit_time_limit"].add(
                 group.own_posts_edit_time_limit
+            )
+        groups_permissions["can_hide_own_threads"].add(group.can_hide_own_threads)
+        if group.can_hide_own_threads in (
+            CanHideOwnContent.YES,
+            CanHideOwnContent.YES_IF_NO_REPLIES,
+        ):
+            groups_permissions["own_threads_hide_time_limit"].add(
+                group.own_threads_hide_time_limit
+            )
+        groups_permissions["can_hide_own_replies"].add(group.can_hide_own_replies)
+        if group.can_hide_own_replies in (
+            CanHideOwnContent.YES,
+            CanHideOwnContent.YES_IF_NO_REPLIES,
+        ):
+            groups_permissions["own_replies_hide_time_limit"].add(
+                group.own_replies_hide_time_limit
             )
         groups_permissions["can_see_others_post_edits"].add(
             group.can_see_others_post_edits
@@ -217,11 +241,9 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
                 group.own_post_edits_hide_time_limit
             )
         if group.can_hide_own_post_edits == CanHideOwnPostEdits.DELETE:
-            groups_permissions["own_delete_post_edits_time_limit"].add(
-                group.own_delete_post_edits_time_limit
+            groups_permissions["own_post_edits_delete_time_limit"].add(
+                group.own_post_edits_delete_time_limit
             )
-        groups_permissions["bypass_flood_control"].add(group.bypass_flood_control)
-        groups_permissions["bypass_content_approval"].add(group.bypass_content_approval)
         groups_permissions["can_upload_attachments"].add(group.can_upload_attachments)
         if group.can_upload_attachments >= CanUploadAttachments.THREADS:
             groups_permissions["attachment_storage_limit"].add(
@@ -268,6 +290,21 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
             groups_permissions["own_thread_solutions_clear_time_limit"].add(
                 group.own_thread_solutions_clear_time_limit
             )
+        groups_permissions["can_use_private_threads"].add(group.can_use_private_threads)
+        groups_permissions["can_start_private_threads"].add(
+            group.can_start_private_threads
+        )
+        groups_permissions["private_thread_members_limit"].add(
+            group.private_thread_members_limit
+        )
+        groups_permissions["bypass_flood_control"].add(group.bypass_flood_control)
+        groups_permissions["bypass_content_approval"].add(group.bypass_content_approval)
+        groups_permissions["can_see_user_profiles"].add(group.can_see_user_profiles)
+        groups_permissions["can_search"].add(group.can_search)
+        groups_permissions["can_search_users"].add(group.can_search_users)
+        groups_permissions["bypass_search_throttling"].add(
+            group.bypass_search_throttling
+        )
         groups_permissions["can_change_username"].add(group.can_change_username)
         if group.can_change_username == PermissionValue.YES:
             groups_permissions["username_changes_limit"].add(
@@ -277,7 +314,6 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
                 group.username_changes_expire
             )
             groups_permissions["username_changes_span"].add(group.username_changes_span)
-        groups_permissions["can_see_user_profiles"].add(group.can_see_user_profiles)
 
     permissions = {
         "categories": {},

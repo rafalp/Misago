@@ -11,7 +11,7 @@ from ..categories.models import Category
 from ..conf.dynamicsettings import DynamicSettings
 from ..likes.models import Like
 from ..permissions.attachments import check_download_attachment_permission
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.generic import (
     check_access_category_permission,
     check_access_post_permission,
@@ -504,7 +504,7 @@ def check_attachments_permissions(
         except KeyError:
             continue
 
-        with check_permissions() as can_download:
+        with permission_check() as can_download:
             check_download_attachment_permission(
                 permissions,
                 attachment.category,

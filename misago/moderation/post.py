@@ -7,7 +7,10 @@ from django.utils.translation import pgettext, pgettext_lazy
 from ..attachments.models import Attachment
 from ..categories.tasks import synchronize_categories
 from ..notifications.tasks import notify_on_new_thread_reply
+from ..permissions.check import permission_check
+from ..permissions.privatethreads import check_hide_private_thread_post_permission
 from ..permissions.proxy import UserPermissionsProxy
+from ..permissions.threads import check_hide_thread_post_permission
 from ..postedits.create import create_post_edit
 from ..search.threads import threads_search
 from ..threadevents.create import (
@@ -66,9 +69,15 @@ def _get_thread_post_moderation_actions_action(
     post: Post,
     request: HttpRequest | None = None,
 ) -> list[type[PostModerationAction]]:
-    if not user_permissions.is_category_moderator(post.category_id):
-        return []
+    if user_permissions.is_category_moderator(post.category_id):
+        return _get_moderator_thread_post_moderation_actions(post)
 
+    return _get_user_thread_post_moderation_actions(user_permissions, post)
+
+
+def _get_moderator_thread_post_moderation_actions(
+    post: Post,
+) -> list[type[PostModerationAction]]:
     actions = []
 
     if post.is_locked:
@@ -98,6 +107,18 @@ def _get_thread_post_moderation_actions_action(
     return actions
 
 
+def _get_user_thread_post_moderation_actions(
+    user_permissions: UserPermissionsProxy,
+    post: Post,
+) -> list[type[PostModerationAction]]:
+    if not post.is_hidden and post.id != post.thread.first_post_id:
+        with permission_check():
+            check_hide_thread_post_permission(user_permissions, post)
+            return [HidePostModerationAction]
+
+    return []
+
+
 def get_private_thread_post_moderation_actions(
     user_permissions: UserPermissionsProxy,
     post: Post,
@@ -116,9 +137,15 @@ def _get_private_thread_post_moderation_actions_action(
     post: Post,
     request: HttpRequest | None = None,
 ) -> list[type[PostModerationAction]]:
-    if not user_permissions.is_private_threads_moderator:
-        return []
+    if user_permissions.is_private_threads_moderator:
+        return _get_moderator_private_thread_post_moderation_actions(post)
 
+    return _get_user_private_thread_post_moderation_actions(user_permissions, post)
+
+
+def _get_moderator_private_thread_post_moderation_actions(
+    post: Post,
+) -> list[type[PostModerationAction]]:
     actions = []
 
     if post.is_locked:
@@ -140,6 +167,18 @@ def _get_private_thread_post_moderation_actions_action(
         actions.append(DeletePostModerationAction)
 
     return actions
+
+
+def _get_user_private_thread_post_moderation_actions(
+    user_permissions: UserPermissionsProxy,
+    post: Post,
+) -> list[type[PostModerationAction]]:
+    if not post.is_hidden and post.id != post.thread.first_post_id:
+        with permission_check():
+            check_hide_private_thread_post_permission(user_permissions, post)
+            return [HidePostModerationAction]
+
+    return []
 
 
 class LockPostModerationAction(FormMixin, PostModerationAction):

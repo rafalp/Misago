@@ -8,9 +8,9 @@ from ...attachments.enums import AllowedAttachments
 from ...attachments.models import Attachment
 from ...conf.test import override_dynamic_settings
 from ...permissions.enums import (
+    CanEditOwnContent,
     CanUploadAttachments,
     CategoryPermission,
-    PermissionValue,
 )
 from ...permissions.models import CategoryGroupPermission
 from ...postedits.models import PostEdit
@@ -143,7 +143,7 @@ def test_thread_post_edit_view_shows_error_403_to_users_who_cant_edit_posts(
 ):
     post = thread_reply_factory(thread, poster=user)
 
-    members_group.can_edit_own_posts = PermissionValue.NO
+    members_group.can_edit_own_posts = CanEditOwnContent.NO
     members_group.save()
 
     response = user_client.get(

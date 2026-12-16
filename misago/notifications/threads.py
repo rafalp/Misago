@@ -7,7 +7,7 @@ from django.utils.translation import pgettext
 
 from ..conf.dynamicsettings import DynamicSettings
 from ..core.mail import build_mail
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.generic import (
     check_access_post_permission,
     filter_accessible_thread_posts,
@@ -183,7 +183,7 @@ def notify_watcher_on_new_thread_reply(
 ):
     user_permissions = UserPermissionsProxy(watched_thread.user, cache_versions)
 
-    with check_permissions() as can_see_post:
+    with permission_check() as can_see_post:
         check_access_post_permission(user_permissions, post.category, post.thread, post)
 
     if not can_see_post:
@@ -261,7 +261,7 @@ def notify_user_on_new_private_thread(
 ):
     user_permissions = UserPermissionsProxy(user, cache_versions)
 
-    with check_permissions() as can_see_private_thread:
+    with permission_check() as can_see_private_thread:
         check_private_threads_permission(user_permissions)
         check_see_private_thread_permission(user_permissions, thread)
 

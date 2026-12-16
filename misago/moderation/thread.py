@@ -8,7 +8,10 @@ from ..notifications.tasks import (
     delete_duplicate_watched_threads,
     notify_on_new_private_thread,
 )
+from ..permissions.check import permission_check
+from ..permissions.privatethreads import check_hide_private_thread_permission
 from ..permissions.proxy import UserPermissionsProxy
+from ..permissions.threads import check_hide_thread_permission
 from ..privatethreads.members import (
     add_private_thread_member,
     prefetch_private_thread_member_ids,
@@ -30,6 +33,7 @@ from ..threadevents.create import (
     create_unlocked_thread_event,
     create_unpinned_thread_event,
 )
+from ..threadevents.models import ThreadEvent
 from ..threadevents.threadflag import ensure_thread_has_events
 from ..threads.approve import (
     approve_thread,
@@ -81,9 +85,16 @@ def _get_thread_moderation_actions_action(
     thread: Thread,
     request: HttpRequest | None = None,
 ) -> list[type[ThreadModerationAction]]:
-    if not user_permissions.is_category_moderator(thread.category_id):
-        return []
+    if user_permissions.is_category_moderator(thread.category_id):
+        return _get_moderator_thread_moderation_actions(user_permissions, thread)
 
+    return _get_user_thread_moderation_actions(user_permissions, thread)
+
+
+def _get_moderator_thread_moderation_actions(
+    user_permissions: UserPermissionsProxy,
+    thread: Thread,
+) -> list[type[ThreadModerationAction]]:
     actions = []
 
     if (
@@ -123,6 +134,18 @@ def _get_thread_moderation_actions_action(
     ]
 
 
+def _get_user_thread_moderation_actions(
+    user_permissions: UserPermissionsProxy,
+    thread: Thread,
+) -> list[type[ThreadModerationAction]]:
+    if not thread.is_hidden:
+        with permission_check():
+            check_hide_thread_permission(user_permissions, thread)
+            return [HideOwnThreadModerationAction]
+
+    return []
+
+
 def get_private_thread_moderation_actions(
     user_permissions: UserPermissionsProxy,
     thread: Thread,
@@ -138,9 +161,18 @@ def _get_private_thread_moderation_actions_action(
     thread: Thread,
     request: HttpRequest | None = None,
 ) -> list[type[ThreadModerationAction]]:
-    if not user_permissions.is_private_threads_moderator:
-        return []
+    if user_permissions.is_private_threads_moderator:
+        return _get_moderator_private_thread_moderation_actions(
+            user_permissions, thread
+        )
 
+    return _get_user_private_thread_moderation_actions(user_permissions, thread)
+
+
+def _get_moderator_private_thread_moderation_actions(
+    user_permissions: UserPermissionsProxy,
+    thread: Thread,
+) -> list[type[ThreadModerationAction]]:
     actions = []
 
     if thread.is_locked:
@@ -167,6 +199,18 @@ def _get_private_thread_moderation_actions_action(
     return actions + [
         DeleteThreadModerationAction,
     ]
+
+
+def _get_user_private_thread_moderation_actions(
+    user_permissions: UserPermissionsProxy,
+    thread: Thread,
+) -> list[type[ThreadModerationAction]]:
+    if not thread.is_hidden:
+        with permission_check():
+            check_hide_private_thread_permission(user_permissions, thread)
+            return [HideOwnThreadModerationAction]
+
+    return []
 
 
 class PinEverywhereThreadModerationAction(ThreadModerationAction):
@@ -314,7 +358,15 @@ class HideThreadModerationAction(FormMixin, ThreadModerationAction):
             pgettext("thread moderation success", "Thread hidden"),
         )
 
+        return self.get_result(thread, thread_event)
+
+    def get_result(self, thread: Thread, thread_event: ThreadEvent) -> ModerationResult:
         return ModerationResult(updated_items=[thread], thread_events=[thread_event])
+
+
+class HideOwnThreadModerationAction(HideThreadModerationAction):
+    def get_result(self, thread: Thread, thread_event: ThreadEvent) -> ModerationResult:
+        return ModerationResult(deleted_items=[thread])
 
 
 class UnhideThreadModerationAction(ThreadModerationAction):

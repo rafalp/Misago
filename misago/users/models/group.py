@@ -2,6 +2,8 @@ from django.db import models
 from django.utils.translation import pgettext
 
 from ...permissions.enums import (
+    CanEditOwnContent,
+    CanHideOwnContent,
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
@@ -36,26 +38,21 @@ class Group(PluginDataModel):
 
     ordering = models.PositiveIntegerField(default=0)
 
-    can_search = models.PositiveIntegerField(default=PermissionValue.NO)
-    can_search_users = models.PositiveIntegerField(default=PermissionValue.NO)
-    bypass_search_throttling = models.PositiveIntegerField(default=PermissionValue.NO)
-
-    can_edit_own_threads = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_edit_own_threads = models.PositiveIntegerField(default=CanEditOwnContent.NO)
     own_threads_edit_time_limit = models.PositiveIntegerField(default=0)
-    can_edit_own_posts = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_edit_own_posts = models.PositiveIntegerField(default=CanEditOwnContent.NO)
     own_posts_edit_time_limit = models.PositiveIntegerField(default=0)
+    can_hide_own_threads = models.PositiveIntegerField(default=CanHideOwnContent.NO)
+    own_threads_hide_time_limit = models.PositiveIntegerField(default=0)
+    can_hide_own_replies = models.PositiveIntegerField(default=CanHideOwnContent.NO)
+    own_replies_hide_time_limit = models.PositiveIntegerField(default=0)
+
     can_see_others_post_edits = models.PositiveIntegerField(default=CanSeePostEdits.NO)
     can_hide_own_post_edits = models.PositiveIntegerField(
         default=CanHideOwnPostEdits.NO
     )
     own_post_edits_hide_time_limit = models.PositiveIntegerField(default=0)
-    own_delete_post_edits_time_limit = models.PositiveIntegerField(default=0)
-    bypass_flood_control = models.PositiveIntegerField(default=PermissionValue.NO)
-    bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
-
-    can_use_private_threads = models.PositiveIntegerField(default=PermissionValue.NO)
-    can_start_private_threads = models.PositiveIntegerField(default=PermissionValue.NO)
-    private_thread_members_limit = models.PositiveIntegerField(default=1)
+    own_post_edits_delete_time_limit = models.PositiveIntegerField(default=0)
 
     can_upload_attachments = models.PositiveIntegerField(
         default=CanUploadAttachments.NO
@@ -90,12 +87,23 @@ class Group(PluginDataModel):
     )
     own_thread_solutions_clear_time_limit = models.PositiveIntegerField(default=0)
 
+    can_use_private_threads = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_start_private_threads = models.PositiveIntegerField(default=PermissionValue.NO)
+    private_thread_members_limit = models.PositiveIntegerField(default=1)
+
+    bypass_flood_control = models.PositiveIntegerField(default=PermissionValue.NO)
+    bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
+
+    can_see_user_profiles = models.PositiveIntegerField(default=PermissionValue.NO)
+
+    can_search = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_search_users = models.PositiveIntegerField(default=PermissionValue.NO)
+    bypass_search_throttling = models.PositiveIntegerField(default=PermissionValue.NO)
+
     can_change_username = models.PositiveIntegerField(default=PermissionValue.NO)
     username_changes_limit = models.PositiveIntegerField(default=0)
     username_changes_expire = models.PositiveIntegerField(default=0)
     username_changes_span = models.PositiveIntegerField(default=0)
-
-    can_see_user_profiles = models.PositiveIntegerField(default=PermissionValue.NO)
 
     objects = GroupQueryset.as_manager()
 

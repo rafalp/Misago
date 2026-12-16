@@ -15,7 +15,7 @@ from ..permissions.attachments import (
     check_delete_attachment_permission,
     check_download_attachment_permission,
 )
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.enums import CanUploadAttachments
 from ..permissions.generic import check_access_post_permission
 from .enums import AllowedAttachments
@@ -112,7 +112,7 @@ class AttachmentDetailsView(AttachmentView):
     def get_context_data_action(
         self, request: HttpRequest, attachment: Attachment
     ) -> dict:
-        with check_permissions() as can_see_post:
+        with permission_check() as can_see_post:
             check_access_post_permission(
                 request.user_permissions,
                 attachment.category,
@@ -120,7 +120,7 @@ class AttachmentDetailsView(AttachmentView):
                 attachment.post,
             )
 
-        with check_permissions() as can_delete:
+        with permission_check() as can_delete:
             check_delete_attachment_permission(
                 request.user_permissions,
                 attachment.category,

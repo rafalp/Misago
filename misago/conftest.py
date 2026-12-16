@@ -509,6 +509,15 @@ def user_thread(thread_factory, default_category, user):
 
 
 @pytest.fixture
+def user_thread_reply(thread_reply_factory, user_thread):
+    reply = thread_reply_factory(user_thread)
+
+    synchronize_category(reply.category)
+
+    return reply
+
+
+@pytest.fixture
 def user_hidden_thread(thread_factory, default_category, user):
     thread = thread_factory(default_category, starter=user, is_hidden=True)
 
@@ -712,6 +721,15 @@ def user_private_thread(
     synchronize_category(private_threads_category)
 
     return thread
+
+
+@pytest.fixture
+def user_private_thread_reply(thread_reply_factory, user_private_thread):
+    reply = thread_reply_factory(user_private_thread, poster="Ghost")
+
+    synchronize_category(reply.category)
+
+    return reply
 
 
 @pytest.fixture

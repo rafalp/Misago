@@ -4,7 +4,7 @@ from django.http import HttpRequest
 from django.urls import reverse
 from django.utils.translation import pgettext
 
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.privatethreads import check_private_threads_permission
 from ..permissions.search import check_search_permission, check_search_users_permission
 from .hooks import get_quick_search_data_hook
@@ -30,7 +30,7 @@ def _get_quick_search_data_action(request: HttpRequest) -> dict | None:
 
 
 def get_quick_search_scopes(request: HttpRequest) -> list[QuickSearchScope]:
-    with check_permissions() as can_search:
+    with permission_check() as can_search:
         check_search_permission(request.user_permissions)
 
     if not can_search:
@@ -44,7 +44,7 @@ def get_quick_search_scopes(request: HttpRequest) -> list[QuickSearchScope]:
         ),
     ]
 
-    with check_permissions():
+    with permission_check():
         check_private_threads_permission(request.user_permissions)
 
         scopes.append(
@@ -55,7 +55,7 @@ def get_quick_search_scopes(request: HttpRequest) -> list[QuickSearchScope]:
             )
         )
 
-    with check_permissions():
+    with permission_check():
         check_search_users_permission(request.user_permissions)
 
         scopes.append(

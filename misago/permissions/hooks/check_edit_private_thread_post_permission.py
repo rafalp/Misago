@@ -89,7 +89,6 @@ class CheckEditPrivateThreadPostPermissionHook(
 
     ```python
     from django.core.exceptions import PermissionDenied
-    from misago.categories.models import Category
     from misago.permissions.hooks import check_edit_private_thread_post_permission_hook
     from misago.permissions.proxy import UserPermissionsProxy
     from misago.threads.models import Post, Thread

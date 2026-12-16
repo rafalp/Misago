@@ -2,7 +2,7 @@ from django.urls import reverse
 
 from ..moderation.actions import PostModerationAction
 from ..moderation.post import get_private_thread_post_moderation_actions
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.privatethreads import (
     check_edit_private_thread_post_permission,
     check_reply_private_thread_permission,
@@ -14,7 +14,7 @@ from ..threads.postfeed import PostFeed
 
 class PrivateThreadPostFeed(PostFeed):
     def allow_reply_thread(self) -> bool:
-        with check_permissions() as can_reply_thread:
+        with permission_check() as can_reply_thread:
             check_reply_private_thread_permission(
                 self.request.user_permissions, self.thread
             )
@@ -31,7 +31,7 @@ class PrivateThreadPostFeed(PostFeed):
         )
 
     def allow_edit_post(self, post: Post) -> bool:
-        with check_permissions() as can_edit_post:
+        with permission_check() as can_edit_post:
             check_edit_private_thread_post_permission(
                 self.request.user_permissions, self.thread, post
             )

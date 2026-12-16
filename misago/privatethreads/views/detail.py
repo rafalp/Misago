@@ -15,7 +15,7 @@ from ...moderation.post import get_private_thread_post_moderation_actions
 from ...moderation.posts import get_private_thread_posts_moderation_actions
 from ...moderation.thread import get_private_thread_moderation_actions
 from ...moderation.views import get_moderation_action_choices
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.privatethreads import (
     check_edit_private_thread_permission,
     check_reply_private_thread_permission,
@@ -125,7 +125,7 @@ class PrivateThreadDetailView(DetailView):
         if request.user.is_anonymous:
             return False
 
-        with check_permissions() as can_edit_thread:
+        with permission_check() as can_edit_thread:
             check_edit_private_thread_permission(request.user_permissions, thread)
 
         return can_edit_thread

@@ -9,7 +9,7 @@ from django.utils.translation import pgettext
 from ...categories.enums import CategoryTree
 from ...categories.models import Category
 from ...pagination.cursor import paginate_queryset
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.privatethreads import (
     check_private_threads_permission,
     check_start_private_threads_permission,
@@ -223,7 +223,7 @@ class PrivateThreadListView(ListView):
         return reverse("misago:private-thread-list")
 
     def get_start_thread_url(self, request: HttpRequest) -> str | None:
-        with check_permissions() as can_start_thread:
+        with permission_check() as can_start_thread:
             check_start_private_threads_permission(request.user_permissions)
 
         if can_start_thread:

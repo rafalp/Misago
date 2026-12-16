@@ -4,7 +4,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest
 from django.utils.translation import npgettext, pgettext
 
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.likes import (
     can_see_post_likes_count,
     check_like_post_permission,
@@ -62,7 +62,7 @@ def _get_post_feed_post_likes_data_action(
     ):
         show_likes_count = True
 
-    with check_permissions() as show_last_likes:
+    with permission_check() as show_last_likes:
         check_see_post_likes_permission(
             request.user_permissions, post.category, post.thread, post
         )
@@ -86,13 +86,13 @@ def _get_post_feed_post_likes_data_action(
                 "count": get_post_likes_count_message(post, is_liked),
             }
 
-    with check_permissions():
+    with permission_check():
         check_like_post_permission(
             request.user_permissions, post.category, post.thread, post
         )
         data["like_url"] = like_url
 
-    with check_permissions():
+    with permission_check():
         check_unlike_post_permission(
             request.user_permissions, post.category, post.thread, post
         )

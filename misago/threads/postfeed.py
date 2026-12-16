@@ -11,7 +11,7 @@ from ..likes.postfeed import get_post_feed_post_likes_data
 from ..moderation.actions import PostModerationAction
 from ..moderation.post import get_thread_post_moderation_actions
 from ..moderation.views import get_moderation_action_choices
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.postedits import (
     can_see_post_edit_count,
     check_see_post_edit_history_permission,
@@ -238,7 +238,7 @@ class PostFeed:
             ):
                 data["edits"] = post.edits
 
-            with check_permissions():
+            with permission_check():
                 check_see_post_edit_history_permission(
                     self.user_permissions, self.category, self.thread, post
                 )
@@ -376,7 +376,7 @@ class PostFeed:
         item["is_solution"] = is_solution = post.id == self.thread.solution_id
 
         if not is_solution and is_valid_thread_solution(post, self.request):
-            with check_permissions():
+            with permission_check():
                 if self.thread.solution_id:
                     check_change_thread_solution_permission(self.user_permissions, post)
                 else:
@@ -392,7 +392,7 @@ class PostFeed:
                 )
 
         elif is_solution:
-            with check_permissions():
+            with permission_check():
                 check_clear_thread_solution_permission(
                     self.user_permissions, self.thread
                 )
@@ -406,7 +406,7 @@ class PostFeed:
                 )
 
             if self.thread.solution_is_locked:
-                with check_permissions():
+                with permission_check():
                     check_unlock_thread_solution_permission(
                         self.user_permissions, self.thread
                     )
@@ -420,7 +420,7 @@ class PostFeed:
                     )
 
             else:
-                with check_permissions():
+                with permission_check():
                     check_lock_thread_solution_permission(
                         self.user_permissions, self.thread
                     )
@@ -500,7 +500,7 @@ class ThreadPostFeed(PostFeed):
         if self.request.user.is_anonymous:
             return False
 
-        with check_permissions() as can_reply_thread:
+        with permission_check() as can_reply_thread:
             check_reply_thread_permission(
                 self.request.user_permissions, self.thread.category, self.thread
             )
@@ -520,7 +520,7 @@ class ThreadPostFeed(PostFeed):
         if self.request.user.is_anonymous:
             return False
 
-        with check_permissions() as can_edit_post:
+        with permission_check() as can_edit_post:
             check_edit_thread_post_permission(
                 self.request.user_permissions, self.thread.category, self.thread, post
             )

@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils.translation import npgettext, pgettext
 
 from ..metadata import NumberMetadata, UserDatetimeMetadata
-from ..permissions.checkutils import check_permissions
+from ..permissions.check import permission_check
 from ..permissions.polls import (
     check_close_thread_poll_permission,
     check_delete_thread_poll_permission,
@@ -159,7 +159,7 @@ class EditThreadPollView(ThreadPollView):
         user_poll_votes = get_user_poll_votes(request.user, poll)
         context = get_poll_context_data(request, thread, poll, user_poll_votes)
 
-        with check_permissions() as allow_vote:
+        with permission_check() as allow_vote:
             check_vote_in_thread_poll_permission(
                 request.user_permissions, thread.category, thread, poll
             )
@@ -235,7 +235,7 @@ class EditThreadPollView(ThreadPollView):
         if not request.is_htmx:
             return next_url
 
-        with check_permissions() as allow_vote:
+        with permission_check() as allow_vote:
             check_vote_in_thread_poll_permission(
                 request.user_permissions, thread.category, thread, poll
             )
@@ -440,7 +440,7 @@ def get_poll_context_data(
     user_poll_votes: set[str],
     fetch_voters: bool = False,
 ) -> dict:
-    with check_permissions() as allow_vote:
+    with permission_check() as allow_vote:
         check_vote_in_thread_poll_permission(
             request.user_permissions, thread.category, thread, poll
         )
@@ -453,22 +453,22 @@ def get_poll_context_data(
     show_voters = poll.is_public and fetch_voters and enable_public_polls
     poll_results = get_poll_results_data(poll, show_voters)
 
-    with check_permissions() as allow_edit:
+    with permission_check() as allow_edit:
         check_edit_thread_poll_permission(
             request.user_permissions, thread.category, thread, poll
         )
 
-    with check_permissions() as allow_close:
+    with permission_check() as allow_close:
         check_close_thread_poll_permission(
             request.user_permissions, thread.category, thread, poll
         )
 
-    with check_permissions() as allow_open:
+    with permission_check() as allow_open:
         check_open_thread_poll_permission(
             request.user_permissions, thread.category, thread, poll
         )
 
-    with check_permissions() as allow_delete:
+    with permission_check() as allow_delete:
         check_delete_thread_poll_permission(
             request.user_permissions, thread.category, thread, poll
         )

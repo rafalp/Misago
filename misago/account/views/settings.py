@@ -24,7 +24,7 @@ from ...core.mail import build_mail
 from ...pagination.cursor import EmptyPageError, paginate_queryset
 from ...pagination.redirect import redirect_to_last_page
 from ...permissions.attachments import check_delete_attachment_permission
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.generic import check_access_post_permission
 from ...privatethreads.members import prefetch_private_thread_member_ids
 from ...users.datadownloads import (
@@ -547,7 +547,7 @@ class AccountAttachmentsView(AccountSettingsFormView):
             attachment.uploader = request.user
 
             if attachment.post:
-                with check_permissions() as can_see_post:
+                with permission_check() as can_see_post:
                     check_access_post_permission(
                         request.user_permissions,
                         attachment.category,
@@ -557,7 +557,7 @@ class AccountAttachmentsView(AccountSettingsFormView):
             else:
                 can_see_post = False
 
-            with check_permissions() as can_delete:
+            with permission_check() as can_delete:
                 check_delete_attachment_permission(
                     request.user_permissions,
                     attachment.category,

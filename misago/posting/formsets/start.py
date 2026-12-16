@@ -6,7 +6,7 @@ from ...permissions.attachments import (
     can_upload_private_threads_attachments,
     can_upload_threads_attachments,
 )
-from ...permissions.checkutils import check_permissions
+from ...permissions.check import permission_check
 from ...permissions.polls import check_start_poll_permission
 from ..enums import ThreadStartFormsetTabs
 from ..forms import (
@@ -62,7 +62,7 @@ def _get_thread_start_formset_action(
         ),
     )
 
-    with check_permissions() as can_start_poll:
+    with permission_check() as can_start_poll:
         check_start_poll_permission(request.user_permissions, category)
 
     if can_start_poll:
