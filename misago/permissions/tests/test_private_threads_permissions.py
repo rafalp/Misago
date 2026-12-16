@@ -33,7 +33,17 @@ def test_check_edit_private_thread_permission_passes_if_user_is_starter(
     check_edit_private_thread_permission(permissions, user_private_thread)
 
 
-def test_check_edit_private_thread_permission_passes_if_user_is_poster_in_time_limit(
+def test_check_edit_private_thread_permission_passes_if_user_is_starter_in_thread_without_replies(
+    user, user_private_thread, cache_versions
+):
+    user.group.can_edit_own_threads = CanEditOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_edit_private_thread_permission(permissions, user_private_thread)
+
+
+def test_check_edit_private_thread_permission_passes_if_user_is_starter_in_time_limit(
     user, user_private_thread, cache_versions
 ):
     user.group.own_posts_edit_time_limit = 5
@@ -46,7 +56,7 @@ def test_check_edit_private_thread_permission_passes_if_user_is_poster_in_time_l
 def test_check_edit_private_thread_permission_fails_if_user_has_no_edit_permission(
     user, user_private_thread, cache_versions
 ):
-    user.group.can_edit_own_threads = CanEditOwnContent.NO
+    user.group.can_edit_own_threads = CanEditOwnContent.NEVER
     user.group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
@@ -58,13 +68,24 @@ def test_check_edit_private_thread_permission_fails_if_user_has_no_edit_permissi
 def test_check_edit_private_thread_permission_fails_if_user_is_not_thread_owner(
     user, other_user_private_thread, cache_versions
 ):
-    user.group.can_edit_own_threads = CanEditOwnContent.NO
-    user.group.save()
-
     permissions = UserPermissionsProxy(user, cache_versions)
 
     with pytest.raises(PermissionDenied):
         check_edit_private_thread_permission(permissions, other_user_private_thread)
+
+
+def test_check_edit_private_thread_permission_fails_if_user_is_starter_in_thread_with_replies(
+    thread_reply_factory, user, user_private_thread, cache_versions
+):
+    user.group.can_edit_own_threads = CanEditOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    thread_reply_factory(user_private_thread)
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_edit_private_thread_permission(permissions, user_private_thread)
 
 
 def test_check_edit_private_thread_permission_fails_if_user_is_out_of_time_limit(
@@ -163,6 +184,20 @@ def test_check_edit_private_thread_post_permission_passes_if_user_is_poster(
     )
 
 
+def test_check_edit_thread_post_permission_passes_if_user_is_poster_without_replies(
+    user, private_thread, private_thread_user_reply, cache_versions
+):
+    user.group.can_edit_own_posts = CanEditOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    PrivateThreadMember.objects.create(thread=private_thread, user=user)
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+    check_edit_private_thread_post_permission(
+        permissions, private_thread, private_thread_user_reply
+    )
+
+
 def test_check_edit_private_thread_post_permission_passes_if_user_is_poster_in_time_limit(
     user, private_thread, private_thread_user_reply, cache_versions
 ):
@@ -182,7 +217,7 @@ def test_check_edit_private_thread_post_permission_fails_if_user_has_no_edit_per
 ):
     PrivateThreadMember.objects.create(thread=private_thread, user=user)
 
-    user.group.can_edit_own_posts = CanEditOwnContent.NO
+    user.group.can_edit_own_posts = CanEditOwnContent.NEVER
     user.group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
@@ -203,6 +238,28 @@ def test_check_edit_private_thread_post_permission_fails_if_user_is_not_poster(
     with pytest.raises(PermissionDenied):
         check_edit_private_thread_post_permission(
             permissions, private_thread, private_thread_reply
+        )
+
+
+def test_check_edit_thread_post_permission_fails_if_user_is_poster_with_replies(
+    thread_reply_factory,
+    user,
+    private_thread,
+    private_thread_user_reply,
+    cache_versions,
+):
+    user.group.can_edit_own_posts = CanEditOwnContent.YES_IF_NO_REPLIES
+    user.group.save()
+
+    thread_reply_factory(private_thread)
+
+    PrivateThreadMember.objects.create(thread=private_thread, user=user)
+
+    permissions = UserPermissionsProxy(user, cache_versions)
+
+    with pytest.raises(PermissionDenied):
+        check_edit_private_thread_post_permission(
+            permissions, private_thread, private_thread_user_reply
         )
 
 

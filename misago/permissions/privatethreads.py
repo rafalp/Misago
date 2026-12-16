@@ -8,7 +8,7 @@ from django.utils.translation import npgettext, pgettext
 
 from ..privatethreads.models import PrivateThreadMember
 from ..threads.models import Post, Thread
-from .enums import CanHideOwnContent
+from .enums import CanEditOwnContent, CanHideOwnContent
 from .hooks import (
     check_add_private_thread_members_permission_hook,
     check_change_private_thread_owner_permission_hook,
@@ -178,6 +178,17 @@ def _check_edit_private_thread_permission_action(
             )
         )
 
+    if (
+        permissions.can_edit_own_threads == CanEditOwnContent.YES_IF_NO_REPLIES
+        and thread.first_post_id != thread.last_post_id
+    ):
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit threads with replies.",
+            )
+        )
+
     time_limit = permissions.own_threads_edit_time_limit * 60
 
     if time_limit and (timezone.now() - thread.started_at).total_seconds() > time_limit:
@@ -211,6 +222,127 @@ def _check_edit_private_thread_permission_action(
                 "threads permission error",
                 "You can't edit threads older than %(minutes)s minute.",
                 "You can't edit threads older than %(minutes)s minutes.",
+                minutes,
+            )
+            % {"minutes": minutes}
+        )
+
+
+def check_see_private_thread_post_permission(
+    permissions: UserPermissionsProxy, thread: Thread, post: Post
+):
+    check_see_private_thread_post_permission_hook(
+        _check_see_private_thread_post_permission_action, permissions, thread, post
+    )
+
+
+def _check_see_private_thread_post_permission_action(
+    permissions: UserPermissionsProxy, thread: Thread, post: Post
+):
+    if not permissions.is_private_threads_moderator and post.is_hidden:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't see this post's contents.",
+            )
+        )
+
+
+def check_edit_private_thread_post_permission(
+    permissions: UserPermissionsProxy, thread: Thread, post: Post
+):
+    check_edit_private_thread_post_permission_hook(
+        _check_edit_private_thread_post_permission_action, permissions, thread, post
+    )
+
+
+def _check_edit_private_thread_post_permission_action(
+    permissions: UserPermissionsProxy, thread: Thread, post: Post
+):
+    if permissions.is_private_threads_moderator:
+        return
+
+    check_locked_private_thread_permission(permissions, thread)
+
+    user_id = permissions.user.id
+    is_poster = user_id and post.poster_id and post.poster_id == user_id
+
+    if not is_poster:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit other users' posts.",
+            )
+        )
+
+    if not permissions.can_edit_own_posts:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit posts.",
+            )
+        )
+
+    if (
+        permissions.can_edit_own_posts == CanEditOwnContent.YES_IF_NO_REPLIES
+        and post.id < post.thread.last_post_id
+    ):
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit posts with replies.",
+            )
+        )
+
+    if post.is_hidden:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit hidden posts.",
+            )
+        )
+
+    if post.is_locked:
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit locked posts.",
+            )
+        )
+
+    time_limit = permissions.own_posts_edit_time_limit * 60
+
+    if time_limit and (timezone.now() - post.posted_at).total_seconds() > time_limit:
+        if time_limit >= 86400:
+            days = ceil(time_limit / 86400)
+            raise PermissionDenied(
+                npgettext(
+                    "threads permission error",
+                    "You can't edit posts older than %(days)s day.",
+                    "You can't edit posts older than %(days)s days.",
+                    days,
+                )
+                % {"days": days}
+            )
+
+        if time_limit >= 90 * 60:
+            hours = ceil(time_limit / 3600)
+            raise PermissionDenied(
+                npgettext(
+                    "threads permission error",
+                    "You can't edit posts older than %(hours)s hour.",
+                    "You can't edit posts older than %(hours)s hours.",
+                    hours,
+                )
+                % {"hours": hours}
+            )
+
+        minutes = ceil(time_limit / 60)
+        raise PermissionDenied(
+            npgettext(
+                "threads permission error",
+                "You can't edit posts older than %(minutes)s minute.",
+                "You can't edit posts older than %(minutes)s minutes.",
                 minutes,
             )
             % {"minutes": minutes}
@@ -293,116 +425,6 @@ def _check_hide_private_thread_permission_action(
                 "threads permission error",
                 "You can't hide threads older than %(minutes)s minute.",
                 "You can't hide threads older than %(minutes)s minutes.",
-                minutes,
-            )
-            % {"minutes": minutes}
-        )
-
-
-def check_see_private_thread_post_permission(
-    permissions: UserPermissionsProxy, thread: Thread, post: Post
-):
-    check_see_private_thread_post_permission_hook(
-        _check_see_private_thread_post_permission_action, permissions, thread, post
-    )
-
-
-def _check_see_private_thread_post_permission_action(
-    permissions: UserPermissionsProxy, thread: Thread, post: Post
-):
-    if not permissions.is_private_threads_moderator and post.is_hidden:
-        raise PermissionDenied(
-            pgettext(
-                "threads permission error",
-                "You can't see this post's contents.",
-            )
-        )
-
-
-def check_edit_private_thread_post_permission(
-    permissions: UserPermissionsProxy, thread: Thread, post: Post
-):
-    check_edit_private_thread_post_permission_hook(
-        _check_edit_private_thread_post_permission_action, permissions, thread, post
-    )
-
-
-def _check_edit_private_thread_post_permission_action(
-    permissions: UserPermissionsProxy, thread: Thread, post: Post
-):
-    if permissions.is_private_threads_moderator:
-        return
-
-    check_locked_private_thread_permission(permissions, thread)
-
-    user_id = permissions.user.id
-    is_poster = user_id and post.poster_id and post.poster_id == user_id
-
-    if not is_poster:
-        raise PermissionDenied(
-            pgettext(
-                "threads permission error",
-                "You can't edit other users' posts.",
-            )
-        )
-
-    if not permissions.can_edit_own_posts:
-        raise PermissionDenied(
-            pgettext(
-                "threads permission error",
-                "You can't edit posts.",
-            )
-        )
-
-    if post.is_hidden:
-        raise PermissionDenied(
-            pgettext(
-                "threads permission error",
-                "You can't edit hidden posts.",
-            )
-        )
-
-    if post.is_locked:
-        raise PermissionDenied(
-            pgettext(
-                "threads permission error",
-                "You can't edit locked posts.",
-            )
-        )
-
-    time_limit = permissions.own_posts_edit_time_limit * 60
-
-    if time_limit and (timezone.now() - post.posted_at).total_seconds() > time_limit:
-        if time_limit >= 86400:
-            days = ceil(time_limit / 86400)
-            raise PermissionDenied(
-                npgettext(
-                    "threads permission error",
-                    "You can't edit posts older than %(days)s day.",
-                    "You can't edit posts older than %(days)s days.",
-                    days,
-                )
-                % {"days": days}
-            )
-
-        if time_limit >= 90 * 60:
-            hours = ceil(time_limit / 3600)
-            raise PermissionDenied(
-                npgettext(
-                    "threads permission error",
-                    "You can't edit posts older than %(hours)s hour.",
-                    "You can't edit posts older than %(hours)s hours.",
-                    hours,
-                )
-                % {"hours": hours}
-            )
-
-        minutes = ceil(time_limit / 60)
-        raise PermissionDenied(
-            npgettext(
-                "threads permission error",
-                "You can't edit posts older than %(minutes)s minute.",
-                "You can't edit posts older than %(minutes)s minutes.",
                 minutes,
             )
             % {"minutes": minutes}

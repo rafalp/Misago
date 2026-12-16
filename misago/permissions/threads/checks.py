@@ -8,7 +8,7 @@ from django.utils.translation import npgettext, pgettext
 from ...categories.models import Category
 from ...threads.models import Post, Thread
 from ..categories import check_see_category_permission
-from ..enums import CanHideOwnContent, CategoryPermission
+from ..enums import CanEditOwnContent, CanHideOwnContent, CategoryPermission
 from ..hooks import (
     check_edit_thread_permission_hook,
     check_edit_thread_post_permission_hook,
@@ -178,6 +178,17 @@ def _check_edit_thread_permission_action(
             pgettext(
                 "threads permission error",
                 "You can't edit threads.",
+            )
+        )
+
+    if (
+        permissions.can_edit_own_threads == CanEditOwnContent.YES_IF_NO_REPLIES
+        and thread.first_post_id != thread.last_post_id
+    ):
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit threads with replies.",
             )
         )
 
@@ -389,6 +400,17 @@ def _check_edit_thread_post_permission_action(
             pgettext(
                 "threads permission error",
                 "You can't edit posts.",
+            )
+        )
+
+    if (
+        permissions.can_edit_own_posts == CanEditOwnContent.YES_IF_NO_REPLIES
+        and post.id < post.thread.last_post_id
+    ):
+        raise PermissionDenied(
+            pgettext(
+                "threads permission error",
+                "You can't edit posts with replies.",
             )
         )
 
