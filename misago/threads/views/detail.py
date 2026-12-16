@@ -327,6 +327,7 @@ class DetailView(BaseThreadView):
                     ],
                     "thread": thread,
                     "selection": post,
+                    "is_selected": post.id in self.get_selected_posts_ids(request),
                     "cancel_url": self.get_post_url(post),
                 },
             )
@@ -374,6 +375,12 @@ class DetailView(BaseThreadView):
 
             if request.POST.get("posts_moderation"):
                 post_feed.set_selected_posts(updated_post_ids)
+            elif selected_post_ids := self.get_selected_posts_ids(request):
+                post_feed.set_selected_posts(
+                    post_id
+                    for post_id in selected_post_ids
+                    if post_id in updated_post_ids
+                )
 
             post_feed_data = post_feed.get_feed_data()
             context_data["update_posts"] = [

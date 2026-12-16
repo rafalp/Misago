@@ -17,6 +17,9 @@
       {% endfor %}
     {% elif moderation_type == "post_moderation" %}
       <input type="hidden" name="post" value="{{ selection.id }}" />
+      {% if is_selected %}
+        <input type="hidden" name="posts" value="{{ selection.id }}" />
+      {% endif %}
     {% endif %}
   {% endif %}
   <div class="modal-body">
