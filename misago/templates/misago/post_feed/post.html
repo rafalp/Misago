@@ -229,6 +229,7 @@
                   <form
                     method="post"
                     hx-post=""
+                    hx-include="input[name='posts']"
                     {% if action.multistage %}
                     hx-ext="mg-modal"
                     hx-target="#misago-htmx-moderation-modal"

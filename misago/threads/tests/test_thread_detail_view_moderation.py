@@ -964,6 +964,50 @@ def test_thread_detail_view_executes_post_moderation_action_in_htmx(
     assert not reply.is_locked
 
 
+def test_thread_detail_view_executes_selected_post_moderation_action_in_htmx(
+    moderator_client, thread, reply
+):
+    reply.is_locked = True
+    reply.save()
+
+    response = moderator_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "unlock",
+            "post": reply.id,
+            "posts": [reply.id, reply.id + 1, "invalid"],
+        },
+        headers={"hx-request": "true"},
+    )
+    assert_contains(response, "Post unlocked")
+    assert_contains(response, "checked")
+
+    reply.refresh_from_db()
+    assert not reply.is_locked
+
+
+def test_thread_detail_view_executes_not_selected_post_moderation_action_in_htmx(
+    moderator_client, thread, reply
+):
+    reply.is_locked = True
+    reply.save()
+
+    response = moderator_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "unlock",
+            "post": reply.id,
+            "posts": [reply.id + 1, "invalid"],
+        },
+        headers={"hx-request": "true"},
+    )
+    assert_contains(response, "Post unlocked")
+    assert_not_contains(response, "checked")
+
+    reply.refresh_from_db()
+    assert not reply.is_locked
+
+
 def test_thread_detail_view_executes_post_moderation_action_with_form(
     moderator_client, thread, reply
 ):
@@ -1017,6 +1061,72 @@ def test_thread_detail_view_executes_post_moderation_action_with_form_in_htmx(
         headers={"hx-request": "true"},
     )
     assert_contains(response, "Post locked")
+
+    reply.refresh_from_db()
+    assert reply.is_locked
+
+
+def test_thread_detail_view_executes_selected_post_moderation_action_with_form_in_htmx(
+    moderator_client, thread, reply
+):
+    response = moderator_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "lock",
+            "post": reply.id,
+            "posts": [reply.id, reply.id + 1, "invalid"],
+        },
+        headers={"hx-request": "true"},
+    )
+    assert_contains(response, "Reason for locking")
+    assert_contains(response, f'name="post" value="{reply.id}"')
+    assert_contains(response, f'name="posts" value="{reply.id}"')
+
+    response = moderator_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "lock",
+            "post": reply.id,
+            "posts": [reply.id, reply.id + 1, "invalid"],
+            "confirm": "true",
+        },
+        headers={"hx-request": "true"},
+    )
+    assert_contains(response, "Post locked")
+    assert_contains(response, "checked")
+
+    reply.refresh_from_db()
+    assert reply.is_locked
+
+
+def test_thread_detail_view_executes_not_selected_post_moderation_action_with_form_in_htmx(
+    moderator_client, thread, reply
+):
+    response = moderator_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "lock",
+            "post": reply.id,
+            "posts": [reply.id + 1, "invalid"],
+        },
+        headers={"hx-request": "true"},
+    )
+    assert_contains(response, "Reason for locking")
+    assert_contains(response, f'name="post" value="{reply.id}"')
+    assert_not_contains(response, f'name="posts" value="{reply.id}"')
+
+    response = moderator_client.post(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
+        {
+            "post_moderation": "lock",
+            "post": reply.id,
+            "posts": [reply.id + 1, "invalid"],
+            "confirm": "true",
+        },
+        headers={"hx-request": "true"},
+    )
+    assert_contains(response, "Post locked")
+    assert_not_contains(response, "checked")
 
     reply.refresh_from_db()
     assert reply.is_locked
