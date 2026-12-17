@@ -54,11 +54,10 @@
     &-bit {
       display: none;
       width: 180px;
-      padding: @padding-small-vertical @padding-base-horizontal 0 0;
 
       &-username {
-        margin-bottom: floor(@line-height-computed / 2);
         overflow-wrap: anywhere;
+        font-size: @font-size-large;
 
         &-link {
           &,
@@ -68,7 +67,6 @@
           &:active,
           &:focus {
             color: var(--group-color, @text-color);
-            font-size: @font-size-large;
             font-weight: bold;
           }
         }
