@@ -7,6 +7,7 @@ __all__ = [
     "INSTALLED_PLUGINS",
     "MISAGO_ATTACHMENTS_SERVER",
     "MISAGO_AUTH_BACKEND",
+    "MISAGO_AUTH_BACKEND_SELECT_RELATED",
     "MISAGO_CELERY_BEAT_SCHEDULE",
     "MISAGO_DEFAULT_OG_IMAGE_HEIGHT",
     "MISAGO_DEFAULT_OG_IMAGE_WIDTH",
@@ -139,6 +140,8 @@ TEMPLATE_CONTEXT_PROCESSORS = [
 ]
 
 MISAGO_AUTH_BACKEND = "misago.auth.backends.MisagoBackend"
+
+MISAGO_AUTH_BACKEND_SELECT_RELATED = ("rank", "online_tracker", "ban_cache")
 
 MISAGO_MIDDLEWARE = [
     "misago.users.middleware.RealIPMiddleware",

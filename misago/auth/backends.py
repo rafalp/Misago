@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING, Optional
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.http import HttpRequest
@@ -11,8 +12,6 @@ else:
 
 
 class MisagoBackend(ModelBackend):
-    GET_USER_SELECT_RELATED = ("rank", "online_tracker", "ban_cache")
-
     def authenticate(
         self, request: HttpRequest, username: str = None, password: str = None, **kwargs
     ) -> Optional["User"]:
@@ -37,7 +36,7 @@ class MisagoBackend(ModelBackend):
     def get_user(self, user_id: int) -> Optional["User"]:
         try:
             user = User._default_manager.select_related(
-                *self.GET_USER_SELECT_RELATED
+                *settings.MISAGO_AUTH_BACKEND_SELECT_RELATED
             ).get(id=user_id)
         except User.DoesNotExist:
             return None
