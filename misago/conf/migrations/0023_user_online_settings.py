@@ -28,11 +28,11 @@ class Migration(migrations.Migration):
             dry_value=40,
         ),
         CreateSetting(
-            setting="user_status_show_on_thread_pages_authenticated",
+            setting="posts_show_user_status_authenticated",
             dry_value=ShowUserStatus.ONLINE_AND_BANS.value,
         ),
         CreateSetting(
-            setting="user_status_show_on_thread_pages_anonymous",
+            setting="posts_show_user_status_anonymous",
             dry_value=ShowUserStatus.ONLINE_AND_BANS.value,
         ),
     ]

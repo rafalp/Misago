@@ -46,8 +46,8 @@ class ContentSettingsForm(SettingsForm):
         "threads_lists_polling",
         "posts_per_page",
         "posts_per_page_orphans",
-        "user_status_show_on_thread_pages_authenticated",
-        "user_status_show_on_thread_pages_anonymous",
+        "posts_show_user_status_authenticated",
+        "posts_show_user_status_anonymous",
         "thread_events_per_page",
     ]
 
@@ -180,9 +180,9 @@ class ContentSettingsForm(SettingsForm):
         ),
         min_value=0,
     )
-    user_status_show_on_thread_pages_authenticated = forms.ChoiceField(
+    posts_show_user_status_authenticated = forms.ChoiceField(
         label=pgettext_lazy(
-            "admin content settings form", "Show user statues for authenticated users"
+            "admin content settings form", "Show user statuses to authenticated users"
         ),
         help_text=pgettext_lazy(
             "admin content settings form",
@@ -191,9 +191,9 @@ class ContentSettingsForm(SettingsForm):
         choices=ShowUserStatus.get_choices(),
         widget=forms.RadioSelect(),
     )
-    user_status_show_on_thread_pages_anonymous = forms.ChoiceField(
+    posts_show_user_status_anonymous = forms.ChoiceField(
         label=pgettext_lazy(
-            "admin content settings form", "Show user statues for guests"
+            "admin content settings form", "Show user statuses to guests"
         ),
         help_text=pgettext_lazy(
             "admin content settings form",
