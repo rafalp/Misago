@@ -163,7 +163,7 @@ MISAGO_MIDDLEWARE = [
     "misago.middleware.groups.groups_middleware",
     "misago.acl.middleware.user_acl_middleware",
     "misago.core.middleware.ExceptionHandlerMiddleware",
-    "misago.users.middleware.OnlineTrackerMiddleware",
+    "misago.middleware.useronline.user_online_middleware",
     "misago.admin.middleware.AdminAuthMiddleware",
     "misago.middleware.privatethreads.sync_user_unread_private_threads",
 ]
