@@ -7,7 +7,7 @@ class UserOnline(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         primary_key=True,
-        related_name="online_status",
+        related_name="online",
         on_delete=models.CASCADE,
     )
     last_seen_at = models.DateTimeField(default=timezone.now, db_index=True)

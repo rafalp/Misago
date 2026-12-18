@@ -22,7 +22,7 @@ class Migration(migrations.Migration):
                     models.OneToOneField(
                         on_delete=django.db.models.deletion.CASCADE,
                         primary_key=True,
-                        related_name="online_status",
+                        related_name="online",
                         serialize=False,
                         to=settings.AUTH_USER_MODEL,
                     ),
