@@ -152,7 +152,6 @@ class CanUploadAttachments(IntEnum):
 class CanSeeUserStatuses(IntEnum):
     YES = 3
     YES_IF_NOT_HIDDEN = 2
-    YES_BANNED_ONLY = 1
     NO = 0
     NEVER = 4
 
@@ -163,10 +162,6 @@ class CanSeeUserStatuses(IntEnum):
             (
                 cls.YES_IF_NOT_HIDDEN,
                 pgettext_lazy("permission value", "Yes, not hidden"),
-            ),
-            (
-                cls.YES_BANNED_ONLY,
-                pgettext_lazy("permission value", "Yes, only banned"),
             ),
             (cls.NO, pgettext_lazy("permission value", "No")),
             (cls.NEVER, pgettext_lazy("permission value", "Never")),
