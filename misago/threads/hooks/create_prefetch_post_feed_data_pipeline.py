@@ -10,12 +10,12 @@ from ..models import Post, Thread
 
 if TYPE_CHECKING:
     from ...users.models import User
-    from ..prefetch import PrefetchPostFeedData
+    from ..prefetch import PrefetchPostFeedDataPipeline
 
 
-class CreatePrefetchPostFeedDataHookAction(Protocol):
+class CreatePrefetchPostFeedDataPipelineHookAction(Protocol):
     """
-    Misago function used to create a `PrefetchPostFeedData` object for
+    Misago function used to create a `PrefetchPostFeedDataPipeline` object for
     prefetching data used to display a post feed.
 
     # Arguments
@@ -58,7 +58,7 @@ class CreatePrefetchPostFeedDataHookAction(Protocol):
 
     # Return value
 
-    A `PrefetchPostFeedData` object used to fetch post feed data.
+    A `PrefetchPostFeedDataPipeline` object used to fetch post feed data.
     """
 
     def __call__(
@@ -72,16 +72,16 @@ class CreatePrefetchPostFeedDataHookAction(Protocol):
         thread_events: Iterable[ThreadEvent] | None = None,
         attachments: Iterable[Attachment] | None = None,
         users: Iterable["User"] | None = None,
-    ) -> "PrefetchPostFeedData": ...
+    ) -> "PrefetchPostFeedDataPipeline": ...
 
 
-class CreatePrefetchPostFeedDataHookFilter(Protocol):
+class CreatePrefetchPostFeedDataPipelineHookFilter(Protocol):
     """
     A function implemented by a plugin that can be registered in this hook.
 
     # Arguments
 
-    ## `action: CreatePrefetchPostFeedDataHookAction`
+    ## `action: CreatePrefetchPostFeedDataPipelineHookAction`
 
     Next function registered in this hook, either a custom function or
     Misago's standard one.
@@ -131,7 +131,7 @@ class CreatePrefetchPostFeedDataHookFilter(Protocol):
 
     def __call__(
         self,
-        action: CreatePrefetchPostFeedDataHookAction,
+        action: CreatePrefetchPostFeedDataPipelineHookAction,
         settings: DynamicSettings,
         permissions: UserPermissionsProxy,
         posts: Iterable[Post],
@@ -141,13 +141,13 @@ class CreatePrefetchPostFeedDataHookFilter(Protocol):
         thread_events: Iterable[ThreadEvent] | None = None,
         attachments: Iterable[Attachment] | None = None,
         users: Iterable["User"] | None = None,
-    ) -> "PrefetchPostFeedData": ...
+    ) -> "PrefetchPostFeedDataPipeline": ...
 
 
-class CreatePrefetchPostFeedDataHook(
+class CreatePrefetchPostFeedDataPipelineHook(
     FilterHook[
-        CreatePrefetchPostFeedDataHookAction,
-        CreatePrefetchPostFeedDataHookFilter,
+        CreatePrefetchPostFeedDataPipelineHookAction,
+        CreatePrefetchPostFeedDataPipelineHookFilter,
     ]
 ):
     """
@@ -204,7 +204,7 @@ class CreatePrefetchPostFeedDataHook(
 
     def __call__(
         self,
-        action: CreatePrefetchPostFeedDataHookAction,
+        action: CreatePrefetchPostFeedDataPipelineHookAction,
         settings: DynamicSettings,
         permissions: UserPermissionsProxy,
         posts: Iterable[Post],
@@ -214,7 +214,7 @@ class CreatePrefetchPostFeedDataHook(
         thread_events: Iterable[ThreadEvent] | None = None,
         attachments: Iterable[Attachment] | None = None,
         users: Iterable["User"] | None = None,
-    ) -> "PrefetchPostFeedData":
+    ) -> "PrefetchPostFeedDataPipeline":
         return super().__call__(
             action,
             settings,
@@ -228,4 +228,6 @@ class CreatePrefetchPostFeedDataHook(
         )
 
 
-create_prefetch_post_feed_data_hook = CreatePrefetchPostFeedDataHook(cache=False)
+create_prefetch_post_feed_data_pipeline_hook = CreatePrefetchPostFeedDataPipelineHook(
+    cache=False
+)

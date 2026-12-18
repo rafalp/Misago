@@ -199,6 +199,7 @@ class PostFeed:
             "poster": None,
             "poster_name": post.poster_name,
             "poster_is_current_user": poster_is_current_user,
+            "poster_meta": None,
             "rich_text_data": None,
             "attachments": [],
             "status_messages_top": [],
@@ -333,6 +334,13 @@ class PostFeed:
         if post.poster_id:
             post.poster = prefetched_data["users"][post.poster_id]
             item["poster"] = prefetched_data["users"].get(post.poster_id)
+
+        if user_meta := prefetched_data["users_meta"].get(post.poster_id):
+            item["meta"] = {
+                "id": "meta",
+                "template_name": "misago/meta.html",
+                "items": user_meta,
+            }
 
         embedded_attachments = post.metadata.get("attachments", [])
         for attachment in prefetched_data["attachments"].values():

@@ -1,7 +1,8 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.utils import timezone
 
+from ...permissions.proxy import UserPermissionsProxy
 from ..bans import get_user_ban
 from ..models import BanCache, Online
 
@@ -75,3 +76,20 @@ def get_user_status(request, user):
             user_status["is_offline"] = True
 
     return user_status
+
+
+def get_user_statuses(user_permissions: UserPermissionsProxy, users):
+    bans: dict[int, BanCache] = {}
+    visits: dict[int, datetime] = {}
+
+    # Fill ban cache on users
+    for ban_cache in BanCache.objects.filter(user__in=users):
+        bans[ban_cache.user_id] = ban_cache
+
+    # Fill user online trackers
+    for user_id, last_click in Online.objects.filter(user__in=users).values_list(
+        "user_id", "last_click"
+    ):
+        visits[user_id] = last_click
+
+    pass

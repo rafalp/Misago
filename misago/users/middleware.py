@@ -44,7 +44,7 @@ class OnlineTrackerMiddleware(MiddlewareMixin):
             if online_tracker:
                 if request.user.is_anonymous:
                     tracker.stop_tracking(request, online_tracker)
-                else:
+                elif online_tracker.should_update():
                     tracker.update_tracker(request, online_tracker)
 
         return response

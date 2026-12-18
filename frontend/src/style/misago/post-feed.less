@@ -36,8 +36,9 @@
 
   &-side {
     display: none;
+    flex-shrink: 0;
     width: @post-side-width;
-    padding-right: @post-side-padding;
+    padding-right: @post-side-padding-right;
 
     &-avatar {
       &-link {
@@ -53,7 +54,7 @@
 
     &-bit {
       display: none;
-      width: 180px;
+      padding-top: @post-side-padding-top;
 
       &-username {
         overflow-wrap: anywhere;
@@ -73,6 +74,8 @@
       }
 
       &-title {
+        font-size: @font-size-small;
+
         &,
         &:link,
         &:visited,
@@ -81,6 +84,15 @@
         &:focus {
           color: @text-color;
         }
+      }
+
+      &-meta {
+        margin: @padding-small-vertical 0 0 0;
+        padding: 0;
+
+        font-size: @font-size-small;
+
+        list-style: none;
       }
     }
 

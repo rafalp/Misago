@@ -21,7 +21,8 @@ from ..permissions.proxy import UserPermissionsProxy
 from ..privatethreads.members import prefetch_private_thread_member_ids
 from ..threadevents.models import ThreadEvent
 from ..users.models import Group
-from .hooks import create_prefetch_post_feed_data_hook
+from ..users.online.utils import make_users_status_aware
+from .hooks import create_prefetch_post_feed_data_pipeline_hook
 from .models import Post, Thread
 
 if TYPE_CHECKING:
@@ -29,8 +30,8 @@ if TYPE_CHECKING:
 
 
 __all__ = [
-    "PrefetchPostFeedData",
     "PrefetchPostFeedDataOperation",
+    "PrefetchPostFeedDataPipeline",
     "prefetch_post_feed_data",
 ]
 
@@ -46,8 +47,8 @@ def prefetch_post_feed_data(
     attachments: Iterable[Attachment] | None = None,
     users: Iterable["User"] | None = None,
 ) -> dict:
-    prefetch = create_prefetch_post_feed_data_hook(
-        _create_prefetch_post_feed_data_action,
+    prefetch_pipeline = create_prefetch_post_feed_data_pipeline_hook(
+        _create_prefetch_post_feed_data_pipeline_action,
         settings,
         permissions,
         posts,
@@ -57,10 +58,10 @@ def prefetch_post_feed_data(
         attachments=attachments,
         users=users,
     )
-    return prefetch()
+    return prefetch_pipeline()
 
 
-def _create_prefetch_post_feed_data_action(
+def _create_prefetch_post_feed_data_pipeline_action(
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -70,8 +71,8 @@ def _create_prefetch_post_feed_data_action(
     thread_events: Iterable[ThreadEvent] | None = None,
     attachments: Iterable[Attachment] | None = None,
     users: Iterable["User"] | None = None,
-) -> "PrefetchPostFeedData":
-    prefetch = PrefetchPostFeedData(
+) -> "PrefetchPostFeedDataPipeline":
+    pipeline = PrefetchPostFeedDataPipeline(
         settings,
         permissions,
         categories=categories,
@@ -82,25 +83,25 @@ def _create_prefetch_post_feed_data_action(
         users=users,
     )
 
-    prefetch.add(find_attachment_ids)
-    prefetch.add(fetch_attachments)
-    prefetch.add(find_post_ids)
-    prefetch.add(fetch_likes)
-    prefetch.add(fetch_posts)
-    prefetch.add(find_thread_ids)
-    prefetch.add(fetch_threads)
-    prefetch.add(find_category_ids)
-    prefetch.add(fetch_categories)
-    prefetch.add(fetch_private_threads_members)
-    prefetch.add(find_users_ids)
-    prefetch.add(fetch_users)
-    prefetch.add(fetch_users_groups)
-    prefetch.add(check_categories_permissions)
-    prefetch.add(check_threads_permissions)
-    prefetch.add(check_posts_permissions)
-    prefetch.add(check_attachments_permissions)
+    pipeline.add(find_attachment_ids)
+    pipeline.add(fetch_attachments)
+    pipeline.add(find_post_ids)
+    pipeline.add(fetch_likes)
+    pipeline.add(fetch_posts)
+    pipeline.add(find_thread_ids)
+    pipeline.add(fetch_threads)
+    pipeline.add(find_category_ids)
+    pipeline.add(fetch_categories)
+    pipeline.add(fetch_private_threads_members)
+    pipeline.add(find_users_ids)
+    pipeline.add(fetch_users)
+    pipeline.add(fetch_users_groups)
+    pipeline.add(check_categories_permissions)
+    pipeline.add(check_threads_permissions)
+    pipeline.add(check_posts_permissions)
+    pipeline.add(check_attachments_permissions)
 
-    return prefetch
+    return pipeline
 
 
 class PrefetchPostFeedDataOperation(Protocol):
@@ -113,7 +114,7 @@ class PrefetchPostFeedDataOperation(Protocol):
         pass
 
 
-class PrefetchPostFeedData:
+class PrefetchPostFeedDataPipeline:
     operations: list[PrefetchPostFeedDataOperation]
 
     settings: DynamicSettings
@@ -150,7 +151,7 @@ class PrefetchPostFeedData:
         self.posts = list(posts)
         self.thread_events = thread_events or []
         self.attachments = attachments or []
-        self.users = users or []
+        self.users = list(users) if users else []
 
         if permissions.user.is_authenticated and permissions.user not in self.users:
             self.users.append(permissions.user)
@@ -176,6 +177,8 @@ class PrefetchPostFeedData:
             "attachments": {a.id: a for a in self.attachments},
             "attachment_errors": {},
             "users": {u.id: u for u in self.users},
+            "users_status": {},
+            "users_meta": {},
             "extra_kwargs": self.extra_kwargs,
             "metadata": {},
         }
@@ -333,7 +336,9 @@ def find_post_ids(
     if extra_posts := data["metadata"].get("posts"):
         quoted_posts.update(extra_posts)
 
-    if quoted_posts := sorted(quoted_posts)[: dj_settings.MISAGO_QUOTED_POSTS_LIMIT]:
+    if quoted_posts := sorted(quoted_posts, reverse=True)[
+        : dj_settings.MISAGO_QUOTED_POSTS_LIMIT
+    ]:
         data["post_ids"].update(quoted_posts)
 
 
@@ -395,7 +400,7 @@ def fetch_likes(
     for post in data["posts"].values():
         # Fast look-up user in post's last likes
         if post.last_likes:
-            users_ids = [like["id"] for like in post.last_likes if list["id"]]
+            users_ids = [like["id"] for like in post.last_likes if like["id"]]
             if user_id in users_ids:
                 data["liked_posts"].add(post.id)
 
@@ -552,6 +557,7 @@ def fetch_users_groups(
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
 ):
+    # TODO: use `request.groups` proxy instead
     users = data["users"].values()
 
     ids_to_fetch: set[int] = set(u.group_id for u in users)
@@ -559,3 +565,11 @@ def fetch_users_groups(
         groups = {g.id: g for g in Group.objects.filter(id__in=ids_to_fetch)}
         for user in users:
             user.group = groups[user.group_id]
+
+
+def get_users_status(
+    data: dict,
+    settings: DynamicSettings,
+    permissions: UserPermissionsProxy,
+):
+    users = data["users"].values()
