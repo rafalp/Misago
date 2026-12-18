@@ -1,5 +1,5 @@
 from ..enums import PermissionValue
-from ..rules import yes_no_never, zero_or_greater
+from ..resolvers import yes_no_never, zero_or_greater
 
 
 def test_yes_no_never_returns_false_if_value_is_false():

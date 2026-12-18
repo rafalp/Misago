@@ -150,18 +150,18 @@ class CanUploadAttachments(IntEnum):
 
 
 class CanSeeUserStatuses(IntEnum):
-    YES = 3
-    YES_IF_NOT_HIDDEN = 2
+    ALWAYS = 2
+    NOT_HIDDEN = 1
     NO = 0
-    NEVER = 4
+    NEVER = 3
 
     @classmethod
     def get_choices(cls):
         return (
-            (cls.YES, pgettext_lazy("permission value", "Yes")),
+            (cls.ALWAYS, pgettext_lazy("permission value", "Always")),
             (
-                cls.YES_IF_NOT_HIDDEN,
-                pgettext_lazy("permission value", "Yes, not hidden"),
+                cls.NOT_HIDDEN,
+                pgettext_lazy("permission value", "If not hidden"),
             ),
             (cls.NO, pgettext_lazy("permission value", "No")),
             (cls.NEVER, pgettext_lazy("permission value", "Never")),

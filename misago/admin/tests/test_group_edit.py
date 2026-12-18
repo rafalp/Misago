@@ -62,6 +62,7 @@ def get_form_data(group: Group) -> dict:
         "bypass_flood_control": str(group.bypass_flood_control),
         "bypass_content_approval": str(group.bypass_content_approval),
         "can_see_user_profiles": str(group.can_see_user_profiles),
+        "can_see_user_statuses": str(group.can_see_user_statuses),
         "can_search": str(group.can_search),
         "can_search_users": str(group.can_search_users),
         "bypass_search_throttling": str(group.bypass_search_throttling),

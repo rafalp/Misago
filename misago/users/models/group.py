@@ -7,6 +7,7 @@ from ...permissions.enums import (
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
+    CanSeeUserStatuses,
     CanUploadAttachments,
     PermissionValue,
 )
@@ -95,6 +96,7 @@ class Group(PluginDataModel):
     bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
 
     can_see_user_profiles = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_see_user_statuses = models.PositiveIntegerField(default=CanSeeUserStatuses.NO)
 
     can_search = models.PositiveIntegerField(default=PermissionValue.NO)
     can_search_users = models.PositiveIntegerField(default=PermissionValue.NO)

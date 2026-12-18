@@ -34,10 +34,6 @@ Next function registered in this hook, either a custom function or Misago's stan
 
 See the [action](#action) section for details.
 
-Misago function used to check if a user has permission to see other user's profile. Raises Django's `PermissionDenied` if they don't.
-
-
-### Arguments
 
 #### `permissions: UserPermissionsProxy`
 
