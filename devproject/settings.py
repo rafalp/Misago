@@ -153,7 +153,7 @@ DEFAULT_FROM_EMAIL = "Forums <%s>" % EMAIL_HOST_USER
 
 AUTH_USER_MODEL = "misago_users.User"
 
-AUTHENTICATION_BACKENDS = ["misago.users.authbackends.MisagoBackend"]
+AUTHENTICATION_BACKENDS = [MISAGO_AUTH_BACKEND]
 
 CSRF_FAILURE_VIEW = "misago.core.errorpages.csrf_failure"
 

@@ -6,6 +6,7 @@ __all__ = [
     "INSTALLED_APPS",
     "INSTALLED_PLUGINS",
     "MISAGO_ATTACHMENTS_SERVER",
+    "MISAGO_AUTH_BACKEND",
     "MISAGO_CELERY_BEAT_SCHEDULE",
     "MISAGO_DEFAULT_OG_IMAGE_HEIGHT",
     "MISAGO_DEFAULT_OG_IMAGE_WIDTH",
@@ -136,6 +137,8 @@ TEMPLATE_CONTEXT_PROCESSORS = [
     # plugins override other context processors
     "misago.context_processors.plugins.plugins",
 ]
+
+MISAGO_AUTH_BACKEND = "misago.auth.backends.MisagoBackend"
 
 MISAGO_MIDDLEWARE = [
     "misago.users.middleware.RealIPMiddleware",
