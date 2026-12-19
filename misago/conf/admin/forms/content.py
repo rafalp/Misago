@@ -9,6 +9,7 @@ from ....attachments.storage import get_total_unused_attachments_size
 from ....categories.enums import CategoryChildrenComponent
 from ....polls.enums import PublicPollsAvailability
 from ....threads.enums import ThreadsListsPolling
+from ....userstatus.enums import ShowUserStatus
 from .base import SettingsForm
 
 
@@ -45,6 +46,8 @@ class ContentSettingsForm(SettingsForm):
         "threads_lists_polling",
         "posts_per_page",
         "posts_per_page_orphans",
+        "posts_show_user_status_authenticated",
+        "posts_show_user_status_anonymous",
         "thread_events_per_page",
     ]
 
@@ -176,6 +179,28 @@ class ContentSettingsForm(SettingsForm):
             "This setting prevents situations when the last page of a thread contains very few items. If number of posts to be shown on the last page is less or equal to number specified in this setting, those posts will instead be appended to the previous page, reducing number of thread's pages.",
         ),
         min_value=0,
+    )
+    posts_show_user_status_authenticated = forms.ChoiceField(
+        label=pgettext_lazy(
+            "admin content settings form", "Show user statuses to authenticated users"
+        ),
+        help_text=pgettext_lazy(
+            "admin content settings form",
+            "Select which user status information is displayed in post bits to authenticated users.",
+        ),
+        choices=ShowUserStatus.get_choices(),
+        widget=forms.RadioSelect(),
+    )
+    posts_show_user_status_anonymous = forms.ChoiceField(
+        label=pgettext_lazy(
+            "admin content settings form", "Show user statuses to guests"
+        ),
+        help_text=pgettext_lazy(
+            "admin content settings form",
+            "Select which user status information is displayed in post bits to guests.",
+        ),
+        choices=ShowUserStatus.get_choices(),
+        widget=forms.RadioSelect(),
     )
 
     thread_events_per_page = forms.IntegerField(

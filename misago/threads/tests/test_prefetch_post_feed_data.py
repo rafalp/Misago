@@ -6,7 +6,7 @@ from ...permissions.enums import CategoryPermission
 from ...permissions.models import CategoryGroupPermission
 from ...permissions.proxy import UserPermissionsProxy
 from ..prefetch import (
-    PrefetchPostFeedData,
+    PrefetchPostFeedDataPipeline,
     prefetch_post_feed_data,
 )
 
@@ -23,21 +23,31 @@ def tomato(*args):
     pass
 
 
-def test_prefetch_post_feed_data_add_appends_operation(
+def test_prefetch_post_feed_data_pipeline_add_appends_operation(
     dynamic_settings, cache_versions, user
 ):
     permissions = UserPermissionsProxy(user, cache_versions)
-    prefetch = PrefetchPostFeedData(dynamic_settings, permissions, posts=[])
+    prefetch = PrefetchPostFeedDataPipeline(
+        cache_versions,
+        dynamic_settings,
+        permissions,
+        posts=[],
+    )
 
     prefetch.add(apple)
     assert prefetch.operations == [apple]
 
 
-def test_prefetch_post_feed_data_add_before_inserts_operation(
+def test_prefetch_post_feed_data_pipeline_add_before_inserts_operation(
     dynamic_settings, cache_versions, user
 ):
     permissions = UserPermissionsProxy(user, cache_versions)
-    prefetch = PrefetchPostFeedData(dynamic_settings, permissions, posts=[])
+    prefetch = PrefetchPostFeedDataPipeline(
+        cache_versions,
+        dynamic_settings,
+        permissions,
+        posts=[],
+    )
 
     prefetch.add(apple)
     prefetch.add(tomato)
@@ -45,11 +55,16 @@ def test_prefetch_post_feed_data_add_before_inserts_operation(
     prefetch.add_before(orange, tomato)
 
 
-def test_prefetch_post_feed_data_add_before_raises_for_not_found_item(
+def test_prefetch_post_feed_data_pipeline_add_before_raises_for_not_found_item(
     dynamic_settings, cache_versions, user
 ):
     permissions = UserPermissionsProxy(user, cache_versions)
-    prefetch = PrefetchPostFeedData(dynamic_settings, permissions, posts=[])
+    prefetch = PrefetchPostFeedDataPipeline(
+        cache_versions,
+        dynamic_settings,
+        permissions,
+        posts=[],
+    )
 
     prefetch.add(apple)
 
@@ -57,11 +72,16 @@ def test_prefetch_post_feed_data_add_before_raises_for_not_found_item(
         prefetch.add_before(orange, tomato)
 
 
-def test_prefetch_post_feed_data_add_after_inserts_operation(
+def test_prefetch_post_feed_data_pipeline_add_after_inserts_operation(
     dynamic_settings, cache_versions, user
 ):
     permissions = UserPermissionsProxy(user, cache_versions)
-    prefetch = PrefetchPostFeedData(dynamic_settings, permissions, posts=[])
+    prefetch = PrefetchPostFeedDataPipeline(
+        cache_versions,
+        dynamic_settings,
+        permissions,
+        posts=[],
+    )
 
     prefetch.add(apple)
     prefetch.add(tomato)
@@ -70,11 +90,16 @@ def test_prefetch_post_feed_data_add_after_inserts_operation(
     assert prefetch.operations == [apple, orange, tomato]
 
 
-def test_prefetch_post_feed_data_add_after_raises_for_not_found_item(
+def test_prefetch_post_feed_data_pipeline_add_after_raises_for_not_found_item(
     dynamic_settings, cache_versions, user
 ):
     permissions = UserPermissionsProxy(user, cache_versions)
-    prefetch = PrefetchPostFeedData(dynamic_settings, permissions, posts=[])
+    prefetch = PrefetchPostFeedDataPipeline(
+        cache_versions,
+        dynamic_settings,
+        permissions,
+        posts=[],
+    )
 
     prefetch.add(apple)
 
@@ -82,11 +107,16 @@ def test_prefetch_post_feed_data_add_after_raises_for_not_found_item(
         prefetch.add_after(orange, tomato)
 
 
-def test_prefetch_post_feed_data_supports_membership_test(
+def test_prefetch_post_feed_data_pipeline_supports_membership_test(
     dynamic_settings, cache_versions, user
 ):
     permissions = UserPermissionsProxy(user, cache_versions)
-    prefetch = PrefetchPostFeedData(dynamic_settings, permissions, posts=[])
+    prefetch = PrefetchPostFeedDataPipeline(
+        cache_versions,
+        dynamic_settings,
+        permissions,
+        posts=[],
+    )
 
     prefetch.add(apple)
     assert apple in prefetch

@@ -22,3 +22,21 @@ def test_safestrformat_formats_str():
     )
 
     assert result == "<b><hr></b>"
+
+
+def test_numberformat_formats_int():
+    result = render_to_str(
+        "{% load misago_formats %}{% numberformat value %}",
+        {"value": 1234},
+    )
+
+    assert result == "1,234"
+
+
+def test_numberformat_formats_int_with_abbr_thousands():
+    result = render_to_str(
+        "{% load misago_formats %}{% numberformat value abbr_thousands=True %}",
+        {"value": 1234},
+    )
+
+    assert result == "1.2k"

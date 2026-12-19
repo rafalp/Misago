@@ -6,6 +6,8 @@ __all__ = [
     "INSTALLED_APPS",
     "INSTALLED_PLUGINS",
     "MISAGO_ATTACHMENTS_SERVER",
+    "MISAGO_AUTH_BACKEND",
+    "MISAGO_AUTH_BACKEND_SELECT_RELATED",
     "MISAGO_CELERY_BEAT_SCHEDULE",
     "MISAGO_DEFAULT_OG_IMAGE_HEIGHT",
     "MISAGO_DEFAULT_OG_IMAGE_WIDTH",
@@ -90,6 +92,7 @@ INSTALLED_APPS = [
     "misago.threads",
     "misago.postedits",
     "misago.threadevents",
+    "misago.userstatus",
 ]
 
 INSTALLED_PLUGINS = []
@@ -136,6 +139,10 @@ TEMPLATE_CONTEXT_PROCESSORS = [
     "misago.context_processors.plugins.plugins",
 ]
 
+MISAGO_AUTH_BACKEND = "misago.auth.backends.MisagoBackend"
+
+MISAGO_AUTH_BACKEND_SELECT_RELATED = ("online", "ban_cache", "rank", "online_tracker")
+
 MISAGO_MIDDLEWARE = [
     "misago.users.middleware.RealIPMiddleware",
     "misago.middleware.htmx.htmx_middleware",
@@ -156,7 +163,7 @@ MISAGO_MIDDLEWARE = [
     "misago.middleware.groups.groups_middleware",
     "misago.acl.middleware.user_acl_middleware",
     "misago.core.middleware.ExceptionHandlerMiddleware",
-    "misago.users.middleware.OnlineTrackerMiddleware",
+    "misago.middleware.useronline.user_online_middleware",
     "misago.admin.middleware.AdminAuthMiddleware",
     "misago.middleware.privatethreads.sync_user_unread_private_threads",
 ]

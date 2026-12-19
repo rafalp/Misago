@@ -17,3 +17,6 @@ class Online(models.Model):
             super().save(*args, **kwargs)
         except IntegrityError:
             pass  # first come is first serve in online tracker
+
+    def should_update(self) -> bool:
+        return self.last_click < timezone.now() - timezone.timedelta(seconds=15)

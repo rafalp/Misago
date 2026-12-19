@@ -71,13 +71,22 @@
 </div>
 <div class="form-fieldset">
   <fieldset>
+    <legend>{% translate "Online tracking" context "admin users settings form" %}</legend>
+
+    {% form_row form.user_online_timeout %}
+    {% form_row form.user_online_update_interval %}
+    {% form_row form.user_online_delete_older_than %}
+
+  </fieldset>
+</div>
+<div class="form-fieldset">
+  <fieldset>
     <legend>{% translate "IP addresses" context "admin users settings form" %}</legend>
 
     {% form_row form.ip_storage_time %}
 
   </fieldset>
 </div>
-
 <div class="form-fieldset">
   <fieldset>
     <legend>{% translate "Users lists" context "admin users settings form" %}</legend>

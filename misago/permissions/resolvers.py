@@ -6,6 +6,7 @@ from .enums import (
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
+    CanSeeUserStatuses,
     CanUploadAttachments,
     PermissionValue,
 )
@@ -56,6 +57,13 @@ def can_hide_own_post_edits(permissions: Iterable[CanHideOwnPostEdits]) -> int:
 def can_see_post_likes(permissions: Iterable[CanSeePostLikes]) -> int:
     if CanSeePostLikes.NEVER in permissions:
         return CanSeePostLikes.NO
+
+    return max(permissions)
+
+
+def can_see_user_statuses(permissions: Iterable[CanSeeUserStatuses]) -> int:
+    if CanSeeUserStatuses.NEVER in permissions:
+        return CanSeeUserStatuses.NO
 
     return max(permissions)
 

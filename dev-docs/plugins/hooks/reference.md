@@ -120,6 +120,7 @@ Hooks instances are importable from the following Python modules:
 - [`build_user_permissions_hook`](./build-user-permissions-hook.md)
 - [`can_see_post_edit_count_hook`](./can-see-post-edit-count-hook.md)
 - [`can_see_post_likes_count_hook`](./can-see-post-likes-count-hook.md)
+- [`can_see_user_status_hook`](./can-see-user-status-hook.md)
 - [`can_upload_private_threads_attachments_hook`](./can-upload-private-threads-attachments-hook.md)
 - [`can_upload_threads_attachments_hook`](./can-upload-threads-attachments-hook.md)
 - [`check_access_category_permission_hook`](./check-access-category-permission-hook.md)
@@ -288,7 +289,7 @@ Hooks instances are importable from the following Python modules:
 
 - [`approve_post_hook`](./approve-post-hook.md)
 - [`approve_thread_hook`](./approve-thread-hook.md)
-- [`create_prefetch_post_feed_data_hook`](./create-prefetch-post-feed-data-hook.md)
+- [`create_prefetch_post_feed_data_pipeline_hook`](./create-prefetch-post-feed-data-pipeline-hook.md)
 - [`create_thread_hook`](./create-thread-hook.md)
 - [`delete_post_hook`](./delete-post-hook.md)
 - [`delete_thread_hook`](./delete-thread-hook.md)

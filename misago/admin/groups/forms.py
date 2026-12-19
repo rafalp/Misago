@@ -14,6 +14,7 @@ from ...permissions.enums import (
     CanHideOwnPostEdits,
     CanSeePostEdits,
     CanSeePostLikes,
+    CanSeeUserStatuses,
     CanUploadAttachments,
 )
 from ...users.models import Group
@@ -420,6 +421,14 @@ class EditGroupForm(forms.ModelForm):
             "admin group permissions form", "Can see other users' profiles"
         ),
     )
+    can_see_user_statuses = forms.TypedChoiceField(
+        label=pgettext_lazy(
+            "admin group permissions form", "Can see other users' statuses"
+        ),
+        choices=CanSeeUserStatuses.get_choices(),
+        widget=forms.RadioSelect(),
+        coerce=int,
+    )
 
     can_search = YesNoNeverField(
         label=pgettext_lazy("admin group permissions form", "Can search the site"),
@@ -517,6 +526,7 @@ class EditGroupForm(forms.ModelForm):
             "bypass_flood_control",
             "bypass_content_approval",
             "can_see_user_profiles",
+            "can_see_user_statuses",
             "can_search",
             "can_search_users",
             "bypass_search_throttling",
