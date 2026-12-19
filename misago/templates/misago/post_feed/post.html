@@ -26,6 +26,31 @@
               height="80"
               alt="{{ poster }}"
             >
+            {% if poster_status and poster_status.is_banned %}
+              <span
+                class="post-feed-item-post-side-avatar-status-banned"
+                aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
+                title="{% translate 'Online (hidden)' context 'user status marker' %}"
+              >
+                {% include "tabler/lock-filled.svg" %}
+              </span>
+            {% elif poster_status and poster_status.is_online_hidden %}
+              <span
+                class="post-feed-item-post-side-avatar-status-online-hidden"
+                aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
+                title="{% translate 'Online (hidden)' context 'user status marker' %}"
+              >
+                <span></span>
+              </span>
+            {% elif poster_status and poster_status.is_online %}
+              <span
+                class="post-feed-item-post-side-avatar-status-online"
+                aria-label="{% translate 'Online' context 'user status marker' %}"
+                title="{% translate 'Online' context 'user status marker' %}"
+              >
+                <span></span>
+              </span>
+            {% endif %}
           </a>
         {% else %}
           <span class="post-feed-item-post-side-avatar-link">

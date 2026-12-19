@@ -32,23 +32,91 @@
 // Post
 .post-feed-item-post {
   display: flex;
+  align-items: flex-start;
+
   padding: @line-height-computed 0;
 
   &-side {
+    position: sticky;
+    top: @navbar-height + @line-height-computed;
+
     display: none;
     flex-shrink: 0;
+
     width: @post-side-width;
     padding-right: @post-side-padding-right;
 
     &-avatar {
       &-link {
+        position: relative;
         display: block;
 
         line-height: 0;
+
+        overflow: visible;
       }
 
       img {
         border-radius: @border-radius-base;
+      }
+
+      .post-feed-item-post-side-avatar-status-banned,
+      .post-feed-item-post-side-avatar-status-online,
+      .post-feed-item-post-side-avatar-status-online-hidden {
+        position: absolute;
+        bottom: -4px;
+        right: -4px;
+
+        display: inline-block;
+        padding: 4px;
+
+        font-size: 0;
+        line-height: 0;
+
+        background-color: @body-bg;
+        border-radius: 100%;
+      }
+
+      .post-feed-item-post-side-avatar-status-banned {
+        padding: 3px;
+
+        svg {
+          position: relative;
+          bottom: 1px;
+
+          width: 14px;
+          height: 14px;
+
+          color: @user-status-banned;
+        }
+      }
+
+      .post-feed-item-post-side-avatar-status-online,
+      .post-feed-item-post-side-avatar-status-online-hidden {
+        span {
+          display: inline-block;
+        }
+      }
+
+      .post-feed-item-post-side-avatar-status-online span {
+        width: 12px;
+        height: 12px;
+
+        background-color: @user-status-online;
+        border-radius: 100%;
+      }
+
+      .post-feed-item-post-side-avatar-status-online-hidden {
+        padding: 5px;
+
+        span {
+          width: 10px;
+          height: 10px;
+
+          background-color: @user-status-online-hidden;
+          border-radius: 2px;
+          rotate: 45deg;
+        }
       }
     }
 
@@ -74,7 +142,7 @@
       }
 
       &-title {
-        font-size: @font-size-small;
+        font-size: @font-size-base;
 
         &,
         &:link,
@@ -87,12 +155,35 @@
       }
 
       &-meta {
-        margin: @padding-small-vertical 0 0 0;
+        display: flex;
+        gap: @padding-small-vertical @padding-small-horizontal;
+        flex-wrap: 1;
+
+        margin: @padding-base-vertical 0 0 0;
         padding: 0;
 
         font-size: @font-size-small;
 
+        color: @gray-600;
         list-style: none;
+
+        &-item {
+          display: flex;
+          align-items: center;
+          gap: 2px;
+
+          &-icon {
+            font-size: 0;
+            line-height: 0;
+          }
+
+          svg {
+            width: 16px;
+            height: 16px;
+
+            color: @gray-400;
+          }
+        }
       }
     }
 

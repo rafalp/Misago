@@ -162,6 +162,7 @@ class PostFeed:
                 previous_item = f"event-{item['thread_event'].id}"
 
         prefetched_data = prefetch_post_feed_data(
+            self.request.cache_versions,
             self.request.settings,
             self.request.user_permissions,
             self.posts,
@@ -200,6 +201,7 @@ class PostFeed:
             "poster_name": post.poster_name,
             "poster_is_current_user": poster_is_current_user,
             "poster_meta": None,
+            "meta": None,
             "rich_text_data": None,
             "attachments": [],
             "status_messages_top": [],
@@ -331,15 +333,24 @@ class PostFeed:
     def populate_post_data(self, item: dict, post: Post, prefetched_data: dict) -> None:
         item["rich_text_data"] = prefetched_data
 
+        post_meta = prefetched_data["posts_meta"].get(post.id)
+
         if post.poster_id:
             post.poster = prefetched_data["users"][post.poster_id]
             item["poster"] = prefetched_data["users"].get(post.poster_id)
 
-        if user_meta := prefetched_data["users_meta"].get(post.poster_id):
+            if user_status := prefetched_data["users_status"].get(post.poster_id):
+                item["poster_status"] = user_status
+
+            user_meta = prefetched_data["users_meta"].get(post.poster_id)
+        else:
+            user_meta = None
+
+        if post_meta or user_meta:
             item["meta"] = {
                 "id": "meta",
                 "template_name": "misago/meta.html",
-                "items": user_meta,
+                "items": (user_meta or []) + (post_meta or []),
             }
 
         embedded_attachments = post.metadata.get("attachments", [])

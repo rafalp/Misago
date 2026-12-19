@@ -20,6 +20,10 @@ class CreatePrefetchPostFeedDataPipelineHookAction(Protocol):
 
     # Arguments
 
+    ## `cache_versions: dict[str, str]`
+
+    A `dict` with cache versions.
+
     ## `settings: DynamicSettings`
 
     The `DynamicSettings` object.
@@ -63,6 +67,7 @@ class CreatePrefetchPostFeedDataPipelineHookAction(Protocol):
 
     def __call__(
         self,
+        cache_versions: dict[str, str],
         settings: DynamicSettings,
         permissions: UserPermissionsProxy,
         posts: Iterable[Post],
@@ -87,6 +92,10 @@ class CreatePrefetchPostFeedDataPipelineHookFilter(Protocol):
     Misago's standard one.
 
     See the [action](#action) section for details.
+
+    ## `cache_versions: dict[str, str]`
+
+    A `dict` with cache versions.
 
     ## `settings: DynamicSettings`
 
@@ -132,6 +141,7 @@ class CreatePrefetchPostFeedDataPipelineHookFilter(Protocol):
     def __call__(
         self,
         action: CreatePrefetchPostFeedDataPipelineHookAction,
+        cache_versions: dict[str, str],
         settings: DynamicSettings,
         permissions: UserPermissionsProxy,
         posts: Iterable[Post],
@@ -205,6 +215,7 @@ class CreatePrefetchPostFeedDataPipelineHook(
     def __call__(
         self,
         action: CreatePrefetchPostFeedDataPipelineHookAction,
+        cache_versions: dict[str, str],
         settings: DynamicSettings,
         permissions: UserPermissionsProxy,
         posts: Iterable[Post],
@@ -217,6 +228,7 @@ class CreatePrefetchPostFeedDataPipelineHook(
     ) -> "PrefetchPostFeedDataPipeline":
         return super().__call__(
             action,
+            cache_versions,
             settings,
             permissions,
             posts,

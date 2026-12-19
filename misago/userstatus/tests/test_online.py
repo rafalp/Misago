@@ -11,7 +11,10 @@ def test_get_or_create_user_online_returns_existing_online_record(
     user.refresh_from_db()
 
     with django_assert_num_queries(1):
-        assert get_or_create_user_online(user).last_seen_at == online.last_seen_at
+        result, created = get_or_create_user_online(user)
+
+    assert not created
+    assert result.last_seen_at == online.last_seen_at
 
 
 def test_get_or_create_user_online_returns_existing_online_record_from_user(
@@ -20,14 +23,20 @@ def test_get_or_create_user_online_returns_existing_online_record_from_user(
     user.online = online = UserOnline.objects.create(user=user)
 
     with django_assert_num_queries(0):
-        assert get_or_create_user_online(user).last_seen_at == online.last_seen_at
+        result, created = get_or_create_user_online(user)
+
+    assert not created
+    assert result.last_seen_at == online.last_seen_at
 
 
 def test_get_or_create_user_online_creates_new_online_record(
     django_assert_num_queries, user
 ):
     with django_assert_num_queries(4):
-        assert get_or_create_user_online(user)
+        result, created = get_or_create_user_online(user)
+
+    assert created
+    assert result == UserOnline.objects.get(user=user)
 
 
 def test_update_user_online_updates_online_without_interval(

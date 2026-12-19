@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta
-from math import floor
 
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import npgettext, pgettext
 
 
-def date_relative(value: datetime) -> str:
-    now = timezone.now()
+def date_relative(value: datetime, now: datetime | None = None) -> str:
+    if now is None:
+        now = timezone.now()
+
     delta = abs((now - value).total_seconds())
     past = value < now
 
@@ -78,8 +79,10 @@ def date_relative(value: datetime) -> str:
     return date_format(value, pgettext("other year date", "F j, Y"))
 
 
-def date_relative_in_sentence(value: datetime) -> str:
-    now = timezone.now()
+def date_relative_in_sentence(value: datetime, now: datetime | None = None) -> str:
+    if now is None:
+        now = timezone.now()
+
     delta = abs((now - value).total_seconds())
     past = value < now
 
@@ -174,8 +177,10 @@ def is_same_year(now: datetime, datetime_: datetime) -> bool:
     return date_format(now, "Y") == date_format(datetime_, "Y")
 
 
-def date_relative_short(value: datetime) -> str:
-    now = timezone.now()
+def date_relative_short(value: datetime, now: datetime | None = None) -> str:
+    if now is None:
+        now = timezone.now()
+
     delta = abs((now - value).total_seconds())
 
     if delta < 60:
@@ -205,3 +210,35 @@ def time_short(value: datetime) -> str:
         pgettext("time short", "g:i A"),
         use_l10n=False,
     )
+
+
+def age_short(value: datetime, now: datetime | None = None) -> str:
+    if now is None:
+        now = timezone.now()
+
+    delta = now - value
+
+    if delta.days >= 300:
+        years = now.year - value.year
+        if (now.month, now.day) < (value.month, value.day):
+            years -= 1
+
+        years = max(years, 1)
+        return pgettext("short age years", "%(time)sy") % {"time": years}
+
+    if delta.days or delta.seconds >= 22 * 3600:
+        days = max(delta.days, 1)
+        return pgettext("short age days", "%(time)sd") % {"time": days}
+
+    if delta.seconds >= 3000:
+        hours = max(round(delta.seconds / 3600), 1)
+        return pgettext("short age hours", "%(time)sh") % {"time": hours}
+
+    if delta.seconds > 45:
+        minutes = max(round(delta.seconds / 60), 1)
+        return pgettext("short age minutes", "%(time)sm") % {"time": minutes}
+
+    if delta.seconds > 5:
+        return pgettext("short age seconds", "%(time)ss") % {"time": delta.seconds}
+
+    return pgettext("short age now", "now")

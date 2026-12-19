@@ -8,19 +8,18 @@ def user_online_middleware(get_response):
 
         if request.user.is_authenticated:
             user = request.user
-            user_online = get_or_create_user_online(user)
-
-        response = get_response(request)
-
-        if user and user_online:
-            if request.user.is_anonymous:
-                user.last_login = user_online.last_seen_at
-                user.save(update_fields=["last_login"])
-            else:
+            user_online, created = get_or_create_user_online(user)
+            if not created:
                 update_user_online(
                     user_online,
                     interval=request.settings.user_online_update_interval,
                 )
+
+        response = get_response(request)
+
+        if user and user_online and request.user.is_anonymous:
+            user.last_login = user_online.last_seen_at
+            user.save(update_fields=["last_login"])
 
         return response
 

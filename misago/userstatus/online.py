@@ -10,9 +10,9 @@ if TYPE_CHECKING:
     from ..users.models import User
 
 
-def get_or_create_user_online(user: "User") -> UserOnline:
+def get_or_create_user_online(user: "User") -> tuple[UserOnline, bool]:
     try:
-        return user.online
+        return user.online, False
     except UserOnline.DoesNotExist:
         pass
 
@@ -24,11 +24,13 @@ def get_or_create_user_online(user: "User") -> UserOnline:
                 user=user,
                 last_seen_at=now,
             )
+            created = True
     except IntegrityError:
         user_online = UserOnline.objects.get(user=user)
+        created = False
 
     user.online = user_online
-    return user_online
+    return user_online, created
 
 
 def update_user_online(user_online: UserOnline, interval: int = 0) -> bool:

@@ -92,6 +92,7 @@ class StartView(BaseThreadView):
         context = self.get_context_data(request, category, formset)
 
         related_objects = prefetch_post_feed_data(
+            request.cache_versions,
             request.settings,
             request.user_permissions,
             [state.post],

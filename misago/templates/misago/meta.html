@@ -6,7 +6,7 @@
       {% if item.template_name %}
         {% includecomponent item %}
       {% else %}
-        <li class="{{ css_prefix }}-meta-item{% if item.id %} {{ css_prefix }}-meta-item-{{ item.id }}{% endif %}{% if item.css_class %} {{ item.css_class }}{% endif %}">
+        <li class="{{ css_prefix }}-meta-item{% if item.id %} {{ css_prefix }}-meta-item-{{ item.id }}{% endif %}{% if item.css_class %} {{ item.css_class }}{% endif %}"{% if item.tooltip %} title="{{ item.tooltip }}"{% endif %}{% if item.aria_label %} aria-label="{{ item.aria_label }}"{% endif %}>
           {% if item.icon %}
             <span  class="{{ css_prefix }}-meta-item-icon">
               {% include item.icon %}
@@ -14,7 +14,7 @@
           {% endif %}
           {% if item.type == "text" %}
             {% if item.url %}
-              <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text"{% if item.aria_label %} aria-label="{{ item.aria_label }}"{% endif %}>
+              <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text">
                 {{ item.text }}
               </a>
             {% else %}
@@ -31,7 +31,7 @@
               >{% if item.is_sentence %}{{ item.datetime|date_relative_in_sentence }}{% else %}{{ item.datetime|date_relative }}{% endif %}</strong>
             {% endcapture %}
             {% if item.url %}
-              <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text"{% if item.aria_label %} aria-label="{{ item.aria_label }}"{% endif %}>
+              <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text">
                 {% safestrformat item.text|escape datetime=datetime|safe %}
               </a>
             {% else %}
@@ -41,10 +41,10 @@
             {% endif %}
           {% elif item.type == "number" %}
             {% capture trimmed as number %}
-              <strong>{{ item.number }}</strong>
+              <strong>{% numberformat item.number abbr_thousands=True %}</strong>
             {% endcapture %}
             {% if item.url %}
-              <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text"{% if item.aria_label %} aria-label="{{ item.aria_label }}"{% endif %}>
+              <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text">
                 {% safestrformat item.text|escape number=number|safe %}
               </a>
             {% else %}
