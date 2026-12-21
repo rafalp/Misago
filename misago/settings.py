@@ -169,9 +169,13 @@ MISAGO_MIDDLEWARE = [
 ]
 
 MISAGO_CELERY_BEAT_SCHEDULE = {
+    "flush-stale-user-online": {
+        "task": "misago.userstatus.tasks.flush_stale_user_online",
+        "schedule": crontab(hour=0, minute=0),
+    },
     "clear-old-search-logs": {
         "task": "misago.search.tasks.clear_old_search_logs",
-        "schedule": crontab(hour=0, minute=0),
+        "schedule": crontab(hour=0, minute=5),
     },
 }
 

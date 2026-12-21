@@ -2,8 +2,7 @@ from time import time
 
 from django.core.management.base import BaseCommand
 
-from ....cache.versions import get_cache_versions
-from ....conf.dynamicsettings import DynamicSettings
+from ....conf.shortcuts import get_dynamic_settings
 from ...online import flush_stale_user_online
 
 
@@ -11,8 +10,7 @@ class Command(BaseCommand):
     help = "Flushes stale user online records."
 
     def handle(self, *args, **options):
-        cache_version = get_cache_versions()
-        settings = DynamicSettings(cache_version)
+        settings = get_dynamic_settings()
 
         start_time = time()
         deleted = flush_stale_user_online(settings.user_online_delete_older_than)
