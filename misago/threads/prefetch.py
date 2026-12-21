@@ -4,13 +4,13 @@ from django.conf import settings as dj_settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
-from django.utils.translation import npgettext
+from django.utils.translation import npgettext, pgettext
 
 from ..attachments.models import Attachment
 from ..categories.enums import CategoryTree
 from ..categories.models import Category
 from ..conf.dynamicsettings import DynamicSettings
-from ..formats.dates import age_short
+from ..formats.dates import age_short, date_format
 from ..formats.numbers import format_number
 from ..likes.models import Like
 from ..metadata import TextMetadata
@@ -612,10 +612,22 @@ def fetch_users_meta(
                 )
             )
 
+        tooltip_tpl = pgettext("user meta age", "Joined on %(timestamp)s")
+        tooltip = tooltip_tpl % {"timestamp": date_format(user.joined_on)}
+
         meta.append(
             TextMetadata(
                 id="user-age",
                 text=age_short(user.joined_on),
                 icon="tabler/calendar-event-filled.svg",
+                tooltip=tooltip,
+                aria_label=tooltip,
+                attrs={
+                    "mg-attr": "title, aria-label",
+                    "mg-attr-value": tooltip_tpl,
+                    "mg-attr-replace": (
+                        f"timestamp:fulldatetime={user.joined_on.isoformat()}"
+                    ),
+                },
             )
         )

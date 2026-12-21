@@ -7,7 +7,14 @@ import {
   fullDateTime,
 } from "./formats"
 
-const cache = {}
+const cache = new Map()
+
+export function updateTimestamps(target) {
+  const root = target || document
+  root
+    .querySelectorAll("[mg-timestamp],[misago-timestamp]")
+    .forEach(updateTimestamp)
+}
 
 export function updateTimestamp(element) {
   const timestamp =
@@ -17,23 +24,25 @@ export function updateTimestamp(element) {
     element.getAttribute("mg-timestamp-format") ||
     element.getAttribute("misago-timestamp-format")
 
-  if (!cache[timestamp]) {
-    cache[timestamp] = new Date(timestamp)
+  if (!cache.has(timestamp)) {
+    cache.set(timestamp, new Date(timestamp))
   }
+
+  const date = cache.get(timestamp)
 
   if (format !== "full" && !element.hasAttribute("mg-timestamp-title")) {
     element.setAttribute("mg-timestamp-title", "true")
-    element.setAttribute("title", fullDateTime.format(cache[timestamp]))
+    element.setAttribute("title", fullDateTime.format(date))
   }
 
   if (format === "short") {
-    element.textContent = dateRelativeShort(cache[timestamp])
+    element.textContent = dateRelativeShort(date)
   } else if (format === "full") {
-    element.textContent = fullDateTime.format(cache[timestamp])
+    element.textContent = fullDateTime.format(date)
   } else if (format === "sentence") {
-    element.textContent = dateRelativeInSentence(cache[timestamp])
+    element.textContent = dateRelativeInSentence(date)
   } else {
-    element.textContent = dateRelative(cache[timestamp])
+    element.textContent = dateRelative(date)
   }
 }
 
@@ -46,12 +55,4 @@ export function startTimestampsUpdates() {
   window.setInterval(updateTimestamps, 1000 * 55)
 }
 
-export function updateTimestamps(element) {
-  const target = element || document
-  target
-    .querySelectorAll("[mg-timestamp],[misago-timestamp]")
-    .forEach(updateTimestamp)
-}
-
-startTimestampsUpdates()
 htmx.onLoad(updateTimestamps)

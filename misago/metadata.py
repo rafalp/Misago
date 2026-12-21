@@ -16,6 +16,7 @@ class TextMetadata:
     url: str | None = None
     tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
 
 @dataclass
@@ -30,6 +31,7 @@ class DatetimeMetadata:
     icon: str | None = None
     tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
 
 @dataclass
@@ -44,6 +46,7 @@ class NumberMetadata:
     icon: str | None = None
     tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
 
 @dataclass
@@ -56,6 +59,7 @@ class UserDatetimeMetadata:
     url: str | None = None
     tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
     @property
     def is_anonymous_user(self) -> bool:

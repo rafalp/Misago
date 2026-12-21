@@ -278,6 +278,29 @@ def test_private_thread_detail_view_shows_user_post_to_moderator(
     assert_contains(response, post.content)
 
 
+def test_private_thread_detail_view_shows_user_post_with_posts_count(
+    thread_reply_factory, user_client, other_user_private_thread, user
+):
+    user.posts = 2137
+    user.save()
+
+    post = thread_reply_factory(
+        other_user_private_thread, content=get_random_string(12), poster=user
+    )
+    response = user_client.get(
+        reverse(
+            "misago:private-thread",
+            kwargs={
+                "thread_id": other_user_private_thread.id,
+                "slug": other_user_private_thread.slug,
+            },
+        )
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "2,137 posts")
+
+
 def test_private_thread_detail_view_doesnt_show_deleted_user_post_locked_status_message_to_user(
     thread_reply_factory, user_client, other_user_private_thread
 ):

@@ -6,9 +6,9 @@
       {% if item.template_name %}
         {% includecomponent item %}
       {% else %}
-        <li class="{{ css_prefix }}-meta-item{% if item.id %} {{ css_prefix }}-meta-item-{{ item.id }}{% endif %}{% if item.css_class %} {{ item.css_class }}{% endif %}"{% if item.tooltip %} title="{{ item.tooltip }}"{% endif %}{% if item.aria_label %} aria-label="{{ item.aria_label }}"{% endif %}>
+        <li class="{{ css_prefix }}-meta-item{% if item.id %} {{ css_prefix }}-meta-item-{{ item.id }}{% endif %}{% if item.css_class %} {{ item.css_class }}{% endif %}"{% if item.tooltip %} title="{{ item.tooltip }}"{% endif %}{% if item.aria_label %} aria-label="{{ item.aria_label }}"{% endif %}{% for attr, value in item.attrs.items %} {{ attr }}="{{ value }}"{% endfor %}>
           {% if item.icon %}
-            <span  class="{{ css_prefix }}-meta-item-icon">
+            <span class="{{ css_prefix }}-meta-item-icon" aria-hidden="true">
               {% include item.icon %}
             </span>
           {% endif %}
