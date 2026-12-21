@@ -6,7 +6,6 @@ from django.views import View
 from ...acl.objectacl import add_acl_to_obj
 from ...core.shortcuts import paginate, pagination_dict, validate_slug
 from ..bans import get_user_ban
-from ..online.utils import get_user_status
 from ..pages import user_profile
 from ..profilefields import profilefields, serialize_profilefields_data
 from ..serializers import BanDetailsSerializer, UsernameChangeSerializer, UserSerializer
@@ -26,7 +25,6 @@ class ProfileView(View):
         if not active_section:
             raise Http404()
 
-        profile.status = get_user_status(request, profile)
         context_data = self.get_context_data(request, profile)
 
         self.complete_frontend_context(request, profile, sections)
@@ -35,7 +33,7 @@ class ProfileView(View):
         return render(request, self.template_name, context_data)
 
     def get_profile(self, request, pk, slug):
-        queryset = User.objects.select_related("rank", "online_tracker", "ban_cache")
+        queryset = User.objects.select_related("rank", "ban_cache")
 
         profile = get_object_or_404(queryset, pk=pk)
 

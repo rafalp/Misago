@@ -32,7 +32,6 @@ from ..enums import DefaultGroupId, UserNewPrivateThreadsPreference
 from ..signatures import is_user_signature_valid
 from ..utils import hash_email
 from .group import Group
-from .online import Online
 from .rank import Rank
 
 
@@ -110,8 +109,6 @@ class UserManager(BaseUserManager):
 
         user.save(using=self._db)
         self._assert_user_has_authenticated_role(user)
-
-        Online.objects.create(user=user, last_click=now)
 
         return user
 
@@ -195,7 +192,7 @@ class User(AbstractBaseUser, PluginDataModel, PermissionsMixin):
     joined_on = models.DateTimeField(
         pgettext_lazy("user", "joined on"), default=timezone.now, db_index=True
     )
-    last_seen_at = models.DateTimeField()
+    last_seen_at = models.DateTimeField(null=True, blank=True)
 
     joined_from_ip = models.GenericIPAddressField(null=True, blank=True)
     is_hiding_presence = models.BooleanField(default=False)

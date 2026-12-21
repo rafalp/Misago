@@ -141,7 +141,7 @@ TEMPLATE_CONTEXT_PROCESSORS = [
 
 MISAGO_AUTH_BACKEND = "misago.auth.backends.MisagoBackend"
 
-MISAGO_AUTH_BACKEND_SELECT_RELATED = ("online", "ban_cache", "rank", "online_tracker")
+MISAGO_AUTH_BACKEND_SELECT_RELATED = ("online", "ban_cache", "rank")
 
 MISAGO_MIDDLEWARE = [
     "misago.users.middleware.RealIPMiddleware",

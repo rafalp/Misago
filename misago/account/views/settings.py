@@ -32,7 +32,6 @@ from ...users.datadownloads import (
     user_has_data_download_request,
 )
 from ...users.models import DataDownload
-from ...users.online.tracker import clear_tracking
 from ...users.tasks import delete_user
 from ...users.validators import validate_email
 from ..emailchange import (
@@ -676,7 +675,6 @@ class AccountDeleteView(AccountSettingsFormView):
         form = self.get_form_instance(request)
         if form.is_valid():
             logout(request)
-            clear_tracking(request)
 
             form.instance.mark_for_delete()
             delete_user.delay(form.instance.id)

@@ -30,12 +30,6 @@ def test_user_is_created_with_normalized_email_and_email_hash(db):
     assert user.email_hash == hash_email(user.email)
 
 
-def test_user_is_created_with_online_tracker(db):
-    user = User.objects.create_user("User", "test@example.com")
-    assert user.online_tracker
-    assert user.online_tracker.last_click == user.last_login
-
-
 def test_user_is_created_with_useable_password(db):
     password = "password"
     user = User.objects.create_user("UserUserame", "test@example.com", password)

@@ -1,8 +1,4 @@
-from ..userstatus.online import (
-    cleanup_user_online,
-    get_or_create_user_online,
-    update_user_online,
-)
+from ..userstatus.online import get_or_create_user_online, update_user_online
 
 
 def user_online_middleware(get_response):
