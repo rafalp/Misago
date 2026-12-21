@@ -21,6 +21,7 @@ from misago.threads.hooks import create_prefetch_post_feed_data_pipeline_hook
 ```python
 def custom_create_prefetch_post_feed_data_pipeline_filter(
     action: CreatePrefetchPostFeedDataPipelineHookAction,
+    cache_versions: dict[str, str],
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -44,6 +45,11 @@ A function implemented by a plugin that can be registered in this hook.
 Next function registered in this hook, either a custom function or Misago's standard one.
 
 See the [action](#action) section for details.
+
+
+#### `cache_versions: dict[str, str]`
+
+A `dict` with cache versions.
 
 
 #### `settings: DynamicSettings`
@@ -95,6 +101,7 @@ A `PrefetchPostFeedData` object used to fetch post feed data.
 
 ```python
 def create_prefetch_post_feed_data_pipeline_action(
+    cache_versions: dict[str, str],
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -112,6 +119,11 @@ Misago function used to create a `PrefetchPostFeedDataPipeline` object for prefe
 
 
 ### Arguments
+
+#### `cache_versions: dict[str, str]`
+
+A `dict` with cache versions.
+
 
 #### `settings: DynamicSettings`
 
