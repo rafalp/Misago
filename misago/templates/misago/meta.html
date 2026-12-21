@@ -32,24 +32,24 @@
             {% endcapture %}
             {% if item.url %}
               <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text">
-                {% safestrformat item.text|escape datetime=datetime|safe %}
+                {% safe_str_format item.text|escape datetime=datetime|safe %}
               </a>
             {% else %}
               <span class="{{ css_prefix }}-meta-item-text">
-                {% safestrformat item.text|escape datetime=datetime|safe %}
+                {% safe_str_format item.text|escape datetime=datetime|safe %}
               </span>
             {% endif %}
           {% elif item.type == "number" %}
             {% capture trimmed as number %}
-              <strong>{% numberformat item.number abbr_thousands=True %}</strong>
+              <strong>{% number_format item.number abbr_thousands=True %}</strong>
             {% endcapture %}
             {% if item.url %}
               <a href="{{ item.url }}" class="{{ css_prefix }}-meta-item-text">
-                {% safestrformat item.text|escape number=number|safe %}
+                {% safe_str_format item.text|escape number=number|safe %}
               </a>
             {% else %}
               <span class="{{ css_prefix }}-meta-item-text">
-                {% safestrformat item.text|escape number=number|safe %}
+                {% safe_str_format item.text|escape number=number|safe %}
               </span>
             {% endif %}
           {% elif item.type == "user_datetime" %}

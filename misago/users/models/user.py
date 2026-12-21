@@ -195,6 +195,8 @@ class User(AbstractBaseUser, PluginDataModel, PermissionsMixin):
     joined_on = models.DateTimeField(
         pgettext_lazy("user", "joined on"), default=timezone.now, db_index=True
     )
+    last_seen_at = models.DateTimeField()
+
     joined_from_ip = models.GenericIPAddressField(null=True, blank=True)
     is_hiding_presence = models.BooleanField(default=False)
 

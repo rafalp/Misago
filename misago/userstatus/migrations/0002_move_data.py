@@ -8,6 +8,8 @@ class Migration(migrations.Migration):
         ("misago_userstatus", "0001_initial"),
     ]
 
+    atomic = False
+
     operations = [
         migrations.RunSQL(
             """

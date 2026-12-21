@@ -95,16 +95,19 @@ def _get_users_bans(
     users: list["User"], cache_versions: dict[str, str]
 ) -> dict[int, Ban | None]:
     bans: dict[int, Ban | None] = {}
+    cache_hits: set[int] = set()
 
     queryset = BanCache.objects.select_related("ban").filter(user__in=users)
 
     for ban_cache in queryset:
         if ban_cache.is_valid(cache_versions):
+            cache_hits.add(ban_cache.user_id)
+
             if user_ban := ban_cache.ban:
                 bans[ban_cache.user_id] = user_ban
 
     for user in users:
-        if user.id not in bans:
+        if user.id not in cache_hits:
             if user_ban := get_user_ban(user, cache_versions):
                 bans[user.id] = user_ban
 

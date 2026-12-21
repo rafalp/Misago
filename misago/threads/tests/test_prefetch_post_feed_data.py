@@ -190,7 +190,7 @@ def test_prefetch_post_feed_data_prefetches_posts_categories(
         assert data["categories"] == {default_category.id: default_category}
 
 
-def test_prefetch_post_feed_data_prefetches_thread_event_detail_categories(
+def test_prefetch_post_feed_data_prefetches_thread_event_categories(
     django_assert_num_queries,
     dynamic_settings,
     cache_versions,
