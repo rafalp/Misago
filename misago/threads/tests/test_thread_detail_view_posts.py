@@ -266,6 +266,21 @@ def test_thread_detail_view_shows_user_post_to_moderator(
     assert_contains(response, post.content)
 
 
+def test_thread_detail_view_shows_user_post_with_posts_count(
+    thread_reply_factory, client, thread, user
+):
+    user.posts = 2137
+    user.save()
+
+    post = thread_reply_factory(thread, content=get_random_string(12), poster=user)
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "2,137 posts")
+
+
 def test_thread_detail_view_doesnt_show_deleted_user_post_locked_status_message_to_anonymous_user(
     thread_reply_factory, client, thread
 ):
