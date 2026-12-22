@@ -1036,7 +1036,8 @@ span.post-feed-item-hidden-post-poster {
 
 @media screen and (min-width: @screen-md-min) {
   .post-feed-item-thread-event {
-    grid-template-columns: @post-side-width 1fr;
+    grid-template-columns: calc(@post-side-width - @post-side-padding-right) 1fr;
+    gap: @post-side-padding-right;
     align-items: center;
   }
 
