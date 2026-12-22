@@ -22,12 +22,13 @@ from .hooks import (
     get_user_permissions_hook,
 )
 from .models import CategoryGroupPermission
-from .rules import (
+from .resolvers import (
     can_edit_own_content,
     can_hide_own_content,
     can_hide_own_post_edits,
     can_see_post_edits,
     can_see_post_likes,
+    can_see_user_statuses,
     can_upload_attachments,
     yes_no_never,
     zero_or_greater,
@@ -83,7 +84,7 @@ def build_user_permissions(user: Union["User", AnonymousUser]) -> dict:
 
 if_true = lambda x: bool(max())
 
-PERMISSION_RULES = {
+PERMISSION_RESOLVERS = {
     "can_edit_own_threads": can_edit_own_content,
     "own_threads_edit_time_limit": zero_or_greater,
     "can_edit_own_posts": can_edit_own_content,
@@ -121,6 +122,7 @@ PERMISSION_RULES = {
     "bypass_flood_control": yes_no_never,
     "bypass_content_approval": yes_no_never,
     "can_see_user_profiles": yes_no_never,
+    "can_see_user_statuses": can_see_user_statuses,
     "can_search": yes_no_never,
     "can_search_users": yes_no_never,
     "bypass_search_throttling": yes_no_never,
@@ -190,6 +192,7 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         "bypass_flood_control": set(),
         "bypass_content_approval": set(),
         "can_see_user_profiles": set(),
+        "can_see_user_statuses": set(),
         "can_search": set(),
         "can_search_users": set(),
         "bypass_search_throttling": set(),
@@ -300,6 +303,7 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         groups_permissions["bypass_flood_control"].add(group.bypass_flood_control)
         groups_permissions["bypass_content_approval"].add(group.bypass_content_approval)
         groups_permissions["can_see_user_profiles"].add(group.can_see_user_profiles)
+        groups_permissions["can_see_user_statuses"].add(group.can_see_user_statuses)
         groups_permissions["can_search"].add(group.can_search)
         groups_permissions["can_search_users"].add(group.can_search_users)
         groups_permissions["bypass_search_throttling"].add(
@@ -319,9 +323,9 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         "categories": {},
     }
 
-    for permission, rule in PERMISSION_RULES.items():
+    for permission, resolver in PERMISSION_RESOLVERS.items():
         if groups_permissions[permission]:
-            permissions[permission] = rule(groups_permissions[permission])
+            permissions[permission] = resolver(groups_permissions[permission])
         else:
             permissions[permission] = PERMISSION_DEFAULTS[permission]
 

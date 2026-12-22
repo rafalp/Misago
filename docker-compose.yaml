@@ -1,6 +1,5 @@
 # This compose setup is only meant for local development of Misago itself
 # This is not for running your Misago site in docker
-version: "3.0"
 
 services:
   postgres:

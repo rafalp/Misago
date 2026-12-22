@@ -1,8 +1,6 @@
 from typing import TYPE_CHECKING, Protocol
 
-from ...categories.models import Category
 from ...plugins.hooks import FilterHook
-from ...threads.models import Post, Thread
 
 if TYPE_CHECKING:
     from ...users.models import User
@@ -44,11 +42,6 @@ class CheckSeeUserProfilePermissionHookFilter(Protocol):
     Misago's standard one.
 
     See the [action](#action) section for details.
-
-    Misago function used to check if a user has permission to see other user's profile.
-    Raises Django's `PermissionDenied` if they don't.
-
-    # Arguments
 
     ## `permissions: UserPermissionsProxy`
 

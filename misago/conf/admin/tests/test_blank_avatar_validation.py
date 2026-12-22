@@ -38,6 +38,9 @@ def submit_image(admin_client, image=""):
         "data_downloads_expiration": 48,
         "allow_delete_own_account": "no",
         "new_inactive_accounts_delete": 0,
+        "user_online_timeout": 15,
+        "user_online_update_interval": 15,
+        "user_online_delete_older_than": 40,
         "ip_storage_time": 0,
     }
 

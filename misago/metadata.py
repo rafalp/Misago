@@ -14,7 +14,9 @@ class TextMetadata:
     text: str
     icon: str | None = None
     url: str | None = None
+    tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
 
 @dataclass
@@ -27,7 +29,9 @@ class DatetimeMetadata:
     is_sentence: bool = False
     url: str | None = None
     icon: str | None = None
+    tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
 
 @dataclass
@@ -37,9 +41,12 @@ class NumberMetadata:
     id: str
     text: str
     number: int
+    abbr_thousands: bool = True
     url: str | None = None
     icon: str | None = None
+    tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
 
 @dataclass
@@ -50,7 +57,9 @@ class UserDatetimeMetadata:
     user: Union["User", str]
     datetime: datetime
     url: str | None = None
+    tooltip: str | None = None
     aria_label: str | None = None
+    attrs: dict[str | str] | None = None
 
     @property
     def is_anonymous_user(self) -> bool:

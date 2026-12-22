@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.utils import timezone
 from freezegun import freeze_time
 
-from ..daterelative import date_relative_short
+from ..dates import date_relative_short
 
 
 def test_date_relative_short_formats_recent_date():

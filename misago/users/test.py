@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from .models import AnonymousUser, Online
+from .models import AnonymousUser
 
 User = get_user_model()
 
@@ -37,8 +37,6 @@ class UserTestCase(TestCase):
         self.client.force_login(user)
 
     def logout_user(self):
-        if self.user.is_authenticated:
-            Online.objects.filter(user=self.user).delete()
         self.client.logout()
 
 

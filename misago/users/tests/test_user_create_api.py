@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from ...conf.test import override_dynamic_settings
 from ...legal.models import Agreement
-from ..models import Ban, Online
+from ..models import Ban
 from ..test import UserTestCase
 
 User = get_user_model()
@@ -456,7 +456,6 @@ class UserCreateTests(UserTestCase):
         User.objects.get_by_username("User")
 
         test_user = User.objects.get_by_email("user@example.com")
-        self.assertEqual(Online.objects.filter(user=test_user).count(), 1)
 
         self.assertTrue(test_user.check_password(self.USER_PASSWORD))
 
@@ -539,7 +538,6 @@ class UserCreateTests(UserTestCase):
         User.objects.get_by_username("User")
 
         test_user = User.objects.get_by_email("user@example.com")
-        self.assertEqual(Online.objects.filter(user=test_user).count(), 1)
         self.assertTrue(test_user.check_password(password))
 
         self.assertIn("Welcome", mail.outbox[0].subject)

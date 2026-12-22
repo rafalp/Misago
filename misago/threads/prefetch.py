@@ -4,12 +4,16 @@ from django.conf import settings as dj_settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.utils.translation import npgettext, pgettext
 
 from ..attachments.models import Attachment
 from ..categories.enums import CategoryTree
 from ..categories.models import Category
 from ..conf.dynamicsettings import DynamicSettings
+from ..formats.dates import age_short, date_format
+from ..formats.numbers import format_number
 from ..likes.models import Like
+from ..metadata import TextMetadata
 from ..permissions.attachments import check_download_attachment_permission
 from ..permissions.check import permission_check
 from ..permissions.generic import (
@@ -21,7 +25,9 @@ from ..permissions.proxy import UserPermissionsProxy
 from ..privatethreads.members import prefetch_private_thread_member_ids
 from ..threadevents.models import ThreadEvent
 from ..users.models import Group
-from .hooks import create_prefetch_post_feed_data_hook
+from ..userstatus.enums import ShowUserStatus
+from ..userstatus.status import get_user_statuses
+from .hooks import create_prefetch_post_feed_data_pipeline_hook
 from .models import Post, Thread
 
 if TYPE_CHECKING:
@@ -29,13 +35,14 @@ if TYPE_CHECKING:
 
 
 __all__ = [
-    "PrefetchPostFeedData",
     "PrefetchPostFeedDataOperation",
+    "PrefetchPostFeedDataPipeline",
     "prefetch_post_feed_data",
 ]
 
 
 def prefetch_post_feed_data(
+    cache_versions: dict[str, str],
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -46,8 +53,9 @@ def prefetch_post_feed_data(
     attachments: Iterable[Attachment] | None = None,
     users: Iterable["User"] | None = None,
 ) -> dict:
-    prefetch = create_prefetch_post_feed_data_hook(
-        _create_prefetch_post_feed_data_action,
+    prefetch_pipeline = create_prefetch_post_feed_data_pipeline_hook(
+        _create_prefetch_post_feed_data_pipeline_action,
+        cache_versions,
         settings,
         permissions,
         posts,
@@ -57,10 +65,11 @@ def prefetch_post_feed_data(
         attachments=attachments,
         users=users,
     )
-    return prefetch()
+    return prefetch_pipeline()
 
 
-def _create_prefetch_post_feed_data_action(
+def _create_prefetch_post_feed_data_pipeline_action(
+    cache_versions: dict[str, str],
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -70,8 +79,9 @@ def _create_prefetch_post_feed_data_action(
     thread_events: Iterable[ThreadEvent] | None = None,
     attachments: Iterable[Attachment] | None = None,
     users: Iterable["User"] | None = None,
-) -> "PrefetchPostFeedData":
-    prefetch = PrefetchPostFeedData(
+) -> "PrefetchPostFeedDataPipeline":
+    pipeline = PrefetchPostFeedDataPipeline(
+        cache_versions,
         settings,
         permissions,
         categories=categories,
@@ -82,25 +92,26 @@ def _create_prefetch_post_feed_data_action(
         users=users,
     )
 
-    prefetch.add(find_attachment_ids)
-    prefetch.add(fetch_attachments)
-    prefetch.add(find_post_ids)
-    prefetch.add(fetch_likes)
-    prefetch.add(fetch_posts)
-    prefetch.add(find_thread_ids)
-    prefetch.add(fetch_threads)
-    prefetch.add(find_category_ids)
-    prefetch.add(fetch_categories)
-    prefetch.add(fetch_private_threads_members)
-    prefetch.add(find_users_ids)
-    prefetch.add(fetch_users)
-    prefetch.add(fetch_users_groups)
-    prefetch.add(check_categories_permissions)
-    prefetch.add(check_threads_permissions)
-    prefetch.add(check_posts_permissions)
-    prefetch.add(check_attachments_permissions)
+    pipeline.add(find_attachment_ids)
+    pipeline.add(fetch_attachments)
+    pipeline.add(find_post_ids)
+    pipeline.add(fetch_likes)
+    pipeline.add(fetch_posts)
+    pipeline.add(find_thread_ids)
+    pipeline.add(fetch_threads)
+    pipeline.add(find_category_ids)
+    pipeline.add(fetch_categories)
+    pipeline.add(fetch_private_threads_members)
+    pipeline.add(find_users_ids)
+    pipeline.add(fetch_users)
+    pipeline.add(fetch_users_statuses)
+    pipeline.add(fetch_users_meta)
+    pipeline.add(check_categories_permissions)
+    pipeline.add(check_threads_permissions)
+    pipeline.add(check_posts_permissions)
+    pipeline.add(check_attachments_permissions)
 
-    return prefetch
+    return pipeline
 
 
 class PrefetchPostFeedDataOperation(Protocol):
@@ -113,9 +124,10 @@ class PrefetchPostFeedDataOperation(Protocol):
         pass
 
 
-class PrefetchPostFeedData:
+class PrefetchPostFeedDataPipeline:
     operations: list[PrefetchPostFeedDataOperation]
 
+    cache_versions: dict[str, str]
     settings: DynamicSettings
     permissions: UserPermissionsProxy
 
@@ -129,6 +141,7 @@ class PrefetchPostFeedData:
 
     def __init__(
         self,
+        cache_versions: dict[str, str],
         settings: DynamicSettings,
         permissions: UserPermissionsProxy,
         *,
@@ -142,6 +155,7 @@ class PrefetchPostFeedData:
     ):
         self.operations = []
 
+        self.cache_versions = cache_versions
         self.settings = settings
         self.permissions = permissions
 
@@ -150,7 +164,7 @@ class PrefetchPostFeedData:
         self.posts = list(posts)
         self.thread_events = thread_events or []
         self.attachments = attachments or []
-        self.users = users or []
+        self.users = list(users) if users else []
 
         if permissions.user.is_authenticated and permissions.user not in self.users:
             self.users.append(permissions.user)
@@ -164,11 +178,13 @@ class PrefetchPostFeedData:
             "post_ids": set(),
             "attachment_ids": set(),
             "user_ids": set(),
+            "poster_ids": set(p.poster_id for p in self.posts if p.poster_id),
             "categories": {c.id: c for c in self.categories if c.id},
             "visible_categories": {c.id for c in self.categories if c.id},
             "threads": {t.id: t for t in self.threads if t.id},
             "visible_threads": {t.id for t in self.threads if t.id},
             "posts": {p.id: p for p in self.posts if p.id},
+            "posts_meta": {},
             "visible_posts": {p.id for p in self.posts if p.id},
             "liked_posts": set(),
             "thread_events": {u.id: u for u in self.thread_events},
@@ -176,6 +192,8 @@ class PrefetchPostFeedData:
             "attachments": {a.id: a for a in self.attachments},
             "attachment_errors": {},
             "users": {u.id: u for u in self.users},
+            "users_status": {},
+            "users_meta": {},
             "extra_kwargs": self.extra_kwargs,
             "metadata": {},
         }
@@ -184,7 +202,7 @@ class PrefetchPostFeedData:
             data["metadata"] = self.posts[0].metadata
 
         for op in self.operations:
-            op(data, self.settings, self.permissions)
+            op(data, self)
 
         return data
 
@@ -239,8 +257,7 @@ class PrefetchPostFeedData:
 
 def find_category_ids(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for post in data["posts"].values():
         if post.category_id:
@@ -261,8 +278,7 @@ def find_category_ids(
 
 def fetch_categories(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     if ids_to_fetch := data["category_ids"].difference(data["categories"]):
         queryset = Category.objects.filter(id__in=ids_to_fetch)
@@ -271,8 +287,7 @@ def fetch_categories(
 
 def find_thread_ids(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for post in data["posts"].values():
         if post.thread_id:
@@ -289,8 +304,7 @@ def find_thread_ids(
 
 def fetch_threads(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     if ids_to_fetch := data["thread_ids"].difference(data["threads"]):
         queryset = Thread.objects.filter(id__in=ids_to_fetch)
@@ -299,8 +313,7 @@ def fetch_threads(
 
 def fetch_private_threads_members(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     private_threads: list[Thread] = []
     for thread in data["threads"].values():
@@ -314,8 +327,7 @@ def fetch_private_threads_members(
 
 def find_post_ids(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for thread_event in data["thread_events"].values():
         if object_id := thread_event.get_object_id_for_type(Post):
@@ -333,14 +345,15 @@ def find_post_ids(
     if extra_posts := data["metadata"].get("posts"):
         quoted_posts.update(extra_posts)
 
-    if quoted_posts := sorted(quoted_posts)[: dj_settings.MISAGO_QUOTED_POSTS_LIMIT]:
+    if quoted_posts := sorted(quoted_posts, reverse=True)[
+        : dj_settings.MISAGO_QUOTED_POSTS_LIMIT
+    ]:
         data["post_ids"].update(quoted_posts)
 
 
 def fetch_posts(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     if ids_to_fetch := data["post_ids"].difference(data["posts"]):
         queryset = Post.objects.filter(id__in=ids_to_fetch)
@@ -349,8 +362,7 @@ def fetch_posts(
 
 def find_attachment_ids(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for post in data["posts"].values():
         data["attachment_ids"].update(post.metadata.get("attachments", []))
@@ -365,17 +377,16 @@ def find_attachment_ids(
 
 def fetch_attachments(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     queryset = Attachment.objects.filter(post_id__in=data["posts"])
 
     embedded_attachments = data["attachment_ids"].difference(data["attachments"])
-    if settings.additional_embedded_attachments_limit and embedded_attachments:
+    if pipeline.settings.additional_embedded_attachments_limit and embedded_attachments:
         queryset = queryset.union(
             Attachment.objects.filter(id__in=embedded_attachments, post__isnull=False)
             .exclude(post_id__in=data["posts"])
-            .order_by("-id")[: settings.additional_embedded_attachments_limit]
+            .order_by("-id")[: pipeline.settings.additional_embedded_attachments_limit]
         )
 
     data["attachments"].update({a.id: a for a in queryset})
@@ -383,19 +394,18 @@ def fetch_attachments(
 
 def fetch_likes(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
-    if not permissions.user.is_authenticated:
+    if not pipeline.permissions.user.is_authenticated:
         return
 
-    user_id = permissions.user.id
+    user_id = pipeline.permissions.user.id
 
     fetch_posts: set[int] = set()
     for post in data["posts"].values():
         # Fast look-up user in post's last likes
         if post.last_likes:
-            users_ids = [like["id"] for like in post.last_likes if list["id"]]
+            users_ids = [like["id"] for like in post.last_likes if like["id"]]
             if user_id in users_ids:
                 data["liked_posts"].add(post.id)
 
@@ -417,15 +427,14 @@ def fetch_likes(
 
 def check_categories_permissions(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for category in tuple(data["categories"].values()):
         if category.id in data["visible_categories"]:
             continue  # Skip previously checked categories
 
         try:
-            check_access_category_permission(permissions, category)
+            check_access_category_permission(pipeline.permissions, category)
         except (Http404, PermissionDenied):
             data["categories"].pop(category.id)
 
@@ -434,8 +443,7 @@ def check_categories_permissions(
 
 def check_threads_permissions(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for thread in tuple(data["threads"].values()):
         if thread.id in data["visible_threads"]:
@@ -446,7 +454,7 @@ def check_threads_permissions(
                 raise Http404()
 
             check_access_thread_permission(
-                permissions,
+                pipeline.permissions,
                 data["categories"][thread.category_id],
                 thread,
             )
@@ -458,8 +466,7 @@ def check_threads_permissions(
 
 def check_posts_permissions(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for post in tuple(data["posts"].values()):
         if post.id in data["visible_posts"]:
@@ -472,7 +479,7 @@ def check_posts_permissions(
                 raise Http404()
 
             check_access_post_permission(
-                permissions,
+                pipeline.permissions,
                 data["categories"][post.category_id],
                 data["threads"][post.thread_id],
                 post,
@@ -485,8 +492,7 @@ def check_posts_permissions(
 
 def check_attachments_permissions(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     attachments_list = sorted(
         data["attachments"].values(), reverse=True, key=lambda a: a.id
@@ -506,7 +512,7 @@ def check_attachments_permissions(
 
         with permission_check() as can_download:
             check_download_attachment_permission(
-                permissions,
+                pipeline.permissions,
                 attachment.category,
                 attachment.thread,
                 attachment.post,
@@ -524,8 +530,7 @@ def check_attachments_permissions(
 
 def find_users_ids(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     for post in data["posts"].values():
         data["user_ids"].add(post.poster_id)
@@ -539,23 +544,75 @@ def find_users_ids(
 
 def fetch_users(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
     if ids_to_fetch := data["user_ids"].difference(data["users"]):
         queryset = get_user_model().objects.filter(id__in=ids_to_fetch, is_active=True)
         data["users"].update({u.id: u for u in queryset})
 
 
-def fetch_users_groups(
+def fetch_users_statuses(
     data: dict,
-    settings: DynamicSettings,
-    permissions: UserPermissionsProxy,
+    pipeline: PrefetchPostFeedDataPipeline,
 ):
-    users = data["users"].values()
+    if pipeline.permissions.user.is_authenticated:
+        show_status = pipeline.settings.posts_show_user_status_authenticated
+    else:
+        show_status = pipeline.settings.posts_show_user_status_anonymous
 
-    ids_to_fetch: set[int] = set(u.group_id for u in users)
-    if ids_to_fetch:
-        groups = {g.id: g for g in Group.objects.filter(id__in=ids_to_fetch)}
-        for user in users:
-            user.group = groups[user.group_id]
+    if show_status == ShowUserStatus.NONE:
+        return
+
+    data["users_status"] = get_user_statuses(
+        [data["users"][poster_id] for poster_id in data["poster_ids"]],
+        pipeline.cache_versions,
+        pipeline.settings,
+        pipeline.permissions,
+        bans_only=show_status == ShowUserStatus.BANS,
+    )
+
+
+def fetch_users_meta(
+    data: dict,
+    pipeline: PrefetchPostFeedDataPipeline,
+):
+    for user_id, user in data["users"].items():
+        if user_id not in data["poster_ids"]:
+            continue
+
+        data["users_meta"][user_id] = meta = []
+
+        if user.posts:
+            tooltip = npgettext(
+                "user meta posts", "%(posts)s post", "%(posts)s posts", user.posts
+            ) % {"posts": format_number(user.posts)}
+
+            meta.append(
+                TextMetadata(
+                    id="user-posts",
+                    text=format_number(user.posts, abbr_thousands=True),
+                    icon="tabler/messages.svg",
+                    tooltip=tooltip,
+                    aria_label=tooltip,
+                )
+            )
+
+        tooltip_tpl = pgettext("user meta age", "Joined on %(timestamp)s")
+        tooltip = tooltip_tpl % {"timestamp": date_format(user.joined_on)}
+
+        meta.append(
+            TextMetadata(
+                id="user-age",
+                text=age_short(user.joined_on),
+                icon="tabler/calendar-event-filled.svg",
+                tooltip=tooltip,
+                aria_label=tooltip,
+                attrs={
+                    "mg-attr": "title, aria-label",
+                    "mg-attr-value": tooltip_tpl,
+                    "mg-attr-replace": (
+                        f"timestamp:fulldatetime={user.joined_on.isoformat()}"
+                    ),
+                },
+            )
+        )

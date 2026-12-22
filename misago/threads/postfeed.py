@@ -162,6 +162,7 @@ class PostFeed:
                 previous_item = f"event-{item['thread_event'].id}"
 
         prefetched_data = prefetch_post_feed_data(
+            self.request.cache_versions,
             self.request.settings,
             self.request.user_permissions,
             self.posts,
@@ -198,7 +199,10 @@ class PostFeed:
             "counter": counter,
             "poster": None,
             "poster_name": post.poster_name,
+            "poster_group": None,
             "poster_is_current_user": poster_is_current_user,
+            "poster_meta": None,
+            "meta": None,
             "rich_text_data": None,
             "attachments": [],
             "status_messages_top": [],
@@ -302,6 +306,7 @@ class PostFeed:
             "description": "",
             "actor": None,
             "actor_name": thread_event.actor_name,
+            "actor_group": None,
             "context_object": None,
             "hide_url": hide_url,
             "unhide_url": unhide_url,
@@ -330,9 +335,27 @@ class PostFeed:
     def populate_post_data(self, item: dict, post: Post, prefetched_data: dict) -> None:
         item["rich_text_data"] = prefetched_data
 
+        post_meta = prefetched_data["posts_meta"].get(post.id)
+
         if post.poster_id:
-            post.poster = prefetched_data["users"][post.poster_id]
-            item["poster"] = prefetched_data["users"].get(post.poster_id)
+            item["poster"] = post.poster = prefetched_data["users"].get(post.poster_id)
+
+            if post.poster:
+                item["poster_group"] = self.request.groups[post.poster.group_id]
+
+            if user_status := prefetched_data["users_status"].get(post.poster_id):
+                item["poster_status"] = user_status
+
+            user_meta = prefetched_data["users_meta"].get(post.poster_id)
+        else:
+            user_meta = None
+
+        if post_meta or user_meta:
+            item["meta"] = {
+                "id": "meta",
+                "template_name": "misago/meta.html",
+                "items": (user_meta or []) + (post_meta or []),
+            }
 
         embedded_attachments = post.metadata.get("attachments", [])
         for attachment in prefetched_data["attachments"].values():
@@ -449,8 +472,11 @@ class PostFeed:
         self, item: dict, thread_event: ThreadEvent, prefetched_data: dict
     ) -> None:
         if thread_event.actor_id:
-            thread_event.actor = prefetched_data["users"].get(thread_event.actor_id)
-            item["actor"] = thread_event.actor
+            item["actor"] = thread_event.actor = prefetched_data["users"].get(
+                thread_event.actor_id
+            )
+            if thread_event.actor:
+                item["actor_group"] = self.request.groups[thread_event.actor.group_id]
 
         if thread_event.content_type_id and thread_event.object_id:
             relation_name = None

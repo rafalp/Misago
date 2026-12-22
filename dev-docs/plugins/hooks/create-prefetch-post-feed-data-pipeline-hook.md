@@ -1,4 +1,4 @@
-# `create_prefetch_post_feed_data_hook`
+# `create_prefetch_post_feed_data_pipeline_hook`
 
 This hook wraps a Misago function used to create a `PrefetchPostFeedData` object, which is used to prefetch data for a post feed.
 
@@ -12,15 +12,16 @@ Additional prefetch operations can be added using the `add`, `add_after`, and `a
 This hook can be imported from `misago.threads.hooks`:
 
 ```python
-from misago.threads.hooks import create_prefetch_post_feed_data_hook
+from misago.threads.hooks import create_prefetch_post_feed_data_pipeline_hook
 ```
 
 
 ## Filter
 
 ```python
-def custom_create_prefetch_post_feed_data_filter(
-    action: CreatePrefetchPostFeedDataHookAction,
+def custom_create_prefetch_post_feed_data_pipeline_filter(
+    action: CreatePrefetchPostFeedDataPipelineHookAction,
+    cache_versions: dict[str, str],
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -30,7 +31,7 @@ def custom_create_prefetch_post_feed_data_filter(
     thread_events: Iterable[ThreadEvent] | None=None,
     attachments: Iterable[Attachment] | None=None,
     users: Iterable['User'] | None=None,
-) -> 'PrefetchPostFeedData':
+) -> 'PrefetchPostFeedDataPipeline':
     ...
 ```
 
@@ -39,11 +40,16 @@ A function implemented by a plugin that can be registered in this hook.
 
 ### Arguments
 
-#### `action: CreatePrefetchPostFeedDataHookAction`
+#### `action: CreatePrefetchPostFeedDataPipelineHookAction`
 
 Next function registered in this hook, either a custom function or Misago's standard one.
 
 See the [action](#action) section for details.
+
+
+#### `cache_versions: dict[str, str]`
+
+A `dict` with cache versions.
 
 
 #### `settings: DynamicSettings`
@@ -94,7 +100,8 @@ A `PrefetchPostFeedData` object used to fetch post feed data.
 ## Action
 
 ```python
-def create_prefetch_post_feed_data_action(
+def create_prefetch_post_feed_data_pipeline_action(
+    cache_versions: dict[str, str],
     settings: DynamicSettings,
     permissions: UserPermissionsProxy,
     posts: Iterable[Post],
@@ -104,14 +111,19 @@ def create_prefetch_post_feed_data_action(
     thread_events: Iterable[ThreadEvent] | None=None,
     attachments: Iterable[Attachment] | None=None,
     users: Iterable['User'] | None=None,
-) -> 'PrefetchPostFeedData':
+) -> 'PrefetchPostFeedDataPipeline':
     ...
 ```
 
-Misago function used to create a `PrefetchPostFeedData` object for prefetching data used to display a post feed.
+Misago function used to create a `PrefetchPostFeedDataPipeline` object for prefetching data used to display a post feed.
 
 
 ### Arguments
+
+#### `cache_versions: dict[str, str]`
+
+A `dict` with cache versions.
+
 
 #### `settings: DynamicSettings`
 
@@ -155,7 +167,7 @@ Iterable of users that were already loaded. Defaults to `None` if not provided.
 
 ### Return value
 
-A `PrefetchPostFeedData` object used to fetch post feed data.
+A `PrefetchPostFeedDataPipeline` object used to fetch post feed data.
 
 
 ## Example

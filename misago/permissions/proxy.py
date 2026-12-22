@@ -60,6 +60,7 @@ class UserPermissionsProxy:
     bypass_flood_control: bool
     bypass_content_approval: bool
     can_see_user_profiles: bool
+    can_see_user_statuses: int
     can_search: bool
     can_search_users: bool
     bypass_search_throttling: int

@@ -1,11 +1,20 @@
+from typing import TYPE_CHECKING, Optional
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
+from django.http import HttpRequest
 
-User = get_user_model()
+if TYPE_CHECKING:
+    from ..users.models import User
+else:
+    User = get_user_model()
 
 
 class MisagoBackend(ModelBackend):
-    def authenticate(self, request, username=None, password=None, **kwargs):
+    def authenticate(
+        self, request: HttpRequest, username: str = None, password: str = None, **kwargs
+    ) -> Optional["User"]:
         if kwargs.get("email"):
             username = kwargs["email"]  # Bias to email if it was passed explictly
 
@@ -24,11 +33,11 @@ class MisagoBackend(ModelBackend):
             if user.check_password(password) and self.user_can_authenticate(user):
                 return user
 
-    def get_user(self, pk):
+    def get_user(self, user_id: int) -> Optional["User"]:
         try:
-            manager = User._default_manager
-            relations = ("rank", "online_tracker", "ban_cache")
-            user = manager.select_related(*relations).get(pk=pk)
+            user = User._default_manager.select_related(
+                *settings.MISAGO_AUTH_BACKEND_SELECT_RELATED
+            ).get(id=user_id)
         except User.DoesNotExist:
             return None
         return user if self.user_can_authenticate(user) else None

@@ -80,6 +80,7 @@ COPY_GROUP_PERMISSIONS = (
     "bypass_flood_control",
     "bypass_content_approval",
     "can_see_user_profiles",
+    "can_see_user_statuses",
     "can_search",
     "can_search_users",
     "bypass_search_throttling",

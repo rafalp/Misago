@@ -138,6 +138,9 @@ class GroupsProxy(Mapping[int, GroupProxy]):
     def get(self, group_id: int) -> GroupProxy | None:
         return self._data.get(group_id)
 
+    def get_guests(self):
+        return self.get(DefaultGroupId.GUESTS)
+
 
 def serialize_group_plugin_data(result: dict[str, Any]) -> dict[str, Any]:
     return serialize_group_plugin_data_hook(_serialize_group_plugin_data_action, result)

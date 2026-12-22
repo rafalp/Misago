@@ -1,14 +1,17 @@
 import pytest
 from django.urls import reverse
 
+from ...users.groupsproxy import GroupsProxy
 from ..postfeed import PostFeed, ThreadPostFeed
 
 
 @pytest.fixture
-def request_factory(rf, user_permissions_factory, dynamic_settings):
+def request_factory(rf, user_permissions_factory, cache_versions, dynamic_settings):
     def factory(user):
         request = rf.get("/")
+        request.cache_versions = cache_versions
         request.settings = dynamic_settings
+        request.groups = GroupsProxy(cache_versions)
         request.user = user
         request.user_permissions = user_permissions_factory(user)
         return request

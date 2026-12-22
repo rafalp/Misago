@@ -163,6 +163,7 @@ class EditView(BaseThreadView):
 
         if preview:
             related_objects = prefetch_post_feed_data(
+                request.cache_versions,
                 request.settings,
                 request.user_permissions,
                 [preview.post],

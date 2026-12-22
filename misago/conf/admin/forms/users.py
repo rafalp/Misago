@@ -28,6 +28,9 @@ class UsersSettingsForm(SettingsForm):
         "data_downloads_expiration",
         "allow_delete_own_account",
         "new_inactive_accounts_delete",
+        "user_online_timeout",
+        "user_online_update_interval",
+        "user_online_delete_older_than",
         "ip_storage_time",
     ]
 
@@ -231,6 +234,33 @@ class UsersSettingsForm(SettingsForm):
         label=pgettext_lazy(
             "admin users settings form", "Allow users to delete their own accounts"
         )
+    )
+
+    user_online_timeout = forms.IntegerField(
+        label=pgettext_lazy("admin users settings form", "Online timeout"),
+        help_text=pgettext_lazy(
+            "admin users settings form",
+            "Maximum number of minutes since a user's last visit for them to still be considered online.",
+        ),
+        min_value=1,
+    )
+    user_online_update_interval = forms.IntegerField(
+        label=pgettext_lazy(
+            "admin users settings form", "Online record update interval"
+        ),
+        help_text=pgettext_lazy(
+            "admin users settings form",
+            "Minimum number of seconds that has to pass since user was last seen before its updated. Greater update frequency keeps user online status more accurate at the expense of higher database usage by signed in users. Enter 0 to update user's online record on every request (not recommended).",
+        ),
+        min_value=0,
+    )
+    user_online_delete_older_than = forms.IntegerField(
+        label=pgettext_lazy("admin users settings form", "Online record storage time"),
+        help_text=pgettext_lazy(
+            "admin users settings form",
+            "Number of days for which online records are stored in the database. Enter 0 to keep online records indefinitely.",
+        ),
+        min_value=0,
     )
 
     ip_storage_time = forms.IntegerField(

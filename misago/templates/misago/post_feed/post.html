@@ -10,277 +10,329 @@
   mg-post-number="{{ counter }}"
 >
   <a id="post-{{ post.id }}" class="scroll-target"></a>
-  <div class="post-feed-item-post">
-    <div class="post-feed-item-post-bit-side">
-      <div class="post-feed-item-post-bit-side-avatar">
+  <div class="post-feed-item-post"{% if poster_group.color %} style="--group-color: {{ poster_group.color }}"{% endif %}>
+    <div class="post-feed-item-post-side">
+      <div class="post-feed-item-post-side-avatar">
         {% if poster %}
           <a
-            class="post-feed-item-post-bit-side-avatar-link"
+            class="post-feed-item-post-side-avatar-link"
             href="{{ poster.get_absolute_url }}"
           >
             <img
               class="user-avatar"
               srcset="{{ poster|avatar:200 }}"
               src="{{ poster|avatar:100 }}"
-              width="100"
-              height="100"
+              width="80"
+              height="80"
               alt="{{ poster }}"
             >
+            {% if poster_status.is_banned %}
+              <span
+                class="post-feed-item-post-side-avatar-status-banned"
+                aria-label="{% translate 'Banned' context 'user status marker' %}"
+                title="{% translate 'Banned' context 'user status marker' %}"
+              >
+                {% include "tabler/lock-filled.svg" %}
+              </span>
+            {% elif poster_status.is_online_hidden %}
+              <span
+                class="post-feed-item-post-side-avatar-status-online-hidden"
+                aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
+                title="{% translate 'Online (hidden)' context 'user status marker' %}"
+              >
+                <span></span>
+              </span>
+            {% elif poster_status.is_online %}
+              <span
+                class="post-feed-item-post-side-avatar-status-online"
+                aria-label="{% translate 'Online' context 'user status marker' %}"
+                title="{% translate 'Online' context 'user status marker' %}"
+              >
+                <span></span>
+              </span>
+            {% endif %}
           </a>
         {% else %}
-          <span class="post-feed-item-post-bit-side-avatar-link">
-            <img src="{{ BLANK_AVATAR_URL }}" width="100" height="100" alt="{{ poster_name }}">
+          <span class="post-feed-item-post-side-avatar-link">
+            <img src="{{ BLANK_AVATAR_URL }}" width="80" height="80" alt="{{ poster_name }}">
           </span>
         {% endif %}
       </div>
-      <div class="post-feed-item-post-bit-side-avatar-sm">
-        {% if poster %}
-          <a
-            class="post-feed-item-post-bit-side-avatar-link"
-            href="{{ poster.get_absolute_url }}"
-          >
-            <img
-              class="user-avatar"
-              srcset="{{ poster|avatar:100 }}"
-              src="{{ poster|avatar:50 }}"
-              width="50"
-              height="50"
-              alt="{{ poster }}"
-            >
-          </a>
-        {% else %}
-          <span class="post-feed-item-post-bit-side-avatar-link">
-            <img src="{{ BLANK_AVATAR_URL }}" width="50" height="50" alt="{{ poster_name }}">
-          </span>
-        {% endif %}
-      </div>
-      <div class="post-feed-item-post-bit-side-poster">
+      <div class="post-feed-item-post-side-bit">
 
         {% if poster %}
-          <div>
+          <div class="post-feed-item-post-side-bit-username">
             <a
               href="{{ poster.get_absolute_url }}"
-              class="post-feed-item-post-bit-side-poster-link"
-              {% if poster.group.color %}
-              style="--color: {{ poster.group.color }}"
-              {% endif %}
+              class="post-feed-item-post-side-bit-username-link"
             >
               {{ poster.username }}
             </a>
           </div>
-          {% if not poster.group.is_hidden %}
+          {% if not poster_group.is_hidden %}
             <div>
               <a
-                class="post-feed-item-post-bit-side-poster-title"
+                class="post-feed-item-post-side-bit-title"
                 href="#todo"
               >
-                {{ poster.title|default:poster.group.user_title|default:poster.group.name }}
+                {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
               </a>
             </div>
-          {% elif poster.title or poster.group.user_title %}
+          {% elif poster.title or poster_group.user_title %}
             <div>
-              <span class="post-feed-item-post-bit-side-poster-title">
-                {{ poster.title|default:poster.group.user_title }}
+              <span class="post-feed-item-post-side-bit-title">
+                {{ poster.title|default:poster_group.user_title }}
               </span>
             </div>
           {% endif %}
         {% else %}
-          <div>
-            <span class="post-feed-item-post-bit-side-poster-link">
+          <div class="post-feed-item-post-side-bit-username">
+            <span class="post-feed-item-post-side-bit-username-text">
               {{ poster_name }}
             </span>
           </div>
         {% endif %}
 
+        {% includecomponent meta css_prefix="post-feed-item-post-side-bit" required=False %}
+
       </div>
     </div>
 
     <div class="post-feed-item-post-main">
-      <div class="post-feed-item-post-bit-top">
-
-        {% if poster %}
-          <a
-            class="post-feed-item-post-bit-top-avatar"
-            href="{{ poster.get_absolute_url }}"
-          >
-            <img
-              class="user-avatar"
-              srcset="{{ poster|avatar:64 }}"
-              src="{{ poster|avatar:32 }}"
-              width="32"
-              height="32"
-              alt="{{ poster }}"
-            >
-          </a>
-        {% else %}
-          <span class="post-feed-item-post-bit-top-avatar">
-            <img src="{{ BLANK_AVATAR_URL }}" width="32" height="32" alt="{{ poster_name }}">
-          </span>
-        {% endif %}
-
-        {% if poster %}
-          <a
-            href="{{ poster.get_absolute_url }}"
-            class="post-feed-item-post-bit-top-poster-link"
-            {% if poster.group.color %}
-            style="--color: {{ poster.group.color }}"
-            {% endif %}
-          >
-            {{ poster.username }}
-          </a>
-          {% if not poster.group.is_hidden %}
+      <div class="post-feed-item-post-header">
+        <div class="post-feed-item-post-header-start">
+          {% if poster %}
             <a
-              class="post-feed-item-post-bit-top-poster-title"
-              href="#todo"
+              class="post-feed-item-post-header-bit-avatar"
+              href="{{ poster.get_absolute_url }}"
             >
-              {{ poster.title|default:poster.group.user_title|default:poster.group.name }}
+              <img
+                class="user-avatar"
+                srcset="{{ poster|avatar:64 }}"
+                src="{{ poster|avatar:32 }}"
+                width="32"
+                height="32"
+                alt="{{ poster }}"
+              >
+              {% if poster_status.is_banned %}
+                <span
+                  class="post-feed-item-post-header-bit-avatar-status-banned"
+                  aria-label="{% translate 'Banned' context 'user status marker' %}"
+                  title="{% translate 'Banned' context 'user status marker' %}"
+                >
+                  {% include "tabler/lock-filled.svg" %}
+                </span>
+              {% elif poster_status.is_online_hidden %}
+                <span
+                  class="post-feed-item-post-header-bit-avatar-status-online-hidden"
+                  aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
+                  title="{% translate 'Online (hidden)' context 'user status marker' %}"
+                >
+                  <span></span>
+                </span>
+              {% elif poster_status.is_online %}
+                <span
+                  class="post-feed-item-post-header-bit-avatar-status-online"
+                  aria-label="{% translate 'Online' context 'user status marker' %}"
+                  title="{% translate 'Online' context 'user status marker' %}"
+                >
+                  <span></span>
+                </span>
+              {% endif %}
             </a>
-          {% elif poster.title or poster.group.user_title %}
-            <span class="post-feed-item-post-bit-top-poster-title">
-              {{ poster.title|default:poster.group.user_title }}
+          {% else %}
+            <span class="post-feed-item-post-header-bit-avatar">
+              <img src="{{ BLANK_AVATAR_URL }}" width="32" height="32" alt="{{ poster_name }}">
             </span>
           {% endif %}
-        {% else %}
-          <span class="post-feed-item-post-bit-top-poster-link">
-            {{ poster_name }}
-          </span>
-        {% endif %}
 
-        <a
-          class="post-feed-item-post-bit-top-timestamp"
-          href="{{ post.get_absolute_url }}"
-          title="{{ post.posted_at|date:'DATETIME_FORMAT' }}"
-          misago-timestamp="{{ post.posted_at.isoformat }}"
-        >
-          {{ post.posted_at|date_relative }}
-        </a>
-
-        <a
-          class="post-feed-item-post-bit-top-timestamp-compact"
-          href="{{ post.get_absolute_url }}"
-          title="{{ post.posted_at|date:'DATETIME_FORMAT' }}"
-          misago-timestamp="{{ post.posted_at.isoformat }}"
-          misago-timestamp-format="short"
-        >
-          {{ post.posted_at|date_relative_short }}
-        </a>
-
-        <a
-          class="post-feed-item-post-bit-top-post-counter"
-          href="{{ post.get_absolute_url }}"
-          mg-post-number-visible
-        >
-          #{{ counter }}
-        </a>
-
-        {% if is_new %}
-          <span
-            class="post-feed-item-post-bit-top-post-new"
-            title="{% translate 'This post is new' context 'posts feed new post' %}"
-          >
-            {% translate "New" context "posts feed post new" %}
-          </span>
-        {% endif %}
-
-        {% capture trimmed as dropdown_menu %}
-          <ul class="dropdown-menu dropdown-menu-right">
-            {% if lock_solution_url %}
-              <li>
-                <form action="{{ lock_solution_url }}" method="post">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="post">
-                  <button class="btn btn-link dropdown-menu-btn">
-                    {% translate "Lock solution" context "post dropdown btn" %}
-                  </button>
-                </form>
-              </li>
-            {% elif unlock_solution_url %}
-              <li>
-                <form action="{{ unlock_solution_url }}" method="post">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="post">
-                  <button class="btn btn-link dropdown-menu-btn">
-                    {% translate "Unlock solution" context "post dropdown btn" %}
-                  </button>
-                </form>
-              </li>
-            {% endif %}
-            {% if clear_solution_url %}
-              <li>
-                <form
-                  action="{{ clear_solution_url }}"
-                  method="post"
-                  mg-confirm="{% translate 'Clear the thread solution?' context 'thread solution clear confirmation' %}"
+          <div class="post-feed-item-post-header-bit-rows">
+            <div class="post-feed-item-post-header-bit-rows-start">
+              {% if poster %}
+                <a
+                  href="{{ poster.get_absolute_url }}"
+                  class="post-feed-item-post-header-bit-username"
+                  {% if poster_group.color %}
+                  style="--color: {{ poster_group.color }}"
+                  {% endif %}
                 >
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="post">
-                  <button class="btn btn-link dropdown-menu-btn">
-                    {% translate "Clear solution" context "post dropdown btn" %}
-                  </button>
-                </form>
+                  {{ poster.username }}
+                </a>
+                {% if not poster_group.is_hidden %}
+                  <a
+                    class="post-feed-item-post-header-bit-title"
+                    href="{% url 'misago:users-rank' slug=poster_group.slug %}"
+                  >
+                    {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
+                  </a>
+                {% elif poster.title or poster_group.user_title %}
+                  <span class="post-feed-item-post-header-bit-title">
+                    {{ poster.title|default:poster_group.user_title }}
+                  </span>
+                {% endif %}
+              {% else %}
+                <span class="post-feed-item-post-header-bit-username">
+                  {{ poster_name }}
+                </span>
+              {% endif %}
+            </div>
+            <div class="post-feed-item-post-header-bit-rows-end">
+              <a
+                class="post-feed-item-post-header-bit-timestamp post-feed-item-post-header-bit-timestamp-full"
+                href="{{ post.get_absolute_url }}"
+                title="{{ post.posted_at|date:'DATETIME_FORMAT' }}"
+                misago-timestamp="{{ post.posted_at.isoformat }}"
+              >
+                {{ post.posted_at|date_relative }}
+              </a>
+              <a
+                class="post-feed-item-post-header-bit-timestamp post-feed-item-post-header-bit-timestamp-short"
+                href="{{ post.get_absolute_url }}"
+                title="{{ post.posted_at|date:'DATETIME_FORMAT' }}"
+                misago-timestamp="{{ post.posted_at.isoformat }}"
+                misago-timestamp-format="short"
+              >
+                {{ post.posted_at|date_relative_short }}
+              </a>
+              <a
+                class="post-feed-item-post-header-bit-counter post-feed-item-post-header-bit-counter-left"
+                href="{{ post.get_absolute_url }}"
+              >
+                #{{ counter }}
+              </a>
+              {% if is_new %}
+                <span
+                  class="post-feed-item-post-header-bit-new-bullet"
+                  aria-label="{% translate 'This post is new' context 'posts feed new post' %}"
+                ></span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="post-feed-item-post-header-end">
+          <a
+            class="post-feed-item-post-header-bit-counter post-feed-item-post-header-bit-counter-right"
+            href="{{ post.get_absolute_url }}"
+            mg-post-number-visible
+          >
+            #{{ counter }}
+          </a>
+
+          {% if is_new %}
+            <span
+              class="post-feed-item-post-header-bit-new-label"
+              title="{% translate 'This post is new' context 'posts feed new post' %}"
+            >
+              {% translate "New" context "posts feed post new" %}
+            </span>
+          {% endif %}
+
+          {% capture trimmed as dropdown_menu %}
+            <ul class="dropdown-menu dropdown-menu-right">
+              <li>
+                <a href="{{ post.get_absolute_url }}" class="btn btn-link dropdown-menu-btn" m-post-permalink>
+                  {% translate "Copy link" context "post dropdown btn" %}
+                </a>
               </li>
-            {% endif %}
-            {% if moderation_actions %}
               {% if lock_solution_url or unlock_solution_url or clear_solution_url %}
                 <li role="separator" class="divider"></li>
               {% endif %}
-              {% for action in moderation_actions %}
+              {% if lock_solution_url %}
                 <li>
-                  <form
-                    method="post"
-                    hx-post=""
-                    hx-include="input[name='posts']"
-                    {% if action.multistage %}
-                    hx-ext="mg-modal"
-                    hx-target="#misago-htmx-moderation-modal"
-                    mg-loader="#modal-loader"
-                    mg-error="#modal-error"
-                    mg-modal="#moderation-modal"
-                    mg-modal-title="{{ action.full_name }}"
-                    {% endif %}
-                  >
+                  <form action="{{ lock_solution_url }}" method="post">
                     {% csrf_token %}
-                    <input type="hidden" name="post_moderation" value="{{ action.id }}">
-                    <input type="hidden" name="post" value="{{ post.id }}">
+                    <input type="hidden" name="next" value="post">
                     <button class="btn btn-link dropdown-menu-btn">
-                      {{ action.button_label }}
+                      {% translate "Lock solution" context "post dropdown btn" %}
                     </button>
                   </form>
                 </li>
-              {% endfor %}
-            {% endif %}
-          </ul>
-        {% endcapture %}
+              {% elif unlock_solution_url %}
+                <li>
+                  <form action="{{ unlock_solution_url }}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="post">
+                    <button class="btn btn-link dropdown-menu-btn">
+                      {% translate "Unlock solution" context "post dropdown btn" %}
+                    </button>
+                  </form>
+                </li>
+              {% endif %}
+              {% if clear_solution_url %}
+                <li>
+                  <form
+                    action="{{ clear_solution_url }}"
+                    method="post"
+                    mg-confirm="{% translate 'Clear the thread solution?' context 'thread solution clear confirmation' %}"
+                  >
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="post">
+                    <button class="btn btn-link dropdown-menu-btn">
+                      {% translate "Clear solution" context "post dropdown btn" %}
+                    </button>
+                  </form>
+                </li>
+              {% endif %}
+              {% if moderation_actions %}
+                <li role="separator" class="divider"></li>
+                {% for action in moderation_actions %}
+                  <li>
+                    <form
+                      method="post"
+                      hx-post=""
+                      hx-include="input[name='posts']"
+                      {% if action.multistage %}
+                      hx-ext="mg-modal"
+                      hx-target="#misago-htmx-moderation-modal"
+                      mg-loader="#modal-loader"
+                      mg-error="#modal-error"
+                      mg-modal="#moderation-modal"
+                      mg-modal-title="{{ action.full_name }}"
+                      {% endif %}
+                    >
+                      {% csrf_token %}
+                      <input type="hidden" name="post_moderation" value="{{ action.id }}">
+                      <input type="hidden" name="post" value="{{ post.id }}">
+                      <button class="btn btn-link dropdown-menu-btn">
+                        {{ action.button_label }}
+                      </button>
+                    </form>
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          {% endcapture %}
 
-        <details class="dropdown-noscript d-js-none">
-          <summary
-            class="btn btn-link btn-icon"
-            aria-label="{% translate 'Open post options' context 'post dropdown btn' %}"
-          >
-            <span class="material-icon">more_horiz</span>
-          </summary>
-          {{ dropdown_menu|safe }}
-        </details>
-        <div class="dropdown d-js-block">
-          <button
-            class="btn btn-link btn-icon"
-            type="button"
-            data-toggle="dropdown"
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-label="{% translate 'Open post options' context 'post dropdown btn' %}"
-          >
-            <span class="material-icon">more_horiz</span>
-          </button>
-          {{ dropdown_menu|safe }}
+          <details class="dropdown-noscript d-js-none">
+            <summary
+              class="btn btn-link btn-icon"
+              aria-label="{% translate 'Open post options' context 'post dropdown btn' %}"
+            >
+              <span class="material-icon">more_horiz</span>
+            </summary>
+            {{ dropdown_menu|safe }}
+          </details>
+          <div class="dropdown d-js-block">
+            <button
+              class="btn btn-link btn-icon"
+              type="button"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-label="{% translate 'Open post options' context 'post dropdown btn' %}"
+            >
+              <span class="material-icon">more_horiz</span>
+            </button>
+            {{ dropdown_menu|safe }}
+          </div>
+
+          {% if moderation %}
+            <label class="post-feed-item-post-header-checkbox">
+              <input type="checkbox" name="posts" form="posts-moderation" value="{{ post.id }}"{% if is_selected %} checked{% endif %}>
+            </label>
+          {% endif %}
+
         </div>
-
-        {% if moderation %}
-          <label class="post-feed-item-checkbox">
-            <input type="checkbox" name="posts" form="posts-moderation" value="{{ post.id }}"{% if is_selected %} checked{% endif %}>
-          </label>
-        {% endif %}
-
       </div>
       <div class="post-feed-item-post-body">
 
@@ -366,159 +418,159 @@
           {% endif %}
           {% includecomponents post_body_bottom_components %}
         </div>
+      </div>
 
-        <div class="post-feed-item-post-body-footer">
-          <div class="post-feed-item-post-body-footer-left">
-            {% if not likes.is_liked and likes.like_url %}
+      <div class="post-feed-item-post-footer">
+        <div class="post-feed-item-post-footer-left">
+          {% if not likes.is_liked and likes.like_url %}
+            <form
+              id="post-feed-item-post-like-{{ post.id }}"
+              action="{{ likes.like_url }}"
+              method="post"
+              hx-post="{{ likes.like_url }}"
+              hx-target="this"
+              hx-swap="outerHTML"
+            >
+              {% csrf_token %}
+              <button
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-like"
+                type="submit"
+                hx-disabled-elt="this"
+              >
+                <span class="material-icon">favorite_border</span>
+                {% translate "Like" context "posts feed like post" %}
+              </button>
+            </form>
+          {% elif likes.is_liked %}
+            {% if likes.unlike_url %}
               <form
                 id="post-feed-item-post-like-{{ post.id }}"
-                action="{{ likes.like_url }}"
+                action="{{ likes.unlike_url }}"
                 method="post"
-                hx-post="{{ likes.like_url }}"
+                hx-post="{{ likes.unlike_url }}"
                 hx-target="this"
                 hx-swap="outerHTML"
               >
                 {% csrf_token %}
                 <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-like"
+                  class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-liked"
                   type="submit"
                   hx-disabled-elt="this"
-                >
-                  <span class="material-icon">favorite_border</span>
-                  {% translate "Like" context "posts feed like post" %}
-                </button>
-              </form>
-            {% elif likes.is_liked %}
-              {% if likes.unlike_url %}
-                <form
-                  id="post-feed-item-post-like-{{ post.id }}"
-                  action="{{ likes.unlike_url }}"
-                  method="post"
-                  hx-post="{{ likes.unlike_url }}"
-                  hx-target="this"
-                  hx-swap="outerHTML"
-                >
-                  {% csrf_token %}
-                  <button
-                    class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-liked"
-                    type="submit"
-                    hx-disabled-elt="this"
-                  >
-                    <span class="material-icon">favorite</span>
-                    {% translate "Liked" context "posts feed like post btn" %}
-                  </button>
-                </form>
-              {% else %}
-                <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-liked"
-                  disabled
                 >
                   <span class="material-icon">favorite</span>
                   {% translate "Liked" context "posts feed like post btn" %}
                 </button>
-              {% endif %}
-            {% endif %}
-            {% if select_solution_url %}
-              <form
-                action="{{ select_solution_url }}"
-                method="post"
-                {% if thread.has_solution %}
-                mg-confirm="{% translate 'Change the thread solution?' context 'thread solution change confirmation' %}"
-                {% endif %}
-              >
-                {% csrf_token %}
-                <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-select-solution"
-                  type="submit"
-                >
-                  {% include "tabler/rosette-discount-check.svg" %}
-                  {% translate "Solution" context "posts feed select solution" %}
-                </button>
               </form>
-            {% elif clear_solution_url %}
-              <form
-                action="{{ clear_solution_url }}"
-                method="post"
-                mg-confirm="{% translate 'Clear the thread solution?' context 'thread solution clear confirmation' %}"
-              >
-                {% csrf_token %}
-                <input type="hidden" name="next" value="post" />
-                <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-clear-solution"
-                  type="submit"
-                >
-                  {% include "tabler/rosette-discount-check-filled.svg" %}
-                  {% translate "Solution" context "posts feed select solution" %}
-                </button>
-              </form>
-            {% elif user.is_authenticated and user.id == thread.starter_id and is_solution %}
+            {% else %}
               <button
-                class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-clear-solution"
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-liked"
                 disabled
+              >
+                <span class="material-icon">favorite</span>
+                {% translate "Liked" context "posts feed like post btn" %}
+              </button>
+            {% endif %}
+          {% endif %}
+          {% if select_solution_url %}
+            <form
+              action="{{ select_solution_url }}"
+              method="post"
+              {% if thread.has_solution %}
+              mg-confirm="{% translate 'Change the thread solution?' context 'thread solution change confirmation' %}"
+              {% endif %}
+            >
+              {% csrf_token %}
+              <button
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-select-solution"
+                type="submit"
+              >
+                {% include "tabler/rosette-discount-check.svg" %}
+                {% translate "Solution" context "posts feed select solution" %}
+              </button>
+            </form>
+          {% elif clear_solution_url %}
+            <form
+              action="{{ clear_solution_url }}"
+              method="post"
+              mg-confirm="{% translate 'Clear the thread solution?' context 'thread solution clear confirmation' %}"
+            >
+              {% csrf_token %}
+              <input type="hidden" name="next" value="post" />
+              <button
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-clear-solution"
+                type="submit"
               >
                 {% include "tabler/rosette-discount-check-filled.svg" %}
                 {% translate "Solution" context "posts feed select solution" %}
               </button>
-            {% endif %}
-          </div>
-          <div class="post-feed-item-post-body-footer-right">
-            {% if edit_url %}
-              <a
-                class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-edit"
-                href="{{ edit_url }}"
-                hx-get="{{ edit_url }}?inline=true"
-                hx-target="#post-feed-item-post-{{ post.id }} .post-feed-item-post-body"
-                hx-swap="innerHTML show:#post-{{ post.id }}:top"
-              >
-                <span class="material-icon">edit</span>
-                {% translate "Edit" context "posts feed edit post btn" %}
-              </a>
-            {% endif %}
-            {% if quote_url %}
-              <a
-                class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-quote"
-                href="{{ quote_url }}"
-                mg-feed-action="quote"
-              >
-                <span class="material-icon">add_box</span>
-                {% translate "Quote" context "posts feed quote post btn" %}
-              </a>
-            {% endif %}
-          </div>
+            </form>
+          {% elif user.is_authenticated and user.id == thread.starter_id and is_solution %}
+            <button
+              class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-clear-solution"
+              disabled
+            >
+              {% include "tabler/rosette-discount-check-filled.svg" %}
+              {% translate "Solution" context "posts feed select solution" %}
+            </button>
+          {% endif %}
         </div>
-
-        {% if likes.messages %}
-          <div
-            id="post-feed-item-post-likes-{{ post.id }}"
-            class="post-feed-item-likes{% if likes.is_liked %} post-feed-item-likes-liked{% endif %}"
-          >
-            {% if likes.likes_url %}
-              {% for type, message in likes.messages.items %}
-                <a
-                  href="{{ likes.likes_url }}"
-                  class="post-feed-item-likes-message-{{ type }}"
-                  hx-ext="mg-modal"
-                  hx-get="{{ likes.likes_url }}?modal=true"
-                  hx-target="#misago-htmx-post-likes-modal"
-                  mg-loader="#modal-loader"
-                  mg-error="#modal-error"
-                  mg-modal="#post-likes-modal"
-                  mg-modal-title="{% blocktranslate trimmed with number=counter context 'post feed post likes modal title' %}Post #{{ number }} likes{% endblocktranslate %}"
-                >
-                  {{ message }}
-                </a>
-              {% endfor %}
-            {% else %}
-              {% for type, message in likes.messages.items %}
-                <span class="post-feed-item-likes-message-{{ type }}">{{ message }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
-        {% else %}
-          <div id="post-feed-item-post-likes-{{ post.id }}" class="post-feed-item-likes d-none"></div>
-        {% endif %}
-
+        <div class="post-feed-item-post-footer-right">
+          {% if edit_url %}
+            <a
+              class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-edit"
+              href="{{ edit_url }}"
+              hx-get="{{ edit_url }}?inline=true"
+              hx-target="#post-feed-item-post-{{ post.id }} .post-feed-item-post-body"
+              hx-swap="innerHTML show:#post-{{ post.id }}:top"
+            >
+              <span class="material-icon">edit</span>
+              {% translate "Edit" context "posts feed edit post btn" %}
+            </a>
+          {% endif %}
+          {% if quote_url %}
+            <a
+              class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-quote"
+              href="{{ quote_url }}"
+              mg-feed-action="quote"
+            >
+              <span class="material-icon">add_box</span>
+              {% translate "Quote" context "posts feed quote post btn" %}
+            </a>
+          {% endif %}
+        </div>
       </div>
+
+      {% if likes.messages %}
+        <div
+          id="post-feed-item-post-likes-{{ post.id }}"
+          class="post-feed-item-likes{% if likes.is_liked %} post-feed-item-likes-liked{% endif %}"
+        >
+          {% if likes.likes_url %}
+            {% for type, message in likes.messages.items %}
+              <a
+                href="{{ likes.likes_url }}"
+                class="post-feed-item-likes-message-{{ type }}"
+                hx-ext="mg-modal"
+                hx-get="{{ likes.likes_url }}?modal=true"
+                hx-target="#misago-htmx-post-likes-modal"
+                mg-loader="#modal-loader"
+                mg-error="#modal-error"
+                mg-modal="#post-likes-modal"
+                mg-modal-title="{% blocktranslate trimmed with number=counter context 'post feed post likes modal title' %}Post #{{ number }} likes{% endblocktranslate %}"
+              >
+                {{ message }}
+              </a>
+            {% endfor %}
+          {% else %}
+            {% for type, message in likes.messages.items %}
+              <span class="post-feed-item-likes-message-{{ type }}">{{ message }}</span>
+            {% endfor %}
+          {% endif %}
+        </div>
+      {% else %}
+        <div id="post-feed-item-post-likes-{{ post.id }}" class="post-feed-item-likes d-none"></div>
+      {% endif %}
+
     </div>
 
   </div>

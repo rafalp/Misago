@@ -3,6 +3,20 @@ from enum import IntEnum, StrEnum
 from django.utils.translation import pgettext_lazy
 
 
+class PermissionValue(IntEnum):
+    YES = 1
+    NO = 0
+    NEVER = 2
+
+    @classmethod
+    def get_choices(cls):
+        return (
+            (cls.YES, pgettext_lazy("permission value", "Yes")),
+            (cls.NO, pgettext_lazy("permission value", "No")),
+            (cls.NEVER, pgettext_lazy("permission value", "Never")),
+        )
+
+
 class CanEditOwnContent(IntEnum):
     YES = 2
     YES_IF_NO_REPLIES = 1
@@ -135,15 +149,20 @@ class CanUploadAttachments(IntEnum):
         )
 
 
-class PermissionValue(IntEnum):
-    YES = 1
+class CanSeeUserStatuses(IntEnum):
+    ALWAYS = 2
+    NOT_HIDDEN = 1
     NO = 0
-    NEVER = 2
+    NEVER = 3
 
     @classmethod
     def get_choices(cls):
         return (
-            (cls.YES, pgettext_lazy("permission value", "Yes")),
+            (cls.ALWAYS, pgettext_lazy("permission value", "Always")),
+            (
+                cls.NOT_HIDDEN,
+                pgettext_lazy("permission value", "If not hidden"),
+            ),
             (cls.NO, pgettext_lazy("permission value", "No")),
             (cls.NEVER, pgettext_lazy("permission value", "Never")),
         )

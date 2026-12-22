@@ -20,7 +20,6 @@ from ...threads.synchronize import synchronize_thread
 from ..bans import get_user_ban
 from ..datadownloads import request_user_data_download, user_has_data_download_request
 from ..deletesrecord import record_user_deleted_by_staff
-from ..online.utils import get_user_status
 from ..permissions import (
     allow_browse_users_list,
     allow_delete_user,
@@ -67,7 +66,7 @@ class UserViewSet(viewsets.GenericViewSet):
     queryset = User.objects
 
     def get_queryset(self):
-        relations = ("rank", "online_tracker", "ban_cache")
+        relations = ("rank", "ban_cache")
         return self.queryset.select_related(*relations)
 
     def get_user(self, request, pk):
@@ -96,7 +95,6 @@ class UserViewSet(viewsets.GenericViewSet):
         profile = self.get_user(request, pk)
 
         add_acl_to_obj(request.user_acl, profile)
-        profile.status = get_user_status(request, profile)
 
         serializer = UserProfileSerializer(profile, context={"request": request})
         profile_json = serializer.data

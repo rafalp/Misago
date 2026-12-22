@@ -178,8 +178,8 @@ function setMentions(props, element) {
   $(element).on("inserted.atwho", (event, _storage, source, controller) => {
     const { query } = controller
     const username = source.target.innerText.trim()
-    const prefix = event.target.value.substr(0, query.headPos)
-    const suffix = event.target.value.substr(query.endPos)
+    const prefix = event.target.value.substring(0, query.headPos)
+    const suffix = event.target.value.substring(query.endPos)
 
     event.target.value = prefix + username + suffix
     props.onChange(event)

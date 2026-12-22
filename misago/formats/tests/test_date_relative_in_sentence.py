@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.utils import timezone
 from freezegun import freeze_time
 
-from ..daterelative import date_relative_in_sentence
+from ..dates import date_relative_in_sentence
 
 
 def test_date_relative_in_sentence_formats_recent_date():
