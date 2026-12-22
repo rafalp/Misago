@@ -95,9 +95,9 @@ def store_uploaded_file(
     clean_name = clean_filename(upload.name, filetype, max_length=200)
 
     attachment = Attachment.objects.create(
-        uploader=request.user,
-        uploader_name=request.user.username,
-        uploader_slug=request.user.slug,
+        user=request.user,
+        user_name=request.user.username,
+        user_slug=request.user.slug,
         uploaded_at=timezone.now(),
         name=clean_name,
         slug=slugify(clean_name),

@@ -27,7 +27,7 @@ def test_handle_attachments_upload_stores_uploaded_files(
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
 
 def test_handle_attachments_upload_validates_uploaded_files(
@@ -73,7 +73,7 @@ def test_handle_attachments_upload_stores_valid_uploads_on_upload_errors(
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
 
 @override_dynamic_settings(
@@ -104,7 +104,7 @@ def test_handle_attachments_upload_validates_allowed_uploaded_files_extensions_i
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
 
 @override_dynamic_settings(
@@ -135,7 +135,7 @@ def test_handle_attachments_upload_validates_disallowed_uploaded_files_extension
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
 
 class SimpleUploadedFileWithForcedSize(SimpleUploadedFile):
@@ -215,7 +215,7 @@ def test_handle_attachments_upload_validates_storage_for_multiple_uploads(
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
 
 def test_handle_attachments_upload_annotates_attachments_with_keys_if_they_are_used(
@@ -242,13 +242,13 @@ def test_handle_attachments_upload_annotates_attachments_with_keys_if_they_are_u
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
     assert attachment.upload_key == "key1"
 
     attachment2 = attachments[1]
     assert attachment2.filetype_id == "txt"
     assert attachment2.name == "test2.txt"
-    assert attachment2.uploader == user
+    assert attachment2.user == user
     assert attachment2.upload_key == "key2"
 
 
@@ -366,11 +366,11 @@ def test_handle_attachments_upload_returns_validation_errors_dict_if_keys_are_us
     attachment = attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
     assert attachment.upload_key == "key1"
 
     attachment2 = attachments[1]
     assert attachment2.filetype_id == "txt"
     assert attachment2.name == "test3.txt"
-    assert attachment2.uploader == user
+    assert attachment2.user == user
     assert attachment2.upload_key == "key3"

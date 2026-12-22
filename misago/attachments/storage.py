@@ -25,12 +25,12 @@ def get_total_unused_attachments_size() -> int:
 
 
 def get_user_attachment_storage_usage(user: "User") -> int:
-    queryset = Attachment.objects.filter(uploader=user)
+    queryset = Attachment.objects.filter(user=user)
     return _get_size_usage(queryset)
 
 
 def get_user_unused_attachments_size(user: "User") -> int:
-    queryset = Attachment.objects.filter(uploader=user, post__isnull=True)
+    queryset = Attachment.objects.filter(user=user, post__isnull=True)
     return _get_size_usage(queryset)
 
 

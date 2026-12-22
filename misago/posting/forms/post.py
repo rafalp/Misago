@@ -158,7 +158,7 @@ class PostForm(PostingForm):
                 Attachment.objects.filter(
                     id__in=ids,
                     post__isnull=True,
-                    uploader=self.request.user,
+                    user=self.request.user,
                     is_deleted=False,
                 ).order_by("-id")[:limit]
             )

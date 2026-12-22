@@ -34,8 +34,8 @@ def category_relations_factory(
             category=category,
             thread=thread,
             post=thread_reply,
-            uploader_name="Anonymous",
-            uploader_slug="anonymous",
+            user_name="Anonymous",
+            user_slug="anonymous",
             name="filename.txt",
             slug="filename-txt",
         )

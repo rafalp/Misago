@@ -14,9 +14,9 @@ class Migration(migrations.Migration):
             INSERT INTO misago_attachments_attachment (
                 id,
                 post_id,
-                uploader_id,
-                uploader_name,
-                uploader_slug,
+                user_id,
+                user_name,
+                user_slug,
                 uploaded_at,
                 name,
                 upload,

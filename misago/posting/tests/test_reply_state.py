@@ -122,7 +122,7 @@ def test_reply_state_updates_existing_post(user, user_request, user_thread):
 def test_reply_state_assigns_attachments_to_category_thread_and_post(
     user_request, other_user_thread, user, text_file, attachment_factory
 ):
-    attachment = attachment_factory(text_file, uploader=user)
+    attachment = attachment_factory(text_file, user=user)
     assert not attachment.category
     assert not attachment.thread
     assert not attachment.post
@@ -143,9 +143,9 @@ def test_reply_state_updates_existing_post_attachments(
     user, user_request, user_thread, text_file, attachment_factory
 ):
     post = user_thread.first_post
-    post_attachment = attachment_factory(text_file, uploader=user, post=post)
+    post_attachment = attachment_factory(text_file, user=user, post=post)
 
-    attachment = attachment_factory(text_file, uploader=user)
+    attachment = attachment_factory(text_file, user=user)
     assert not attachment.category
     assert not attachment.thread
     assert not attachment.post

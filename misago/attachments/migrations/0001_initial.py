@@ -64,7 +64,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    "uploader",
+                    "user",
                     models.ForeignKey(
                         blank=True,
                         null=True,
@@ -73,8 +73,8 @@ class Migration(migrations.Migration):
                         to=settings.AUTH_USER_MODEL,
                     ),
                 ),
-                ("uploader_name", models.CharField(max_length=255)),
-                ("uploader_slug", models.CharField(max_length=255)),
+                ("user_name", models.CharField(max_length=255)),
+                ("user_slug", models.CharField(max_length=255)),
                 (
                     "uploaded_at",
                     models.DateTimeField(

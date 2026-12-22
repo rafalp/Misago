@@ -349,7 +349,7 @@ def test_check_delete_attachment_permission_fails_category_moderator_for_unused_
 def test_check_delete_attachment_permission_passes_uploader_for_unused_attachment(
     user, text_attachment, cache_versions
 ):
-    text_attachment.uploader = user
+    text_attachment.user = user
     text_attachment.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)

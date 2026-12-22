@@ -39,9 +39,9 @@ def test_post_edit_state_save_updates_post_attachments(
     user, other_user, user_request, other_user_thread, text_file, attachment_factory
 ):
     post = other_user_thread.first_post
-    post_attachment = attachment_factory(text_file, uploader=other_user, post=post)
+    post_attachment = attachment_factory(text_file, user=other_user, post=post)
 
-    attachment = attachment_factory(text_file, uploader=user)
+    attachment = attachment_factory(text_file, user=user)
     assert not attachment.category
     assert not attachment.thread
     assert not attachment.post
@@ -55,14 +55,14 @@ def test_post_edit_state_save_updates_post_attachments(
     assert post_attachment.category == other_user_thread.category
     assert post_attachment.thread == other_user_thread
     assert post_attachment.post == post
-    assert post_attachment.uploader == other_user
+    assert post_attachment.user == other_user
     assert post_attachment.uploaded_at < state.timestamp
 
     attachment.refresh_from_db()
     assert attachment.category == other_user_thread.category
     assert attachment.thread == other_user_thread
     assert attachment.post == post
-    assert attachment.uploader == user
+    assert attachment.user == user
     assert attachment.uploaded_at == state.timestamp
 
 
@@ -70,9 +70,9 @@ def test_post_edit_state_save_deletes_post_attachments(
     user, other_user, user_request, other_user_thread, text_file, attachment_factory
 ):
     post = other_user_thread.first_post
-    post_attachment = attachment_factory(text_file, uploader=other_user, post=post)
+    post_attachment = attachment_factory(text_file, user=other_user, post=post)
 
-    attachment = attachment_factory(text_file, uploader=user, post=post)
+    attachment = attachment_factory(text_file, user=user, post=post)
 
     state = PostEditState(user_request, other_user_thread.first_post)
     state.set_post_content(parse("Edit reply"))
@@ -84,14 +84,14 @@ def test_post_edit_state_save_deletes_post_attachments(
     assert post_attachment.category == other_user_thread.category
     assert post_attachment.thread == other_user_thread
     assert post_attachment.post == post
-    assert post_attachment.uploader == other_user
+    assert post_attachment.user == other_user
     assert post_attachment.uploaded_at < state.timestamp
 
     attachment.refresh_from_db()
     assert not attachment.category
     assert not attachment.thread
     assert not attachment.post
-    assert not attachment.uploader
+    assert not attachment.user
     assert attachment.is_deleted
 
 
@@ -99,9 +99,9 @@ def test_post_edit_state_save_deletes_unused_attachments(
     user, other_user, user_request, other_user_thread, text_file, attachment_factory
 ):
     post = other_user_thread.first_post
-    post_attachment = attachment_factory(text_file, uploader=other_user, post=post)
+    post_attachment = attachment_factory(text_file, user=other_user, post=post)
 
-    unused_attachment = attachment_factory(text_file, uploader=user)
+    unused_attachment = attachment_factory(text_file, user=user)
 
     state = PostEditState(user_request, other_user_thread.first_post)
     state.set_post_content(parse("Edit reply"))
@@ -113,14 +113,14 @@ def test_post_edit_state_save_deletes_unused_attachments(
     assert post_attachment.category == other_user_thread.category
     assert post_attachment.thread == other_user_thread
     assert post_attachment.post == post
-    assert post_attachment.uploader == other_user
+    assert post_attachment.user == other_user
     assert post_attachment.uploaded_at < state.timestamp
 
     unused_attachment.refresh_from_db()
     assert not unused_attachment.category
     assert not unused_attachment.thread
     assert not unused_attachment.post
-    assert not unused_attachment.uploader
+    assert not unused_attachment.user
     assert unused_attachment.is_deleted
 
 

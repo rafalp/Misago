@@ -126,7 +126,7 @@ def delete_user_threads(sender, **kwargs):
 
 @receiver(archive_user_data)
 def archive_user_attachments(sender, archive=None, **kwargs):
-    queryset = Attachment.objects.filter(uploader=sender).order_by("id")
+    queryset = Attachment.objects.filter(user=sender).order_by("id")
     for attachment in queryset.iterator(chunk_size=50):
         archive.add_model_file(
             attachment.upload,
@@ -275,8 +275,8 @@ def update_usernames(sender, **kwargs):
         if update_post_last_likes:
             post.save(update_fields=["last_likes"])
 
-    Attachment.objects.filter(uploader=sender).update(
-        uploader_name=sender.username, uploader_slug=sender.slug
+    Attachment.objects.filter(user=sender).update(
+        user_name=sender.username, user_slug=sender.slug
     )
 
     Poll.objects.filter(starter=sender).update(

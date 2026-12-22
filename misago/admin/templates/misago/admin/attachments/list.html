@@ -60,10 +60,10 @@
   {{ item.filetype_name }}
 </td>
 <td class="small text-truncate" style="max-width: 140px;">
-  {% if item.uploader %}
-    <a href="{{ item.uploader.get_absolute_url }}" class="item-title" target="_blank">{{ item.uploader }}</a>
+  {% if item.user %}
+    <a href="{{ item.user.get_absolute_url }}" class="item-title" target="_blank">{{ item.user }}</a>
   {% else %}
-    <span class="item-title">{{ item.uploader_name }}</span>
+    <span class="item-title">{{ item.user_name }}</span>
   {% endif %}
 </td>
 <td class="small text-truncate" style="max-width: 150px;">
@@ -111,7 +111,7 @@
 {% block filters-modal-body %}
 <div class="row">
   <div class="col">
-    {% form_row filter_form.uploader %}
+    {% form_row filter_form.user %}
   </div>
 </div>
 <div class="row">

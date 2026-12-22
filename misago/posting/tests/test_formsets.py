@@ -593,16 +593,14 @@ def test_get_thread_edit_formset_loads_post_attachments(
         user_permissions=UserPermissionsProxy(user, cache_versions),
     )
 
-    attachment = attachment_factory(text_file, uploader=user, post=thread.first_post)
+    attachment = attachment_factory(text_file, user=user, post=thread.first_post)
     second_attachment = attachment_factory(
-        text_file, uploader=other_user, post=thread.first_post
+        text_file, user=other_user, post=thread.first_post
     )
-    attachment_factory(text_file, uploader=other_user, post=other_thread.first_post)
-    attachment_factory(text_file, uploader=user)
-    attachment_factory(text_file, uploader=other_user)
-    attachment_factory(
-        text_file, uploader=user, post=thread.first_post, is_deleted=True
-    )
+    attachment_factory(text_file, user=other_user, post=other_thread.first_post)
+    attachment_factory(text_file, user=user)
+    attachment_factory(text_file, user=other_user)
+    attachment_factory(text_file, user=user, post=thread.first_post, is_deleted=True)
 
     formset = get_thread_edit_formset(request, thread.first_post)
     assert formset.title
@@ -697,19 +695,19 @@ def test_get_private_thread_edit_formset_loads_post_attachments(
     )
 
     attachment = attachment_factory(
-        text_file, uploader=user, post=private_thread.first_post
+        text_file, user=user, post=private_thread.first_post
     )
     second_attachment = attachment_factory(
-        text_file, uploader=other_user, post=private_thread.first_post
+        text_file, user=other_user, post=private_thread.first_post
     )
     attachment_factory(
-        text_file, uploader=other_user, post=other_user_private_thread.first_post
+        text_file, user=other_user, post=other_user_private_thread.first_post
     )
-    attachment_factory(text_file, uploader=user)
-    attachment_factory(text_file, uploader=other_user)
+    attachment_factory(text_file, user=user)
+    attachment_factory(text_file, user=other_user)
     attachment_factory(
         text_file,
-        uploader=user,
+        user=user,
         post=other_user_private_thread.first_post,
         is_deleted=True,
     )
@@ -819,16 +817,14 @@ def test_get_thread_post_edit_formset_loads_post_attachments(
         user_permissions=UserPermissionsProxy(user, cache_versions),
     )
 
-    attachment = attachment_factory(text_file, uploader=user, post=thread.first_post)
+    attachment = attachment_factory(text_file, user=user, post=thread.first_post)
     second_attachment = attachment_factory(
-        text_file, uploader=other_user, post=thread.first_post
+        text_file, user=other_user, post=thread.first_post
     )
-    attachment_factory(text_file, uploader=other_user, post=other_thread.first_post)
-    attachment_factory(text_file, uploader=user)
-    attachment_factory(text_file, uploader=other_user)
-    attachment_factory(
-        text_file, uploader=user, post=thread.first_post, is_deleted=True
-    )
+    attachment_factory(text_file, user=other_user, post=other_thread.first_post)
+    attachment_factory(text_file, user=user)
+    attachment_factory(text_file, user=other_user)
+    attachment_factory(text_file, user=user, post=thread.first_post, is_deleted=True)
 
     formset = get_thread_post_edit_formset(request, thread.first_post)
     assert not formset.title
@@ -923,18 +919,18 @@ def test_get_private_thread_post_edit_formset_loads_post_attachments(
     )
 
     attachment = attachment_factory(
-        text_file, uploader=user, post=private_thread.first_post
+        text_file, user=user, post=private_thread.first_post
     )
     second_attachment = attachment_factory(
-        text_file, uploader=other_user, post=private_thread.first_post
+        text_file, user=other_user, post=private_thread.first_post
     )
     attachment_factory(
-        text_file, uploader=other_user, post=other_user_private_thread.first_post
+        text_file, user=other_user, post=other_user_private_thread.first_post
     )
-    attachment_factory(text_file, uploader=user)
-    attachment_factory(text_file, uploader=other_user)
+    attachment_factory(text_file, user=user)
+    attachment_factory(text_file, user=other_user)
     attachment_factory(
-        text_file, uploader=user, post=private_thread.first_post, is_deleted=True
+        text_file, user=user, post=private_thread.first_post, is_deleted=True
     )
 
     formset = get_private_thread_post_edit_formset(request, private_thread.first_post)

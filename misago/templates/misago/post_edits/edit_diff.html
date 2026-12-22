@@ -134,18 +134,18 @@
                   </div>
                 </li>
               {% endif %}
-              {% if attachment.uploader_id %}
+              {% if attachment.user_id %}
                 <li>
                   <div class="edit-diff-attachment-info-bullet" aria-hidden="true">&bull;</div>
-                  <a href="{% url 'misago:user' pk=attachment.uploader_id slug=attachment.uploader_slug %}">
-                    {{ attachment.uploader_name }}
+                  <a href="{% url 'misago:user' pk=attachment.user_id slug=attachment.user_slug %}">
+                    {{ attachment.user_name }}
                   </a>
                 </li>
               {% else %}
                 <li>
                   <div class="edit-diff-attachment-info-bullet" aria-hidden="true">&bull;</div>
                   <div>
-                    {{ attachment.uploader_name }}
+                    {{ attachment.user_name }}
                   </div>
                 </li>
               {% endif %}

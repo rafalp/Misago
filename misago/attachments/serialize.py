@@ -15,7 +15,7 @@ def _serialize_attachment_action(attachment: Attachment) -> dict:
         "key": getattr(attachment, "upload_key", None),
         "name": attachment.name,
         "url": attachment.get_details_url(),
-        "uploader": _serialize_uploader(attachment),
+        "user": _serialize_user(attachment),
         "filetype": _serialize_filetype(attachment.filetype),
         "content_type": attachment.content_type,
         "dimensions": _serialize_dimensions(attachment.dimensions),
@@ -24,16 +24,16 @@ def _serialize_attachment_action(attachment: Attachment) -> dict:
     }
 
 
-def _serialize_uploader(attachment: Attachment) -> dict:
-    if attachment.uploader:
+def _serialize_user(attachment: Attachment) -> dict:
+    if attachment.user:
         return {
-            "id": attachment.uploader.id,
-            "username": attachment.uploader.username,
+            "id": attachment.user.id,
+            "username": attachment.user.username,
         }
 
     return {
         "id": None,
-        "username": attachment.uploader_name,
+        "username": attachment.user_name,
     }
 
 

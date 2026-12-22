@@ -1176,11 +1176,11 @@ def test_private_thread_reply_view_uploads_attachment_on_submit(
 
     other_user_private_thread.refresh_from_db()
 
-    attachment = Attachment.objects.get(uploader=user)
+    attachment = Attachment.objects.get(user=user)
     assert attachment.category_id == other_user_private_thread.category_id
     assert attachment.thread_id == other_user_private_thread.id
     assert attachment.post_id == other_user_private_thread.last_post_id
-    assert attachment.uploader_id == user.id
+    assert attachment.user_id == user.id
     assert not attachment.is_deleted
     assert attachment.name == "test.txt"
 
@@ -1217,11 +1217,11 @@ def test_private_thread_reply_view_uploads_attachment_on_preview_or_upload(
 
     other_user_private_thread.refresh_from_db()
 
-    attachment = Attachment.objects.get(uploader=user)
+    attachment = Attachment.objects.get(user=user)
     assert attachment.category_id is None
     assert attachment.thread_id is None
     assert attachment.post_id is None
-    assert attachment.uploader_id == user.id
+    assert attachment.user_id == user.id
     assert not attachment.is_deleted
     assert attachment.name == "test.txt"
 

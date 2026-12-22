@@ -75,7 +75,7 @@ def test_start_state_updates_user(user_request, default_category, user):
 def test_start_state_assigns_attachments_to_category_thread_and_post(
     user_request, default_category, user, text_file, attachment_factory
 ):
-    attachment = attachment_factory(text_file, uploader=user)
+    attachment = attachment_factory(text_file, user=user)
     assert not attachment.category
     assert not attachment.thread
     assert not attachment.post
@@ -96,7 +96,7 @@ def test_start_state_assigns_attachments_to_category_thread_and_post(
 def test_start_state_deletes_unused_attachments(
     user_request, default_category, user, text_file, attachment_factory
 ):
-    attachment = attachment_factory(text_file, uploader=user)
+    attachment = attachment_factory(text_file, user=user)
     assert not attachment.category
     assert not attachment.thread
     assert not attachment.post
@@ -118,7 +118,7 @@ def test_start_state_deletes_unused_attachments(
 def test_start_state_delete_attachments_excludes_unknown_attachments(
     user_request, default_category, user, text_file, attachment_factory, post
 ):
-    attachment = attachment_factory(text_file, uploader=user, post=post)
+    attachment = attachment_factory(text_file, user=user, post=post)
     assert attachment.category == post.category
     assert attachment.thread == post.thread
     assert attachment.post == post

@@ -167,8 +167,8 @@ def test_old_post_is_excluded_from_analytics(
 
 def test_recent_attachment_appears_in_current_analytics(admin_graphql_client):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="text.txt",
         slug="text-txt",
@@ -185,8 +185,8 @@ def test_recent_attachment_appears_in_current_analytics(admin_graphql_client):
 
 def test_older_attachment_appears_in_previous_analytics(admin_graphql_client):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=previous_datetime,
         name="text.txt",
         slug="text-txt",
@@ -203,8 +203,8 @@ def test_older_attachment_appears_in_previous_analytics(admin_graphql_client):
 
 def test_old_attachment_is_excluded_from_analytics(admin_graphql_client):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=excluded_datetime,
         name="text.txt",
         slug="text-txt",

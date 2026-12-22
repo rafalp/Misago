@@ -530,7 +530,7 @@ class AccountAttachmentsView(AccountSettingsFormView):
 
     def get_attachments(self, request: HttpRequest) -> dict:
         queryset = Attachment.objects.filter(
-            uploader=request.user, is_deleted=False
+            user=request.user, is_deleted=False
         ).prefetch_related("category", "thread", "post")
 
         result = paginate_queryset(request, queryset, 20, "-id")
@@ -543,7 +543,7 @@ class AccountAttachmentsView(AccountSettingsFormView):
 
         items: list[dict] = []
         for attachment in result.items:
-            attachment.uploader = request.user
+            attachment.user = request.user
 
             if attachment.post:
                 with permission_check() as can_see_post:

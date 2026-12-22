@@ -143,9 +143,9 @@ def _serialize_attachments(
         serialized_attachments.append(
             {
                 "id": attachment.id,
-                "uploader_id": attachment.uploader_id,
-                "uploader_name": attachment.uploader_name,
-                "uploader_slug": attachment.uploader_slug,
+                "user_id": attachment.user_id,
+                "user_name": attachment.user_name,
+                "user_slug": attachment.user_slug,
                 "uploaded_at": attachment.uploaded_at.isoformat(),
                 "name": attachment.name,
                 "slug": attachment.slug,

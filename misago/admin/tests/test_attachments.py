@@ -160,7 +160,7 @@ def test_attachments_list_renders_posted_video_attachment(
     assert_contains(response, post.get_absolute_url())
 
 
-def test_attachments_list_searches_attachment_by_uploader(
+def test_attachments_list_searches_attachment_by_user(
     admin_client,
     other_user,
     text_attachment,
@@ -168,7 +168,7 @@ def test_attachments_list_searches_attachment_by_uploader(
     other_user_text_attachment,
 ):
     response = admin_client.get(
-        attachments_url + f"?redirected=1&uploader={other_user.slug}"
+        attachments_url + f"?redirected=1&user={other_user.slug}"
     )
     assert_contains(response, other_user_text_attachment.get_absolute_url())
     assert_not_contains(response, user_text_attachment.get_absolute_url())
@@ -255,7 +255,7 @@ def test_attachments_list_deletes_broken_attachments(
 def test_attachments_list_deletes_attachments(
     admin_client, text_file, image_small, user, attachment_factory
 ):
-    attachment = attachment_factory(text_file, uploader=user)
+    attachment = attachment_factory(text_file, user=user)
     attachment_other = attachment_factory(image_small)
 
     response = admin_client.post(

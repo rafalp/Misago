@@ -16,8 +16,8 @@ def test_get_total_attachment_storage_usage_returns_sum_of_all_attachments_sizes
         category=post.category,
         thread=post.thread,
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -25,8 +25,8 @@ def test_get_total_attachment_storage_usage_returns_sum_of_all_attachments_sizes
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -46,8 +46,8 @@ def test_get_total_unused_attachments_size_returns_zero_if_no_unused_attachments
 ):
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -59,8 +59,8 @@ def test_get_total_unused_attachments_size_returns_zero_if_no_unused_attachments
 
 def test_get_total_unused_attachments_size_returns_sum_of_unused_attachments_sizes(db):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -68,8 +68,8 @@ def test_get_total_unused_attachments_size_returns_sum_of_unused_attachments_siz
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -78,8 +78,8 @@ def test_get_total_unused_attachments_size_returns_sum_of_unused_attachments_siz
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=3,
@@ -93,8 +93,8 @@ def test_get_total_unused_attachments_size_returns_sum_of_unused_attachments_siz
 def test_get_total_unused_attachments_size_excludes_posted_attachments_sizes(post):
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -102,8 +102,8 @@ def test_get_total_unused_attachments_size_excludes_posted_attachments_sizes(pos
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -120,8 +120,8 @@ def test_get_user_attachment_storage_usage_returns_zero_if_no_attachments_exist(
 
 def test_get_user_attachment_storage_usage_excludes_anonymous_users_attachments(user):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -135,9 +135,9 @@ def test_get_user_attachment_storage_usage_excludes_other_users_attachments(
     user, other_user
 ):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -155,9 +155,9 @@ def test_get_total_attachment_storage_usage_returns_sum_of_user_attachments_size
         category=post.category,
         thread=post.thread,
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -165,9 +165,9 @@ def test_get_total_attachment_storage_usage_returns_sum_of_user_attachments_size
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -184,8 +184,8 @@ def test_get_user_unused_attachments_size_returns_zero_if_no_attachments_exist(u
 
 def test_get_user_unused_attachments_size_excludes_anonymous_users_attachments(user):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -199,9 +199,9 @@ def test_get_user_unused_attachments_size_excludes_other_users_attachments(
     user, other_user
 ):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -215,8 +215,8 @@ def test_get_user_unused_attachments_size_excludes_other_users_attachments(
 def test_get_user_unused_attachments_size_excludes_posted_attachments(user, post):
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -225,9 +225,9 @@ def test_get_user_unused_attachments_size_excludes_posted_attachments(user, post
     )
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,
@@ -242,9 +242,9 @@ def test_get_user_unused_attachments_size_returns_sum_of_user_attachments_sizes(
     user, post
 ):
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=50,
@@ -252,9 +252,9 @@ def test_get_user_unused_attachments_size_returns_sum_of_user_attachments_sizes(
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=20,

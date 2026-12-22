@@ -17,13 +17,13 @@
       </div>
       <div class="col-xs-12 col-sm-6 col-md-3 text-ellipsis">
         <strong>{% translate "Uploader:" context "attachment details page" %}</strong>
-        {% if attachment.uploader %}
-          <a href="{{ attachment.uploader.get_absolute_url }}" class="item-link">
-            {{ attachment.uploader.username }}
+        {% if attachment.user %}
+          <a href="{{ attachment.user.get_absolute_url }}" class="item-link">
+            {{ attachment.user.username }}
           </a>
         {% else %}
           <span>
-            {{ attachment.uploader_name }}
+            {{ attachment.user_name }}
           </span>
         {% endif %}
       </div>
