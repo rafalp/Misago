@@ -1,3 +1,4 @@
+import pytest
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import get_random_string
@@ -7,6 +8,7 @@ from ...likes.like import like_post
 from ...permissions.enums import (
     CanSeePostEdits,
     CanSeePostLikes,
+    CanSeeUserStatuses,
     CategoryPermission,
     PermissionValue,
 )
@@ -14,6 +16,9 @@ from ...permissions.models import CategoryGroupPermission
 from ...solutions.lock import lock_thread_solution
 from ...solutions.select import select_thread_solution
 from ...test import assert_contains, assert_not_contains
+from ...users.bans import ban_user
+from ...userstatus.enums import ShowUserStatus
+from ...userstatus.models import UserOnline
 
 
 def test_thread_detail_view_returns_redirect_to_first_page_if_page_is_out_of_range(
@@ -264,6 +269,694 @@ def test_thread_detail_view_shows_user_post_to_moderator(
     )
     assert_contains(response, post.get_absolute_url())
     assert_contains(response, post.content)
+
+
+def test_thread_detail_view_shows_user_post_without_status_to_anonymous_user(
+    thread_reply_factory, client, thread, other_user
+):
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_online_status_to_anonymous_user(
+    thread_reply_factory, client, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.ONLINE_AND_BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.BANS,
+)
+def test_thread_detail_view_shows_user_post_without_online_status_to_anonymous_user_if_setting_is_bans(
+    thread_reply_factory, client, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.ONLINE_AND_BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.NONE,
+)
+def test_thread_detail_view_shows_user_post_without_online_status_to_anonymous_user_if_setting_is_none(
+    thread_reply_factory, client, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_online_status_to_anonymous_user_without_permission(
+    thread_reply_factory, client, guests_group, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    guests_group.can_see_user_statuses = CanSeeUserStatuses.NO
+    guests_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_online_status_to_anonymous_user_with_always_permission(
+    thread_reply_factory, client, guests_group, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    guests_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    guests_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_hidden_online_status_to_anonymous_user(
+    thread_reply_factory, client, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.ONLINE_AND_BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.BANS,
+)
+def test_thread_detail_view_shows_user_post_without_hidden_online_status_to_anonymous_user_if_setting_is_bans(
+    thread_reply_factory, client, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.ONLINE_AND_BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.NONE,
+)
+def test_thread_detail_view_shows_user_post_without_hidden_online_status_to_anonymous_user_if_setting_is_none(
+    thread_reply_factory, client, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_online_status_to_anonymous_user_with_not_hidden_permission(
+    thread_reply_factory, client, guests_group, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    guests_group.can_see_user_statuses = CanSeeUserStatuses.NOT_HIDDEN
+    guests_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_hidden_online_status_to_anonymous_user_with_always_permission(
+    thread_reply_factory, client, guests_group, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    guests_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    guests_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_banned_status_to_anonymous_user(
+    thread_reply_factory, client, thread, other_user
+):
+    ban_user(other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_hiding_presence_with_banned_status_to_anonymous_user(
+    thread_reply_factory, client, thread, other_user
+):
+    ban_user(other_user)
+
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.ONLINE_AND_BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.BANS,
+)
+def test_thread_detail_view_shows_user_post_with_banned_status_to_anonymous_user_if_setting_is_bans(
+    thread_reply_factory, client, thread, other_user
+):
+    ban_user(other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.ONLINE_AND_BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.NONE,
+)
+def test_thread_detail_view_shows_user_post_without_banned_status_to_anonymous_user_if_setting_is_none(
+    thread_reply_factory, client, thread, other_user
+):
+    ban_user(other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@pytest.mark.parametrize("permission", CanSeeUserStatuses)
+def test_thread_detail_view_shows_user_post_with_banned_status_to_anonymous_user_with_any_statuses_permission(
+    thread_reply_factory, client, guests_group, thread, other_user, permission
+):
+    ban_user(other_user)
+
+    guests_group.can_see_user_statuses = permission
+    guests_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_status_to_user(
+    thread_reply_factory, user_client, thread, other_user
+):
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_online_status_to_user(
+    thread_reply_factory, user_client, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.ONLINE_AND_BANS,
+)
+def test_thread_detail_view_shows_user_post_without_online_status_to_user_if_setting_is_bans(
+    thread_reply_factory, user_client, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.NONE,
+    posts_show_user_status_anonymous=ShowUserStatus.ONLINE_AND_BANS,
+)
+def test_thread_detail_view_shows_user_post_without_online_status_to_user_if_setting_is_none(
+    thread_reply_factory, user_client, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_online_status_to_user_without_permission(
+    thread_reply_factory, user_client, members_group, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    members_group.can_see_user_statuses = CanSeeUserStatuses.NO
+    members_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_online_status_to_user_with_always_permission(
+    thread_reply_factory, user_client, members_group, thread, other_user
+):
+    UserOnline.objects.create(user=other_user)
+
+    members_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    members_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_hidden_online_status_to_user(
+    thread_reply_factory, user_client, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.ONLINE_AND_BANS,
+)
+def test_thread_detail_view_shows_user_post_without_hidden_online_status_to_user_if_setting_is_bans(
+    thread_reply_factory, user_client, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.NONE,
+    posts_show_user_status_anonymous=ShowUserStatus.ONLINE_AND_BANS,
+)
+def test_thread_detail_view_shows_user_post_without_hidden_online_status_to_user_if_setting_is_none(
+    thread_reply_factory, user_client, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_without_online_status_to_user_with_not_hidden_permission(
+    thread_reply_factory, user_client, members_group, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    members_group.can_see_user_statuses = CanSeeUserStatuses.NOT_HIDDEN
+    members_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_hidden_online_status_to_user_with_always_permission(
+    thread_reply_factory, user_client, members_group, thread, other_user
+):
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    UserOnline.objects.create(user=other_user)
+
+    members_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    members_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_with_banned_status_to_user(
+    thread_reply_factory, user_client, thread, other_user
+):
+    ban_user(other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+def test_thread_detail_view_shows_user_post_hiding_presence_with_banned_status_to_user(
+    thread_reply_factory, user_client, thread, other_user
+):
+    ban_user(other_user)
+
+    other_user.is_hiding_presence = True
+    other_user.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.BANS,
+    posts_show_user_status_anonymous=ShowUserStatus.ONLINE_AND_BANS,
+)
+def test_thread_detail_view_shows_user_post_with_banned_status_to_user_if_setting_is_bans(
+    thread_reply_factory, user_client, thread, other_user
+):
+    ban_user(other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@override_dynamic_settings(
+    posts_show_user_status_authenticated=ShowUserStatus.NONE,
+    posts_show_user_status_anonymous=ShowUserStatus.ONLINE_AND_BANS,
+)
+def test_thread_detail_view_shows_user_post_without_banned_status_to_user_if_setting_is_none(
+    thread_reply_factory, user_client, thread, other_user
+):
+    ban_user(other_user)
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_not_contains(response, "Banned")
+    assert_not_contains(response, "Online")
+
+
+@pytest.mark.parametrize("permission", CanSeeUserStatuses)
+def test_thread_detail_view_shows_user_post_with_banned_status_to_user_with_any_statuses_permission(
+    thread_reply_factory, user_client, members_group, thread, other_user, permission
+):
+    ban_user(other_user)
+
+    members_group.can_see_user_statuses = permission
+    members_group.save()
+
+    post = thread_reply_factory(
+        thread, content=get_random_string(12), poster=other_user
+    )
+
+    response = user_client.get(
+        reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
+    )
+    assert_contains(response, post.get_absolute_url())
+    assert_contains(response, post.content)
+    assert_contains(response, "Banned")
+    assert_not_contains(response, "Online")
 
 
 def test_thread_detail_view_shows_user_post_with_posts_count(

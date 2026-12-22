@@ -60,62 +60,71 @@
         border-radius: @border-radius-base;
       }
 
-      .post-feed-item-post-side-avatar-status-banned,
-      .post-feed-item-post-side-avatar-status-online,
-      .post-feed-item-post-side-avatar-status-online-hidden {
-        position: absolute;
-        bottom: -4px;
-        right: -4px;
+      &-status {
+        &-banned,
+        &-online,
+        &-online-hidden {
+          position: absolute;
+          bottom: -4px;
+          right: -4px;
 
-        display: inline-block;
-        padding: 4px;
-
-        font-size: 0;
-        line-height: 0;
-
-        background-color: @body-bg;
-        border-radius: 100%;
-      }
-
-      .post-feed-item-post-side-avatar-status-banned {
-        padding: 3px;
-
-        svg {
-          position: relative;
-          bottom: 1px;
-
-          width: 14px;
-          height: 14px;
-
-          color: @user-status-banned;
-        }
-      }
-
-      .post-feed-item-post-side-avatar-status-online,
-      .post-feed-item-post-side-avatar-status-online-hidden {
-        span {
           display: inline-block;
+          padding: 4px;
+
+          font-size: 0;
+          line-height: 0;
+
+          background-color: @body-bg;
         }
-      }
 
-      .post-feed-item-post-side-avatar-status-online span {
-        width: 12px;
-        height: 12px;
+        &-banned {
+          padding: 3px;
+          border-radius: 8px 0 0 0;
 
-        background-color: @user-status-online;
-        border-radius: 100%;
-      }
+          svg {
+            position: relative;
+            bottom: 1px;
 
-      .post-feed-item-post-side-avatar-status-online-hidden {
-        padding: 5px;
+            width: 16px;
+            height: 16px;
 
-        span {
-          width: 10px;
-          height: 10px;
+            color: @user-status-banned;
+          }
+        }
 
-          background-color: @user-status-online-hidden;
-          border-radius: 2px;
+        &-online,
+        &-online-hidden {
+          span {
+            display: inline-block;
+          }
+        }
+
+        &-online {
+          border-radius: 100%;
+
+          span {
+            width: 12px;
+            height: 12px;
+
+            background-color: @user-status-online;
+            border-radius: 100%;
+          }
+        }
+
+        &-online-hidden {
+          bottom: -3px;
+          right: -3px;
+
+          border-radius: 4px;
           rotate: 45deg;
+
+          span {
+            width: 10px;
+            height: 10px;
+
+            background-color: @user-status-online-hidden;
+            border-radius: 2px;
+          }
         }
       }
     }
@@ -223,10 +232,85 @@
 
     &-bit {
       &-avatar {
+        position: relative;
+
+        display: block;
+        width: 32px;
+        height: 32px;
+
         line-height: 0;
 
         img {
           border-radius: @border-radius-small;
+        }
+
+        &-status {
+          &-banned,
+          &-online,
+          &-online-hidden {
+            position: absolute;
+            bottom: -3px;
+            right: -3px;
+
+            display: inline-block;
+            padding: 3px;
+
+            font-size: 0;
+            line-height: 0;
+
+            background-color: @body-bg;
+          }
+
+          &-banned {
+            padding: 2px;
+
+            border-radius: 4px 0 0 0;
+
+            svg {
+              position: relative;
+              bottom: 1px;
+
+              width: 14px;
+              height: 14px;
+
+              color: @user-status-banned;
+            }
+          }
+
+          &-online,
+          &-online-hidden {
+            span {
+              display: inline-block;
+            }
+          }
+
+          &-online {
+            border-radius: 100%;
+
+            span {
+              width: 8px;
+              height: 8px;
+
+              background-color: @user-status-online;
+              border-radius: 100%;
+            }
+          }
+
+          &-online-hidden {
+            bottom: -2px;
+            right: -2px;
+
+            border-radius: 3px;
+            rotate: 45deg;
+
+            span {
+              width: 6px;
+              height: 6px;
+
+              background-color: @user-status-online-hidden;
+              border-radius: 1px;
+            }
+          }
         }
       }
 
