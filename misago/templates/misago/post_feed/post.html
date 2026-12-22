@@ -327,7 +327,7 @@
           </div>
 
           {% if moderation %}
-            <label class="post-feed-item-checkbox">
+            <label class="post-feed-item-post-header-checkbox">
               <input type="checkbox" name="posts" form="posts-moderation" value="{{ post.id }}"{% if is_selected %} checked{% endif %}>
             </label>
           {% endif %}
@@ -418,159 +418,159 @@
           {% endif %}
           {% includecomponents post_body_bottom_components %}
         </div>
+      </div>
 
-        <div class="post-feed-item-post-body-footer">
-          <div class="post-feed-item-post-body-footer-left">
-            {% if not likes.is_liked and likes.like_url %}
+      <div class="post-feed-item-post-footer">
+        <div class="post-feed-item-post-footer-left">
+          {% if not likes.is_liked and likes.like_url %}
+            <form
+              id="post-feed-item-post-like-{{ post.id }}"
+              action="{{ likes.like_url }}"
+              method="post"
+              hx-post="{{ likes.like_url }}"
+              hx-target="this"
+              hx-swap="outerHTML"
+            >
+              {% csrf_token %}
+              <button
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-like"
+                type="submit"
+                hx-disabled-elt="this"
+              >
+                <span class="material-icon">favorite_border</span>
+                {% translate "Like" context "posts feed like post" %}
+              </button>
+            </form>
+          {% elif likes.is_liked %}
+            {% if likes.unlike_url %}
               <form
                 id="post-feed-item-post-like-{{ post.id }}"
-                action="{{ likes.like_url }}"
+                action="{{ likes.unlike_url }}"
                 method="post"
-                hx-post="{{ likes.like_url }}"
+                hx-post="{{ likes.unlike_url }}"
                 hx-target="this"
                 hx-swap="outerHTML"
               >
                 {% csrf_token %}
                 <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-like"
+                  class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-liked"
                   type="submit"
                   hx-disabled-elt="this"
-                >
-                  <span class="material-icon">favorite_border</span>
-                  {% translate "Like" context "posts feed like post" %}
-                </button>
-              </form>
-            {% elif likes.is_liked %}
-              {% if likes.unlike_url %}
-                <form
-                  id="post-feed-item-post-like-{{ post.id }}"
-                  action="{{ likes.unlike_url }}"
-                  method="post"
-                  hx-post="{{ likes.unlike_url }}"
-                  hx-target="this"
-                  hx-swap="outerHTML"
-                >
-                  {% csrf_token %}
-                  <button
-                    class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-liked"
-                    type="submit"
-                    hx-disabled-elt="this"
-                  >
-                    <span class="material-icon">favorite</span>
-                    {% translate "Liked" context "posts feed like post btn" %}
-                  </button>
-                </form>
-              {% else %}
-                <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-liked"
-                  disabled
                 >
                   <span class="material-icon">favorite</span>
                   {% translate "Liked" context "posts feed like post btn" %}
                 </button>
-              {% endif %}
-            {% endif %}
-            {% if select_solution_url %}
-              <form
-                action="{{ select_solution_url }}"
-                method="post"
-                {% if thread.has_solution %}
-                mg-confirm="{% translate 'Change the thread solution?' context 'thread solution change confirmation' %}"
-                {% endif %}
-              >
-                {% csrf_token %}
-                <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-select-solution"
-                  type="submit"
-                >
-                  {% include "tabler/rosette-discount-check.svg" %}
-                  {% translate "Solution" context "posts feed select solution" %}
-                </button>
               </form>
-            {% elif clear_solution_url %}
-              <form
-                action="{{ clear_solution_url }}"
-                method="post"
-                mg-confirm="{% translate 'Clear the thread solution?' context 'thread solution clear confirmation' %}"
-              >
-                {% csrf_token %}
-                <input type="hidden" name="next" value="post" />
-                <button
-                  class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-clear-solution"
-                  type="submit"
-                >
-                  {% include "tabler/rosette-discount-check-filled.svg" %}
-                  {% translate "Solution" context "posts feed select solution" %}
-                </button>
-              </form>
-            {% elif user.is_authenticated and user.id == thread.starter_id and is_solution %}
+            {% else %}
               <button
-                class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-clear-solution"
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-liked"
                 disabled
+              >
+                <span class="material-icon">favorite</span>
+                {% translate "Liked" context "posts feed like post btn" %}
+              </button>
+            {% endif %}
+          {% endif %}
+          {% if select_solution_url %}
+            <form
+              action="{{ select_solution_url }}"
+              method="post"
+              {% if thread.has_solution %}
+              mg-confirm="{% translate 'Change the thread solution?' context 'thread solution change confirmation' %}"
+              {% endif %}
+            >
+              {% csrf_token %}
+              <button
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-select-solution"
+                type="submit"
+              >
+                {% include "tabler/rosette-discount-check.svg" %}
+                {% translate "Solution" context "posts feed select solution" %}
+              </button>
+            </form>
+          {% elif clear_solution_url %}
+            <form
+              action="{{ clear_solution_url }}"
+              method="post"
+              mg-confirm="{% translate 'Clear the thread solution?' context 'thread solution clear confirmation' %}"
+            >
+              {% csrf_token %}
+              <input type="hidden" name="next" value="post" />
+              <button
+                class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-clear-solution"
+                type="submit"
               >
                 {% include "tabler/rosette-discount-check-filled.svg" %}
                 {% translate "Solution" context "posts feed select solution" %}
               </button>
-            {% endif %}
-          </div>
-          <div class="post-feed-item-post-body-footer-right">
-            {% if edit_url %}
-              <a
-                class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-edit"
-                href="{{ edit_url }}"
-                hx-get="{{ edit_url }}?inline=true"
-                hx-target="#post-feed-item-post-{{ post.id }} .post-feed-item-post-body"
-                hx-swap="innerHTML show:#post-{{ post.id }}:top"
-              >
-                <span class="material-icon">edit</span>
-                {% translate "Edit" context "posts feed edit post btn" %}
-              </a>
-            {% endif %}
-            {% if quote_url %}
-              <a
-                class="btn post-feed-item-post-body-footer-btn post-feed-item-post-body-footer-btn-quote"
-                href="{{ quote_url }}"
-                mg-feed-action="quote"
-              >
-                <span class="material-icon">add_box</span>
-                {% translate "Quote" context "posts feed quote post btn" %}
-              </a>
-            {% endif %}
-          </div>
+            </form>
+          {% elif user.is_authenticated and user.id == thread.starter_id and is_solution %}
+            <button
+              class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-clear-solution"
+              disabled
+            >
+              {% include "tabler/rosette-discount-check-filled.svg" %}
+              {% translate "Solution" context "posts feed select solution" %}
+            </button>
+          {% endif %}
         </div>
-
-        {% if likes.messages %}
-          <div
-            id="post-feed-item-post-likes-{{ post.id }}"
-            class="post-feed-item-likes{% if likes.is_liked %} post-feed-item-likes-liked{% endif %}"
-          >
-            {% if likes.likes_url %}
-              {% for type, message in likes.messages.items %}
-                <a
-                  href="{{ likes.likes_url }}"
-                  class="post-feed-item-likes-message-{{ type }}"
-                  hx-ext="mg-modal"
-                  hx-get="{{ likes.likes_url }}?modal=true"
-                  hx-target="#misago-htmx-post-likes-modal"
-                  mg-loader="#modal-loader"
-                  mg-error="#modal-error"
-                  mg-modal="#post-likes-modal"
-                  mg-modal-title="{% blocktranslate trimmed with number=counter context 'post feed post likes modal title' %}Post #{{ number }} likes{% endblocktranslate %}"
-                >
-                  {{ message }}
-                </a>
-              {% endfor %}
-            {% else %}
-              {% for type, message in likes.messages.items %}
-                <span class="post-feed-item-likes-message-{{ type }}">{{ message }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
-        {% else %}
-          <div id="post-feed-item-post-likes-{{ post.id }}" class="post-feed-item-likes d-none"></div>
-        {% endif %}
-
+        <div class="post-feed-item-post-footer-right">
+          {% if edit_url %}
+            <a
+              class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-edit"
+              href="{{ edit_url }}"
+              hx-get="{{ edit_url }}?inline=true"
+              hx-target="#post-feed-item-post-{{ post.id }} .post-feed-item-post-body"
+              hx-swap="innerHTML show:#post-{{ post.id }}:top"
+            >
+              <span class="material-icon">edit</span>
+              {% translate "Edit" context "posts feed edit post btn" %}
+            </a>
+          {% endif %}
+          {% if quote_url %}
+            <a
+              class="btn post-feed-item-post-footer-btn post-feed-item-post-footer-btn-quote"
+              href="{{ quote_url }}"
+              mg-feed-action="quote"
+            >
+              <span class="material-icon">add_box</span>
+              {% translate "Quote" context "posts feed quote post btn" %}
+            </a>
+          {% endif %}
+        </div>
       </div>
+
+      {% if likes.messages %}
+        <div
+          id="post-feed-item-post-likes-{{ post.id }}"
+          class="post-feed-item-likes{% if likes.is_liked %} post-feed-item-likes-liked{% endif %}"
+        >
+          {% if likes.likes_url %}
+            {% for type, message in likes.messages.items %}
+              <a
+                href="{{ likes.likes_url }}"
+                class="post-feed-item-likes-message-{{ type }}"
+                hx-ext="mg-modal"
+                hx-get="{{ likes.likes_url }}?modal=true"
+                hx-target="#misago-htmx-post-likes-modal"
+                mg-loader="#modal-loader"
+                mg-error="#modal-error"
+                mg-modal="#post-likes-modal"
+                mg-modal-title="{% blocktranslate trimmed with number=counter context 'post feed post likes modal title' %}Post #{{ number }} likes{% endblocktranslate %}"
+              >
+                {{ message }}
+              </a>
+            {% endfor %}
+          {% else %}
+            {% for type, message in likes.messages.items %}
+              <span class="post-feed-item-likes-message-{{ type }}">{{ message }}</span>
+            {% endfor %}
+          {% endif %}
+        </div>
+      {% else %}
+        <div id="post-feed-item-post-likes-{{ post.id }}" class="post-feed-item-likes d-none"></div>
+      {% endif %}
+
     </div>
 
   </div>
