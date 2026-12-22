@@ -666,11 +666,11 @@ def test_thread_edit_view_uploads_attachment_on_submit(
     )
     assert response.status_code == 302
 
-    attachment = Attachment.objects.get(uploader=user)
+    attachment = Attachment.objects.get(user=user)
     assert attachment.category_id == user_thread.category_id
     assert attachment.thread_id == user_thread.id
     assert attachment.post_id == user_thread.first_post_id
-    assert attachment.uploader_id == user.id
+    assert attachment.user_id == user.id
     assert not attachment.is_deleted
     assert attachment.name == "test.txt"
 
@@ -683,9 +683,9 @@ def test_thread_edit_view_uploads_attachment_on_submit(
     assert post_edit.attachments == [
         {
             "id": attachment.id,
-            "uploader_id": attachment.uploader_id,
-            "uploader_name": attachment.uploader_name,
-            "uploader_slug": attachment.uploader_slug,
+            "user_id": attachment.user_id,
+            "user_name": attachment.user_name,
+            "user_slug": attachment.user_slug,
             "uploaded_at": ANY,
             "name": attachment.name,
             "slug": attachment.slug,
@@ -729,11 +729,11 @@ def test_thread_edit_view_uploads_attachment_on_preview_or_upload(
     assert_contains(response, user_thread.title)
     assert_contains(response, "misago-editor-attachments=")
 
-    attachment = Attachment.objects.get(uploader=user)
+    attachment = Attachment.objects.get(user=user)
     assert attachment.category_id is None
     assert attachment.thread_id is None
     assert attachment.post_id is None
-    assert attachment.uploader_id == user.id
+    assert attachment.user_id == user.id
     assert not attachment.is_deleted
     assert attachment.name == "test.txt"
 
@@ -927,9 +927,9 @@ def test_thread_edit_view_associates_unused_attachment_on_submit(
     assert post_edit.attachments == [
         {
             "id": user_text_attachment.id,
-            "uploader_id": user_text_attachment.uploader_id,
-            "uploader_name": user_text_attachment.uploader_name,
-            "uploader_slug": user_text_attachment.uploader_slug,
+            "user_id": user_text_attachment.user_id,
+            "user_name": user_text_attachment.user_name,
+            "user_slug": user_text_attachment.user_slug,
             "uploaded_at": attachment_uploaded_at.isoformat(),
             "name": user_text_attachment.name,
             "slug": user_text_attachment.slug,
@@ -1378,9 +1378,9 @@ def test_thread_edit_view_deletes_existing_attachment_on_submit(
     assert post_edit.attachments == [
         {
             "id": text_attachment.id,
-            "uploader_id": text_attachment.uploader_id,
-            "uploader_name": text_attachment.uploader_name,
-            "uploader_slug": text_attachment.uploader_slug,
+            "user_id": text_attachment.user_id,
+            "user_name": text_attachment.user_name,
+            "user_slug": text_attachment.user_slug,
             "uploaded_at": text_attachment.uploaded_at.isoformat(),
             "name": text_attachment.name,
             "slug": text_attachment.slug,

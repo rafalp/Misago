@@ -17,7 +17,7 @@ def test_serialize_attachment_serializes_user_attachment(user, user_image_attach
     assert data["key"] is None
     assert data["name"] == user_image_attachment.name
     assert data["url"] == user_image_attachment.get_details_url()
-    assert data["uploader"] == {"id": user.id, "username": user.username}
+    assert data["user"] == {"id": user.id, "username": user.username}
     assert data["filetype"] == {
         "id": "png",
         "is_media": True,
@@ -49,7 +49,7 @@ def test_serialize_attachment_serializes_anonymous_user_attachment(image_attachm
     assert data["key"] is None
     assert data["name"] == image_attachment.name
     assert data["url"] == image_attachment.get_details_url()
-    assert data["uploader"] == {"id": None, "username": "Anonymous"}
+    assert data["user"] == {"id": None, "username": "Anonymous"}
     assert data["filetype"] == {
         "id": "png",
         "is_media": True,

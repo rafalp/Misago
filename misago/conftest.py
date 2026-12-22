@@ -841,7 +841,7 @@ def attachment_factory(db, teardown_attachments):
         file_path: str,
         *,
         name=None,
-        uploader=None,
+        user=None,
         post=None,
         thumbnail_path=None,
         is_deleted=False,
@@ -873,9 +873,9 @@ def attachment_factory(db, teardown_attachments):
             category_id=post.category_id if post else None,
             thread_id=post.thread_id if post else None,
             post=post,
-            uploader=uploader,
-            uploader_name=uploader.username if uploader else "Anonymous",
-            uploader_slug=uploader.slug if uploader else "anonymous",
+            user=user,
+            user_name=user.username if user else "Anonymous",
+            user_slug=user.slug if user else "anonymous",
             uploaded_at=timezone.now(),
             name=name,
             slug=slugify(name),
@@ -913,8 +913,8 @@ def text_file():
 @pytest.fixture
 def text_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="text.txt",
         slug="text-txt",
@@ -927,8 +927,8 @@ def text_attachment(db):
 @pytest.fixture
 def image_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="image.png",
         slug="image-png",
@@ -942,8 +942,8 @@ def image_attachment(db):
 @pytest.fixture
 def image_thumbnail_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="image-with-thumbnail.png",
         slug="image-with-thumbnail-png",
@@ -960,8 +960,8 @@ def image_thumbnail_attachment(db):
 @pytest.fixture
 def video_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="video.mp4",
         slug="video-mp4",
@@ -974,8 +974,8 @@ def video_attachment(db):
 @pytest.fixture
 def broken_text_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="broken-text.txt",
         slug="broken-text-txt",
@@ -987,8 +987,8 @@ def broken_text_attachment(db):
 @pytest.fixture
 def broken_image_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="broken-image.png",
         slug="broken-image-png",
@@ -1001,8 +1001,8 @@ def broken_image_attachment(db):
 @pytest.fixture
 def broken_image_thumbnail_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="broken-image-with-thumbnail.png",
         slug="broken-image-with-thumbnail-png",
@@ -1017,8 +1017,8 @@ def broken_image_thumbnail_attachment(db):
 @pytest.fixture
 def broken_video_attachment(db):
     return Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         uploaded_at=timezone.now(),
         name="broken-video.mp4",
         slug="broken-video-mp4",
@@ -1030,9 +1030,9 @@ def broken_video_attachment(db):
 @pytest.fixture
 def user_text_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-text.txt",
         slug="user-text-txt",
@@ -1045,9 +1045,9 @@ def user_text_attachment(user):
 @pytest.fixture
 def user_image_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-image.png",
         slug="user-image-png",
@@ -1061,9 +1061,9 @@ def user_image_attachment(user):
 @pytest.fixture
 def user_image_thumbnail_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-image-with-thumbnail.png",
         slug="user-image-with-thumbnail-png",
@@ -1080,9 +1080,9 @@ def user_image_thumbnail_attachment(user):
 @pytest.fixture
 def user_video_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-video.mp4",
         slug="user-video-mp4",
@@ -1095,9 +1095,9 @@ def user_video_attachment(user):
 @pytest.fixture
 def user_broken_text_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-broken-text.txt",
         slug="user-broken-text-txt",
@@ -1109,9 +1109,9 @@ def user_broken_text_attachment(user):
 @pytest.fixture
 def user_broken_image_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-broken-image.png",
         slug="user-broken-image-png",
@@ -1124,9 +1124,9 @@ def user_broken_image_attachment(user):
 @pytest.fixture
 def user_broken_image_thumbnail_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-broken-image-with-thumbnail.png",
         slug="user-broken-image-with-thumbnail-png",
@@ -1141,9 +1141,9 @@ def user_broken_image_thumbnail_attachment(user):
 @pytest.fixture
 def user_broken_video_attachment(user):
     return Attachment.objects.create(
-        uploader=user,
-        uploader_name=user.username,
-        uploader_slug=user.slug,
+        user=user,
+        user_name=user.username,
+        user_slug=user.slug,
         uploaded_at=timezone.now(),
         name="user-broken-video.mp4",
         slug="user-broken-video-mp4",
@@ -1155,9 +1155,9 @@ def user_broken_video_attachment(user):
 @pytest.fixture
 def other_user_text_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-text.txt",
         slug="other-user-text-txt",
@@ -1170,9 +1170,9 @@ def other_user_text_attachment(other_user):
 @pytest.fixture
 def other_user_image_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-image.png",
         slug="other-user-image-png",
@@ -1186,9 +1186,9 @@ def other_user_image_attachment(other_user):
 @pytest.fixture
 def other_user_image_thumbnail_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-image.png",
         slug="other-user-image-png",
@@ -1205,9 +1205,9 @@ def other_user_image_thumbnail_attachment(other_user):
 @pytest.fixture
 def other_user_video_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-video.mp4",
         slug="other-user-video-mp4",
@@ -1220,9 +1220,9 @@ def other_user_video_attachment(other_user):
 @pytest.fixture
 def other_user_broken_text_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-broken-text.txt",
         slug="other-user-broken-text-txt",
@@ -1234,9 +1234,9 @@ def other_user_broken_text_attachment(other_user):
 @pytest.fixture
 def other_user_broken_image_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-broken-image.png",
         slug="other-user-broken-image-png",
@@ -1249,9 +1249,9 @@ def other_user_broken_image_attachment(other_user):
 @pytest.fixture
 def other_user_broken_image_thumbnail_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-broken-image.png",
         slug="other-user-broken-image-png",
@@ -1266,9 +1266,9 @@ def other_user_broken_image_thumbnail_attachment(other_user):
 @pytest.fixture
 def other_user_broken_video_attachment(other_user):
     return Attachment.objects.create(
-        uploader=other_user,
-        uploader_name=other_user.username,
-        uploader_slug=other_user.slug,
+        user=other_user,
+        user_name=other_user.username,
+        user_slug=other_user.slug,
         uploaded_at=timezone.now(),
         name="other-user-broken-video.mp4",
         slug="other-user-broken-video-mp4",

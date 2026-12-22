@@ -102,7 +102,7 @@ def _delete_users_attachments_action(
     request: HttpRequest | None = None,
 ) -> int:
     return _update_queryset(
-        Attachment.objects.filter(uploader_id__in=_flatten_ids_list(users))
+        Attachment.objects.filter(user_id__in=_flatten_ids_list(users))
     )
 
 
@@ -141,6 +141,6 @@ def _update_queryset(queryset) -> int:
         category=None,
         thread=None,
         post=None,
-        uploader=None,
+        user=None,
         is_deleted=True,
     )

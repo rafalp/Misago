@@ -21,9 +21,9 @@ def test_store_uploaded_file_stores_text_file(
     attachment = store_uploaded_file(request, upload, filetype)
 
     assert attachment.id
-    assert attachment.uploader == user
-    assert attachment.uploader_name == user.username
-    assert attachment.uploader_slug == user.slug
+    assert attachment.user == user
+    assert attachment.user_name == user.username
+    assert attachment.user_slug == user.slug
     assert attachment.uploaded_at
     assert attachment.name == upload.name
     assert attachment.slug == "test-txt"
@@ -50,9 +50,9 @@ def test_store_uploaded_file_stores_image_file(
     attachment = store_uploaded_file(request, upload, filetype)
 
     assert attachment.id
-    assert attachment.uploader == user
-    assert attachment.uploader_name == user.username
-    assert attachment.uploader_slug == user.slug
+    assert attachment.user == user
+    assert attachment.user_name == user.username
+    assert attachment.user_slug == user.slug
     assert attachment.uploaded_at
     assert attachment.name == upload.name
     assert attachment.slug == "image-png"
@@ -83,9 +83,9 @@ def test_store_uploaded_file_stores_image_file_with_thumbnail(
     attachment = store_uploaded_file(request, upload, filetype)
 
     assert attachment.id
-    assert attachment.uploader == user
-    assert attachment.uploader_name == user.username
-    assert attachment.uploader_slug == user.slug
+    assert attachment.user == user
+    assert attachment.user_name == user.username
+    assert attachment.user_slug == user.slug
     assert attachment.uploaded_at
     assert attachment.name == upload.name
     assert attachment.slug == "image-png"
@@ -118,9 +118,9 @@ def test_store_uploaded_file_stores_image_file_scaled_down(
     attachment = store_uploaded_file(request, upload, filetype)
 
     assert attachment.id
-    assert attachment.uploader == user
-    assert attachment.uploader_name == user.username
-    assert attachment.uploader_slug == user.slug
+    assert attachment.user == user
+    assert attachment.user_name == user.username
+    assert attachment.user_slug == user.slug
     assert attachment.uploaded_at
     assert attachment.name == upload.name
     assert attachment.slug == "image-png"
@@ -153,9 +153,9 @@ def test_store_uploaded_file_stores_image_file_scaled_down_with_thumbnail(
     attachment = store_uploaded_file(request, upload, filetype)
 
     assert attachment.id
-    assert attachment.uploader == user
-    assert attachment.uploader_name == user.username
-    assert attachment.uploader_slug == user.slug
+    assert attachment.user == user
+    assert attachment.user_name == user.username
+    assert attachment.user_slug == user.slug
     assert attachment.uploaded_at
     assert attachment.name == upload.name
     assert attachment.slug == "image-png"
@@ -181,9 +181,9 @@ def test_store_uploaded_file_cleans_filename(
     attachment = store_uploaded_file(request, upload, filetype)
 
     assert attachment.id
-    assert attachment.uploader == user
-    assert attachment.uploader_name == user.username
-    assert attachment.uploader_slug == user.slug
+    assert attachment.user == user
+    assert attachment.user_name == user.username
+    assert attachment.user_slug == user.slug
     assert attachment.uploaded_at
     assert attachment.name == "test (v2!).txt"
     assert attachment.slug == "test-v2-txt"

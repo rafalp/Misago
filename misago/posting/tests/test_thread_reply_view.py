@@ -1081,11 +1081,11 @@ def test_thread_reply_view_uploads_attachment_on_submit(
 
     thread.refresh_from_db()
 
-    attachment = Attachment.objects.get(uploader=user)
+    attachment = Attachment.objects.get(user=user)
     assert attachment.category_id == thread.category_id
     assert attachment.thread_id == thread.id
     assert attachment.post_id == thread.last_post_id
-    assert attachment.uploader_id == user.id
+    assert attachment.user_id == user.id
     assert not attachment.is_deleted
     assert attachment.name == "test.txt"
 
@@ -1122,11 +1122,11 @@ def test_thread_reply_view_uploads_attachment_on_preview_or_upload(
 
     thread.refresh_from_db()
 
-    attachment = Attachment.objects.get(uploader=user)
+    attachment = Attachment.objects.get(user=user)
     assert attachment.category_id is None
     assert attachment.thread_id is None
     assert attachment.post_id is None
-    assert attachment.uploader_id == user.id
+    assert attachment.user_id == user.id
     assert not attachment.is_deleted
     assert attachment.name == "test.txt"
 

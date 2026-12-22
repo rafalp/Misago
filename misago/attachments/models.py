@@ -47,15 +47,15 @@ class Attachment(PluginDataModel):
         on_delete=models.SET_NULL,
     )
 
-    uploader = models.ForeignKey(
+    user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         blank=True,
         null=True,
         related_name="+",
         on_delete=models.SET_NULL,
     )
-    uploader_name = models.CharField(max_length=255)
-    uploader_slug = models.CharField(max_length=255)
+    user_name = models.CharField(max_length=255)
+    user_slug = models.CharField(max_length=255)
 
     uploaded_at = models.DateTimeField(default=timezone.now, db_index=True)
 

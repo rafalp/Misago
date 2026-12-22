@@ -1154,7 +1154,7 @@ def test_post_form_clean_upload_cleans_and_stores_valid_upload(
     attachment = form.attachments[0]
     assert attachment.filetype_id == "txt"
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
 
 def test_post_form_clean_upload_validates_uploaded_files(

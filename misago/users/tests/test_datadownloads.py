@@ -128,7 +128,7 @@ def test_prepare_user_data_download_includes_avatar_set(user):
 def test_prepare_user_data_download_includes_file_attachment(
     attachment_factory, text_file, user
 ):
-    attachment_factory(text_file, uploader=user)
+    attachment_factory(text_file, user=user)
 
     download = request_user_data_download(user)
     assert prepare_user_data_download(download, EXPIRATION)
@@ -140,7 +140,7 @@ def test_prepare_user_data_download_includes_file_attachment(
 def test_prepare_user_data_download_includes_image_attachment(
     attachment_factory, image_small, user
 ):
-    attachment_factory(image_small, uploader=user)
+    attachment_factory(image_small, user=user)
 
     download = request_user_data_download(user)
     assert prepare_user_data_download(download, EXPIRATION)
@@ -152,7 +152,7 @@ def test_prepare_user_data_download_includes_image_attachment(
 def test_prepare_user_data_download_includes_image_thumbnail_attachment(
     attachment_factory, image_large, user
 ):
-    attachment_factory(image_large, uploader=user)
+    attachment_factory(image_large, user=user)
 
     download = request_user_data_download(user)
     assert prepare_user_data_download(download, EXPIRATION)

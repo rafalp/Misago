@@ -11,8 +11,8 @@ def get_searchable_filetypes():
 
 
 class FilterAttachmentsForm(forms.Form):
-    uploader = forms.CharField(
-        label=pgettext_lazy("admin attachments filter form", "Uploader name contains"),
+    user = forms.CharField(
+        label=pgettext_lazy("admin attachments filter form", "User name contains"),
         required=False,
     )
     name = forms.CharField(
@@ -67,10 +67,8 @@ class FilterAttachmentsForm(forms.Form):
     )
 
     def filter_queryset(self, criteria, queryset):
-        if criteria.get("uploader"):
-            queryset = queryset.filter(
-                uploader_slug__contains=criteria["uploader"].lower()
-            )
+        if criteria.get("user"):
+            queryset = queryset.filter(user_slug__contains=criteria["user"].lower())
         if criteria.get("name"):
             queryset = queryset.filter(name__icontains=criteria["name"])
         if criteria.get("filetype"):

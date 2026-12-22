@@ -26,10 +26,10 @@ def test_delete_attachments_removes_attachments_relations(user_text_attachment, 
     delete_attachments([user_text_attachment])
 
     user_text_attachment.refresh_from_db()
-    assert not user_text_attachment.uploader
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
 
@@ -72,14 +72,14 @@ def test_delete_categories_attachments_marks_attachments_for_deletion(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert not user_image_attachment.category
     assert not user_image_attachment.thread
     assert not user_image_attachment.post
-    assert not user_image_attachment.uploader
+    assert not user_image_attachment.user
     assert user_image_attachment.is_deleted
 
 
@@ -98,14 +98,14 @@ def test_delete_categories_attachments_accepts_categories_ids(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert not user_image_attachment.category
     assert not user_image_attachment.thread
     assert not user_image_attachment.post
-    assert not user_image_attachment.uploader
+    assert not user_image_attachment.user
     assert user_image_attachment.is_deleted
 
 
@@ -130,14 +130,14 @@ def test_delete_categories_attachments_excludes_other_categories_attachments(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert user_image_attachment.category
     assert user_image_attachment.thread
     assert user_image_attachment.post
-    assert user_image_attachment.uploader
+    assert user_image_attachment.user
     assert not user_image_attachment.is_deleted
 
 
@@ -167,14 +167,14 @@ def test_delete_threads_attachments_marks_attachments_for_deletion(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert not user_image_attachment.category
     assert not user_image_attachment.thread
     assert not user_image_attachment.post
-    assert not user_image_attachment.uploader
+    assert not user_image_attachment.user
     assert user_image_attachment.is_deleted
 
 
@@ -204,14 +204,14 @@ def test_delete_threads_attachments_accepts_threads_ids(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert not user_image_attachment.category
     assert not user_image_attachment.thread
     assert not user_image_attachment.post
-    assert not user_image_attachment.uploader
+    assert not user_image_attachment.user
     assert user_image_attachment.is_deleted
 
 
@@ -241,14 +241,14 @@ def test_delete_threads_attachments_excludes_other_threads_attachments(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert user_image_attachment.category
     assert user_image_attachment.thread
     assert user_image_attachment.post
-    assert user_image_attachment.uploader
+    assert user_image_attachment.user
     assert not user_image_attachment.is_deleted
 
 
@@ -267,14 +267,14 @@ def test_delete_posts_attachments_marks_attachments_for_deletion(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert not user_image_attachment.category
     assert not user_image_attachment.thread
     assert not user_image_attachment.post
-    assert not user_image_attachment.uploader
+    assert not user_image_attachment.user
     assert user_image_attachment.is_deleted
 
 
@@ -293,14 +293,14 @@ def test_delete_posts_attachments_accepts_posts_ids(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert not user_image_attachment.category
     assert not user_image_attachment.thread
     assert not user_image_attachment.post
-    assert not user_image_attachment.uploader
+    assert not user_image_attachment.user
     assert user_image_attachment.is_deleted
 
 
@@ -319,14 +319,14 @@ def test_delete_posts_attachments_excludes_other_posts_attachments(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     user_image_attachment.refresh_from_db()
     assert user_image_attachment.category
     assert user_image_attachment.thread
     assert user_image_attachment.post
-    assert user_image_attachment.uploader
+    assert user_image_attachment.user
     assert not user_image_attachment.is_deleted
 
 
@@ -345,14 +345,14 @@ def test_delete_users_attachments_marks_attachments_for_deletion(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     other_user_text_attachment.refresh_from_db()
     assert not other_user_text_attachment.category
     assert not other_user_text_attachment.thread
-    assert not other_user_text_attachment.uploader
     assert not other_user_text_attachment.post
+    assert not other_user_text_attachment.user
     assert other_user_text_attachment.is_deleted
 
 
@@ -371,14 +371,14 @@ def test_delete_users_attachments_accepts_users_ids(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     other_user_text_attachment.refresh_from_db()
     assert not other_user_text_attachment.category
     assert not other_user_text_attachment.thread
     assert not other_user_text_attachment.post
-    assert not other_user_text_attachment.uploader
+    assert not other_user_text_attachment.user
     assert other_user_text_attachment.is_deleted
 
 
@@ -397,12 +397,12 @@ def test_delete_users_attachments_excludes_other_threads_attachments(
     assert not user_text_attachment.category
     assert not user_text_attachment.thread
     assert not user_text_attachment.post
-    assert not user_text_attachment.uploader
+    assert not user_text_attachment.user
     assert user_text_attachment.is_deleted
 
     other_user_text_attachment.refresh_from_db()
     assert other_user_text_attachment.category
     assert other_user_text_attachment.thread
     assert other_user_text_attachment.post
-    assert other_user_text_attachment.uploader
+    assert other_user_text_attachment.user
     assert not other_user_text_attachment.is_deleted

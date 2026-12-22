@@ -84,8 +84,7 @@ def _check_download_attachment_permission_action(
     attachment: Attachment,
 ):
     if permissions.user.is_authenticated and (
-        permissions.user.id == attachment.uploader_id
-        or permissions.user.is_misago_admin
+        permissions.user.id == attachment.user_id or permissions.user.is_misago_admin
     ):
         return  # Uploaders and admins can always download attachments
 
@@ -151,10 +150,7 @@ def _check_delete_attachment_permission_action(
     if permissions.user.is_misago_admin or permissions.is_global_moderator:
         return  # Admins can always delete attachments
 
-    if (
-        not (category and thread and post)
-        and permissions.user.id == attachment.uploader_id
-    ):
+    if not (category and thread and post) and permissions.user.id == attachment.user_id:
         return  # Uploaders can always delete their own unused attachments
 
     if category and category.tree_id in (
@@ -170,7 +166,7 @@ def _check_delete_attachment_permission_action(
         ):
             return
 
-        if permissions.user.id != attachment.uploader_id:
+        if permissions.user.id != attachment.user_id:
             raise PermissionDenied(
                 pgettext(
                     "attachment permission error",

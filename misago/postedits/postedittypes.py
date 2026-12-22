@@ -122,10 +122,7 @@ class ThreadPostEditType(BasePostEditType):
     def get_attachment_permission(
         self, request: HttpRequest, post: Post, attachment: dict
     ) -> bool:
-        if (
-            request.user.is_authenticated
-            and request.user.id == attachment["uploader_id"]
-        ):
+        if request.user.is_authenticated and request.user.id == attachment["user_id"]:
             return True
 
         return (

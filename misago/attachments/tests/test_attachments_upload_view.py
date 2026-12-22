@@ -61,7 +61,7 @@ def test_attachments_upload_view_stores_uploaded_files(
 
     assert attachment.id
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
     assert json.loads(response.content) == {
         "errors": {},
@@ -126,7 +126,7 @@ def test_attachments_upload_view_stores_valid_uploads_on_upload_errors(
 
     assert attachment.id
     assert attachment.name == "test.txt"
-    assert attachment.uploader == user
+    assert attachment.user == user
 
     assert json.loads(response.content) == {
         "errors": {"key2": "invalid.txt: uploaded file type is not allowed."},

@@ -123,8 +123,8 @@ def thread_relations_factory(user, other_user):
             category=thread.category,
             thread=thread,
             post=post,
-            uploader_name="Anonymous",
-            uploader_slug="anonymous",
+            user_name="Anonymous",
+            user_slug="anonymous",
             name="filename.txt",
             slug="filename-txt",
         )

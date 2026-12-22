@@ -64,9 +64,9 @@ def test_get_attachments_storage_constraints_counts_all_unused_attachments_to_gl
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=1024 * 1024,
@@ -74,9 +74,9 @@ def test_get_attachments_storage_constraints_counts_all_unused_attachments_to_gl
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=512 * 1024,
@@ -84,8 +84,8 @@ def test_get_attachments_storage_constraints_counts_all_unused_attachments_to_gl
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=128 * 1024,
@@ -112,9 +112,9 @@ def test_get_attachments_storage_constraints_counts_all_user_attachments_to_user
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=1024 * 1024,
@@ -122,8 +122,8 @@ def test_get_attachments_storage_constraints_counts_all_user_attachments_to_user
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=1024 * 1024,
@@ -132,9 +132,9 @@ def test_get_attachments_storage_constraints_counts_all_user_attachments_to_user
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=512 * 1024,
@@ -142,9 +142,9 @@ def test_get_attachments_storage_constraints_counts_all_user_attachments_to_user
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=128 * 1024,
@@ -170,9 +170,9 @@ def test_get_attachments_storage_constraints_counts_unused_user_attachments_to_u
     members_group.save()
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=1024 * 1024,
@@ -180,8 +180,8 @@ def test_get_attachments_storage_constraints_counts_unused_user_attachments_to_u
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=1024 * 1024,
@@ -190,9 +190,9 @@ def test_get_attachments_storage_constraints_counts_unused_user_attachments_to_u
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=512 * 1024,
@@ -200,9 +200,9 @@ def test_get_attachments_storage_constraints_counts_unused_user_attachments_to_u
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=128 * 1024,
@@ -228,8 +228,8 @@ def test_get_attachments_storage_constraints_never_returns_negative_storage_left
     members_group.save()
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=5 * 1024 * 1024,
@@ -255,9 +255,9 @@ def test_get_attachments_storage_constraints_returns_global_limit_because_its_sm
     members_group.save()
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=700 * 1024,
@@ -266,9 +266,9 @@ def test_get_attachments_storage_constraints_returns_global_limit_because_its_sm
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=512 * 1024,
@@ -276,9 +276,9 @@ def test_get_attachments_storage_constraints_returns_global_limit_because_its_sm
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=100 * 1024,
@@ -304,9 +304,9 @@ def test_get_attachments_storage_constraints_returns_user_total_limit_because_it
     members_group.save()
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=100 * 1024,
@@ -315,9 +315,9 @@ def test_get_attachments_storage_constraints_returns_user_total_limit_because_it
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=512 * 1024,
@@ -325,9 +325,9 @@ def test_get_attachments_storage_constraints_returns_user_total_limit_because_it
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=128 * 1024,
@@ -353,9 +353,9 @@ def test_get_attachments_storage_constraints_returns_user_unused_limit_because_i
     members_group.save()
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=other_user,
+        user=other_user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=128 * 1024,
@@ -364,9 +364,9 @@ def test_get_attachments_storage_constraints_returns_user_unused_limit_because_i
 
     Attachment.objects.create(
         post=post,
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=512 * 1024,
@@ -374,9 +374,9 @@ def test_get_attachments_storage_constraints_returns_user_unused_limit_because_i
     )
 
     Attachment.objects.create(
-        uploader_name="Anonymous",
-        uploader_slug="anonymous",
-        uploader=user,
+        user=user,
+        user_name="Anonymous",
+        user_slug="anonymous",
         name="image.png",
         slug="image-png",
         size=256 * 1024,
