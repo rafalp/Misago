@@ -54,7 +54,7 @@
             </span>
           {% endif %}
           {% if poster %}
-            <a class="post-feed-item-hidden-post-poster" href="{{ poster.get_absolute_url }}"{% if poster.group.color %} style="--group-color: {{ poster.group.color }};"{% endif %}>
+            <a class="post-feed-item-hidden-post-poster" href="{{ poster.get_absolute_url }}"{% if poster_group.color %} style="--group-color: {{ poster_group.color }};"{% endif %}>
               {{ poster_name }}
             </a>
           {% else %}

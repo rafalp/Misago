@@ -104,7 +104,6 @@ def _create_prefetch_post_feed_data_pipeline_action(
     pipeline.add(fetch_private_threads_members)
     pipeline.add(find_users_ids)
     pipeline.add(fetch_users)
-    pipeline.add(fetch_users_groups)
     pipeline.add(fetch_users_statuses)
     pipeline.add(fetch_users_meta)
     pipeline.add(check_categories_permissions)
@@ -550,20 +549,6 @@ def fetch_users(
     if ids_to_fetch := data["user_ids"].difference(data["users"]):
         queryset = get_user_model().objects.filter(id__in=ids_to_fetch, is_active=True)
         data["users"].update({u.id: u for u in queryset})
-
-
-def fetch_users_groups(
-    data: dict,
-    pipeline: PrefetchPostFeedDataPipeline,
-):
-    # TODO: use `request.groups` proxy instead
-    users = data["users"].values()
-
-    ids_to_fetch: set[int] = set(u.group_id for u in users)
-    if ids_to_fetch:
-        groups = {g.id: g for g in Group.objects.filter(id__in=ids_to_fetch)}
-        for user in users:
-            user.group = groups[user.group_id]
 
 
 def fetch_users_statuses(

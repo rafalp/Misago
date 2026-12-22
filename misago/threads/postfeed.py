@@ -199,6 +199,7 @@ class PostFeed:
             "counter": counter,
             "poster": None,
             "poster_name": post.poster_name,
+            "poster_group": None,
             "poster_is_current_user": poster_is_current_user,
             "poster_meta": None,
             "meta": None,
@@ -305,6 +306,7 @@ class PostFeed:
             "description": "",
             "actor": None,
             "actor_name": thread_event.actor_name,
+            "actor_group": None,
             "context_object": None,
             "hide_url": hide_url,
             "unhide_url": unhide_url,
@@ -336,8 +338,10 @@ class PostFeed:
         post_meta = prefetched_data["posts_meta"].get(post.id)
 
         if post.poster_id:
-            post.poster = prefetched_data["users"][post.poster_id]
-            item["poster"] = prefetched_data["users"].get(post.poster_id)
+            item["poster"] = post.poster = prefetched_data["users"].get(post.poster_id)
+
+            if post.poster:
+                item["poster_group"] = self.request.groups[post.poster.group_id]
 
             if user_status := prefetched_data["users_status"].get(post.poster_id):
                 item["poster_status"] = user_status
@@ -468,8 +472,11 @@ class PostFeed:
         self, item: dict, thread_event: ThreadEvent, prefetched_data: dict
     ) -> None:
         if thread_event.actor_id:
-            thread_event.actor = prefetched_data["users"].get(thread_event.actor_id)
-            item["actor"] = thread_event.actor
+            item["actor"] = thread_event.actor = prefetched_data["users"].get(
+                thread_event.actor_id
+            )
+            if thread_event.actor:
+                item["actor_group"] = self.request.groups[thread_event.actor.group_id]
 
         if thread_event.content_type_id and thread_event.object_id:
             relation_name = None

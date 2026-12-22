@@ -10,7 +10,7 @@
   mg-post-number="{{ counter }}"
 >
   <a id="post-{{ post.id }}" class="scroll-target"></a>
-  <div class="post-feed-item-post"{% if poster.group.color %} style="--group-color: {{ poster.group.color }}"{% endif %}>
+  <div class="post-feed-item-post"{% if poster_group.color %} style="--group-color: {{ poster_group.color }}"{% endif %}>
     <div class="post-feed-item-post-side">
       <div class="post-feed-item-post-side-avatar">
         {% if poster %}
@@ -69,19 +69,19 @@
               {{ poster.username }}
             </a>
           </div>
-          {% if not poster.group.is_hidden %}
+          {% if not poster_group.is_hidden %}
             <div>
               <a
                 class="post-feed-item-post-side-bit-title"
                 href="#todo"
               >
-                {{ poster.title|default:poster.group.user_title|default:poster.group.name }}
+                {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
               </a>
             </div>
-          {% elif poster.title or poster.group.user_title %}
+          {% elif poster.title or poster_group.user_title %}
             <div>
               <span class="post-feed-item-post-side-bit-title">
-                {{ poster.title|default:poster.group.user_title }}
+                {{ poster.title|default:poster_group.user_title }}
               </span>
             </div>
           {% endif %}
@@ -152,22 +152,22 @@
                 <a
                   href="{{ poster.get_absolute_url }}"
                   class="post-feed-item-post-header-bit-username"
-                  {% if poster.group.color %}
-                  style="--color: {{ poster.group.color }}"
+                  {% if poster_group.color %}
+                  style="--color: {{ poster_group.color }}"
                   {% endif %}
                 >
                   {{ poster.username }}
                 </a>
-                {% if not poster.group.is_hidden %}
+                {% if not poster_group.is_hidden %}
                   <a
                     class="post-feed-item-post-header-bit-title"
-                    href="{% url 'misago:users-rank' slug=poster.group.slug %}"
+                    href="{% url 'misago:users-rank' slug=poster_group.slug %}"
                   >
-                    {{ poster.title|default:poster.group.user_title|default:poster.group.name }}
+                    {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
                   </a>
-                {% elif poster.title or poster.group.user_title %}
+                {% elif poster.title or poster_group.user_title %}
                   <span class="post-feed-item-post-header-bit-title">
-                    {{ poster.title|default:poster.group.user_title }}
+                    {{ poster.title|default:poster_group.user_title }}
                   </span>
                 {% endif %}
               {% else %}

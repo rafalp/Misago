@@ -188,7 +188,7 @@ def test_prefetch_post_feed_data_prefetches_posts_categories(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(15):
+    with django_assert_num_queries(14):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -217,7 +217,7 @@ def test_prefetch_post_feed_data_prefetches_thread_event_categories(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(3):
+    with django_assert_num_queries(2):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -332,7 +332,7 @@ def test_prefetch_post_feed_data_prefetches_posts_threads(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(15):
+    with django_assert_num_queries(14):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -354,7 +354,7 @@ def test_prefetch_post_feed_data_prefetches_thread_event_detail_threads(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(4):
+    with django_assert_num_queries(3):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -427,7 +427,7 @@ def test_prefetch_post_feed_data_preloads_posts(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(11):
+    with django_assert_num_queries(10):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -451,7 +451,7 @@ def test_prefetch_post_feed_data_prefetches_quoted_posts(
 
     post.metadata["posts"] = [user_reply.id]
 
-    with django_assert_num_queries(6):
+    with django_assert_num_queries(5):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post]
         )
@@ -476,7 +476,7 @@ def test_prefetch_post_feed_data_prefetches_quoted_posts_for_unsaved_post(
     post.id = None
     post.metadata["posts"] = [user_reply.id]
 
-    with django_assert_num_queries(5):
+    with django_assert_num_queries(4):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post]
         )
@@ -505,7 +505,7 @@ def test_prefetch_post_feed_data_excludes_inaccessible_quoted_posts(
     ]
     post.save()
 
-    with django_assert_num_queries(12):
+    with django_assert_num_queries(11):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -531,7 +531,7 @@ def test_prefetch_post_feed_data_fetches_posts_metadata_posts(
     post.metadata["posts"] = [user_reply.id]
     post.save()
 
-    with django_assert_num_queries(6):
+    with django_assert_num_queries(5):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post]
         )
@@ -561,7 +561,7 @@ def test_prefetch_post_feed_data_prefetches_attachments_posts(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(5):
+    with django_assert_num_queries(4):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -620,7 +620,7 @@ def test_prefetch_post_feed_data_removes_preloaded_attachments_without_permissio
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(1):
+    with django_assert_num_queries(0):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -653,7 +653,7 @@ def test_prefetch_post_feed_data_fetches_posts_attachments(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(11):
+    with django_assert_num_queries(10):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -690,7 +690,7 @@ def test_prefetch_post_feed_data_fetches_posts_metadata_attachments(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(12):
+    with django_assert_num_queries(11):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -728,7 +728,7 @@ def test_prefetch_post_feed_data_doesnt_fetch_posts_metadata_attachments_if_its_
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(11):
+    with django_assert_num_queries(10):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -763,7 +763,7 @@ def test_prefetch_post_feed_data_fetch_posts_metadata_attachments_is_limited(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(12):
+    with django_assert_num_queries(11):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -794,7 +794,7 @@ def test_prefetch_post_feed_data_fetch_posts_metadata_attachments_excludes_unuse
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(12):
+    with django_assert_num_queries(11):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -831,7 +831,7 @@ def test_prefetch_post_feed_data_fetch_posts_metadata_attachments_excludes_inacc
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(13):
+    with django_assert_num_queries(12):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -923,7 +923,7 @@ def test_prefetch_post_feed_data_fetch_posts_metadata_attachments_sets_errors_fo
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(12):
+    with django_assert_num_queries(11):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post, user_reply]
         )
@@ -972,7 +972,7 @@ def test_prefetch_post_feed_data_preloads_users(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(1):
+    with django_assert_num_queries(0):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [], users=[user, other_user]
         )
@@ -992,14 +992,11 @@ def test_prefetch_post_feed_data_preloads_user_from_permissions(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(1):
+    with django_assert_num_queries(0):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, []
         )
         assert data["users"] == {user.id: user}
-
-    with django_assert_num_queries(0):
-        assert data["users"][user.id].group
 
 
 def test_prefetch_post_feed_data_doesnt_preload_anonymous_user_from_permissions(
@@ -1033,7 +1030,7 @@ def test_prefetch_post_feed_data_prefetches_posts_users(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(15):
+    with django_assert_num_queries(14):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -1041,10 +1038,6 @@ def test_prefetch_post_feed_data_prefetches_posts_users(
             [user_reply, other_user_reply],
         )
         assert data["users"] == {user.id: user, other_user.id: other_user}
-
-    with django_assert_num_queries(0):
-        assert data["users"][user.id].group
-        assert data["users"][other_user.id].group
 
 
 def test_prefetch_post_feed_data_prefetches_thread_event_users(
@@ -1059,7 +1052,7 @@ def test_prefetch_post_feed_data_prefetches_thread_event_users(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(2):
+    with django_assert_num_queries(1):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -1068,9 +1061,6 @@ def test_prefetch_post_feed_data_prefetches_thread_event_users(
             thread_events=[thread_event],
         )
         assert data["users"] == {user.id: user}
-
-    with django_assert_num_queries(0):
-        assert data["users"][user.id].group
 
 
 def test_prefetch_post_feed_data_prefetches_thread_event_detail_users(
@@ -1085,7 +1075,7 @@ def test_prefetch_post_feed_data_prefetches_thread_event_detail_users(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(2):
+    with django_assert_num_queries(1):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -1094,10 +1084,6 @@ def test_prefetch_post_feed_data_prefetches_thread_event_detail_users(
             thread_events=[thread_event_user_content_object],
         )
         assert data["users"] == {user.id: user, other_user.id: other_user}
-
-    with django_assert_num_queries(0):
-        assert data["users"][user.id].group
-        assert data["users"][other_user.id].group
 
 
 def test_prefetch_post_feed_data_doesnt_prefetch_anonymous_posts_users(
@@ -1111,14 +1097,11 @@ def test_prefetch_post_feed_data_doesnt_prefetch_anonymous_posts_users(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(4):
+    with django_assert_num_queries(3):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post]
         )
         assert data["users"] == {user.id: user}
-
-    with django_assert_num_queries(0):
-        assert data["users"][user.id].group
 
 
 def test_prefetch_post_feed_data_populates_user_liked_posts_using_last_likes(
@@ -1136,7 +1119,7 @@ def test_prefetch_post_feed_data_populates_user_liked_posts_using_last_likes(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(4):
+    with django_assert_num_queries(3):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post]
         )
@@ -1167,7 +1150,7 @@ def test_prefetch_post_feed_data_populates_user_liked_posts_using_database(
     permissions.permissions
     permissions.is_global_moderator
 
-    with django_assert_num_queries(5):
+    with django_assert_num_queries(4):
         data = prefetch_post_feed_data(
             cache_versions, dynamic_settings, permissions, [post]
         )
@@ -1230,7 +1213,7 @@ def test_prefetch_post_feed_data_prefetches_objects_in_cascade(
     ]
     user_reply.save()
 
-    with django_assert_num_queries(17):
+    with django_assert_num_queries(16):
         data = prefetch_post_feed_data(
             cache_versions,
             dynamic_settings,
@@ -1254,9 +1237,6 @@ def test_prefetch_post_feed_data_prefetches_objects_in_cascade(
 
         assert user.id in data["users"]
         assert other_user.id in data["users"]
-
-        assert data["users"][user.id].group
-        assert data["users"][other_user.id].group
 
         assert text_attachment.id in data["attachments"]
         assert other_user_text_attachment.id in data["attachments"]
