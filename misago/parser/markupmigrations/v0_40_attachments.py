@@ -23,7 +23,7 @@ def v0_40_attachment_markup_migration(markup: str, attachment: "Attachment") -> 
     if not data:
         return markup
 
-    matches = find_attachment_syntax(markup)
+    matches = find_attachments(markup)
     if not matches:
         return markup
 
@@ -50,7 +50,7 @@ def get_attachment_data(markup: str, attachment: "Attachment") -> dict[int, str]
     return {id: name for id, name in queryset}
 
 
-def find_attachment_syntax(markup: str) -> list[tuple[bool, int, int]]:
+def find_attachments(markup: str) -> list[AttachmentMatch]:
     matches = []
 
     cursor = 0
@@ -58,7 +58,7 @@ def find_attachment_syntax(markup: str) -> list[tuple[bool, int, int]]:
         if match := ATTACHMENT_URL.search(markup, cursor):
             cursor = match.start() + 1
 
-            if syntax := match_syntax(markup, match):
+            if syntax := match_attachment_syntax(markup, match):
                 matches.append(syntax)
         else:
             break
@@ -66,7 +66,7 @@ def find_attachment_syntax(markup: str) -> list[tuple[bool, int, int]]:
     return remove_nested_syntax_matches(matches)
 
 
-def match_syntax(markup: str, match):
+def match_attachment_syntax(markup: str, match):
     if syntax := match_url_syntax(markup, match):
         return syntax
 
