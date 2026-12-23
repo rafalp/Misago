@@ -22,15 +22,20 @@ from .plugins import (
 )
 
 
-def create_parser() -> MarkdownIt:
+def create_parser(options: dict | None = None) -> MarkdownIt:
+    final_options = {
+        "breaks": True,
+        "typographer": True,
+        "linkify": True,
+    }
+
+    if options:
+        final_options.update(options)
+
     return create_parser_hook(
         _create_parser_action,
         config="js-default",
-        options_update={
-            "breaks": True,
-            "typographer": True,
-            "linkify": True,
-        },
+        options=final_options,
         enable=["replacements", "smartquotes"],
         plugins=[
             attachment_plugin,
@@ -54,12 +59,12 @@ def create_parser() -> MarkdownIt:
 def _create_parser_action(
     *,
     config: str | PresetType,
-    options_update: Mapping[str, Any] | None = None,
+    options: Mapping[str, Any] | None = None,
     enable: str | Iterable[str] | None = None,
     disable: str | Iterable[str] | None = None,
     plugins: Iterable[Callable[[MarkdownIt], None]] | None = None,
 ) -> MarkdownIt:
-    md = MarkdownIt(config, options_update)
+    md = MarkdownIt(config, options)
 
     if plugins:
         for plugin in plugins:

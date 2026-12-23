@@ -1,3 +1,7 @@
+from ..factory import create_parser
+from ..tokenizer import tokenize
+
+
 def test_mention_user(user, parse_to_html):
     html = parse_to_html("@" + user.username)
     assert html == (
@@ -137,3 +141,8 @@ def test_mention_is_not_parsed_in_email(parse_to_html):
         "</a>"
         "</p>"
     )
+
+
+def test_mention_user_with_disabled_database():
+    parser = create_parser({"disable_database": True})
+    assert tokenize(parser, "@lorem")

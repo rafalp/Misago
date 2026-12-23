@@ -2,6 +2,12 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from markdown_it import MarkdownIt
+from markdown_it.token import Token
+
+from ..factory import create_parser
+from ..tokenizer import tokenize
+
 if TYPE_CHECKING:
     from ...attachments.models import Attachment
 
@@ -23,7 +29,13 @@ def v0_40_attachment_markup_migration(markup: str, attachment: "Attachment") -> 
     if not data:
         return markup
 
-    matches = find_attachments(markup)
+    parser = create_parser({"disable_database": True})
+    tokens = tokenize(parser, markup)
+
+    line_offsets = get_line_offsets(markup)
+    code_block_ranges = get_code_block_ranges(tokens, line_offsets)
+
+    matches = find_attachments(markup, line_offsets, code_block_ranges)
     if not matches:
         return markup
 
@@ -50,23 +62,71 @@ def get_attachment_data(markup: str, attachment: "Attachment") -> dict[int, str]
     return {id: name for id, name in queryset}
 
 
-def find_attachments(markup: str) -> list[AttachmentMatch]:
+def get_line_offsets(markup: str) -> list[int]:
+    ranges = [0]
+    for line in markup.splitlines(keepends=True):
+        ranges.append(ranges[-1] + len(line))
+    return ranges
+
+
+def get_code_block_ranges(
+    tokens: list[Token], line_offsets: list[int]
+) -> list[tuple[int, int]]:
+    ranges = []
+
+    for token in tokens:
+        if token.tag == "code":
+            start, end = token.map
+            ranges.append((line_offsets[start], line_offsets[end]))
+
+    return ranges
+
+
+def find_attachments(
+    markup: str,
+    line_offsets: list[int],
+    code_block_ranges: list[tuple[int, int]],
+) -> list[AttachmentMatch]:
     matches = []
 
     cursor = 0
     while True:
-        if match := ATTACHMENT_URL.search(markup, cursor):
-            cursor = match.start() + 1
-
-            if syntax := match_attachment_syntax(markup, match):
-                matches.append(syntax)
-        else:
+        match = ATTACHMENT_URL.search(markup, cursor)
+        if not match:
             break
+
+        cursor = match.start() + 1
+
+        attachment = match_attachment(markup, match)
+        if (
+            attachment
+            and not check_overlaps_offsets(attachment, line_offsets)
+            and not check_is_within_ranges(attachment, code_block_ranges)
+        ):
+            matches.append(attachment)
 
     return remove_nested_syntax_matches(matches)
 
 
-def match_attachment_syntax(markup: str, match):
+def check_overlaps_offsets(attachment: AttachmentMatch, offsets: list[int]) -> bool:
+    for offset in offsets:
+        if attachment.start < offset and attachment.end > offset:
+            return True
+
+    return False
+
+
+def check_is_within_ranges(
+    attachment: AttachmentMatch, ranges: list[tuple[int, int]]
+) -> bool:
+    for range_start, range_end in ranges:
+        if attachment.start >= range_start and attachment.end <= range_end:
+            return True
+
+    return False
+
+
+def match_attachment(markup: str, match):
     if syntax := match_url_syntax(markup, match):
         return syntax
 
@@ -133,7 +193,7 @@ def match_url_syntax(markup, match) -> AttachmentMatch | None:
 
         link_close += 1
 
-    if markup[link_close] != ")":
+    if link_close > max_cursor:
         return None
 
     return AttachmentMatch(
@@ -203,7 +263,7 @@ def match_image_syntax(markup, match) -> AttachmentMatch | None:
 
         link_close += 1
 
-    if markup[link_close] != ")":
+    if link_close > max_cursor:
         return None
 
     return AttachmentMatch(

@@ -401,11 +401,11 @@ class BBCodeBlockRule:
         return token
 
     def state_push_void_token(
-        self, state: StateBlock, line: int, markup: str, attrs: dict | None
+        self, state: StateBlock, map: list[int, int], markup: str, attrs: dict | None
     ) -> Token:
         token = state.push(self.name, self.element, 0)
         token.markup = markup
-        token.map = [line, line]
+        token.map = map
 
         if attrs:
             for attr_name, attr_value in attrs.items():

@@ -3,12 +3,16 @@ from dataclasses import replace
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 User = get_user_model()
 
 
-def replace_mentions_tokens(tokens: list[Token]) -> list[Token]:
+def replace_mentions_tokens(tokens: list[Token], parser: MarkdownIt) -> list[Token]:
+    if parser.options.get("disable_database", False):
+        return disable_token_inline_mentions(tokens)
+
     mentions = find_mentioned_users(tokens)
     if not mentions:
         return tokens
@@ -122,3 +126,15 @@ def replace_token_inline_mentions(token_inline: Token, users: dict[str, dict]) -
         return replace(token_inline, children=new_children)
 
     return token_inline
+
+
+def disable_token_inline_mentions(tokens: list[Token]) -> list[Token]:
+    new_tokens: list[Token] = []
+
+    for token in tokens:
+        if token.type == "inline":
+            token = replace_token_inline_mentions(token, {})
+
+        new_tokens.append(token)
+
+    return new_tokens

@@ -18,7 +18,7 @@ from .tokens import (
 )
 from .youtube import parse_youtube_link
 
-TokensProcessor = Callable[[list[Token]], list[Token] | None]
+TokensProcessor = Callable[[list[Token], MarkdownIt], list[Token] | None]
 
 
 def tokenize(parser: MarkdownIt, markup: str) -> list[Token]:
@@ -55,11 +55,13 @@ def _tokenize_action(
 ) -> list[Token]:
     tokens = parser.parse(markup)
     for processor in processors:
-        tokens = processor(tokens) or tokens
+        tokens = processor(tokens, parser) or tokens
     return tokens
 
 
-def set_links_rel_external_nofollow_noopener(tokens: list[Token]) -> None:
+def set_links_rel_external_nofollow_noopener(
+    tokens: list[Token], parser: MarkdownIt
+) -> None:
     for token in tokens:
         if token.type == "inline":
             for child in token.children:
@@ -67,7 +69,7 @@ def set_links_rel_external_nofollow_noopener(tokens: list[Token]) -> None:
                     child.attrSet("rel", "external nofollow noopener")
 
 
-def set_links_target_blank(tokens: list[Token]) -> None:
+def set_links_target_blank(tokens: list[Token], parser: MarkdownIt) -> None:
     for token in tokens:
         if token.type == "inline":
             for child in token.children:
@@ -75,7 +77,7 @@ def set_links_target_blank(tokens: list[Token]) -> None:
                     child.attrSet("target", "_blank")
 
 
-def set_autolinks_attr(tokens: list[Token]) -> None:
+def set_autolinks_attr(tokens: list[Token], parser: MarkdownIt) -> None:
     for token in tokens:
         if token.type == "inline":
             for child in token.children:
@@ -84,13 +86,13 @@ def set_autolinks_attr(tokens: list[Token]) -> None:
                         child.attrSet("misago-rich-text", "autolink")
 
 
-def set_tables_styles(tokens: list[Token]) -> None:
+def set_tables_styles(tokens: list[Token], parser: MarkdownIt) -> None:
     for token in tokens:
         if token.type == "table_open":
             token.attrSet("class", "rich-text-table")
 
 
-def set_tables_rows_ids(tokens: list[Token]) -> None:
+def set_tables_rows_ids(tokens: list[Token], parser: MarkdownIt) -> None:
     for token in tokens:
         if token.type == "tr_open":
             token.attrSet("id", "misago-table-tr-" + get_random_string(12))
@@ -99,7 +101,7 @@ def set_tables_rows_ids(tokens: list[Token]) -> None:
 TABLE_CELL_OPEN_TYPES = ("th_open", "td_open")
 
 
-def set_tables_cells_cols(tokens: list[Token]) -> None:
+def set_tables_cells_cols(tokens: list[Token], parser: MarkdownIt) -> None:
     index = 0
 
     for token in tokens:
@@ -127,7 +129,7 @@ LIST_OPEN_TYPES = ("bullet_list_open", "ordered_list_open")
 LIST_TAGS = ("ol", "ul")
 
 
-def set_lists_type_metadata(tokens: list[Token]) -> None:
+def set_lists_type_metadata(tokens: list[Token], parser: MarkdownIt) -> None:
     if not tokens_contain_tag(tokens, "li"):
         return tokens
 
@@ -189,7 +191,7 @@ def set_list_item_type_metadata(tokens: list[Token], stack: list[Token]) -> list
     return tokens
 
 
-def set_lists_styles(tokens: list[Token]) -> None:
+def set_lists_styles(tokens: list[Token], parser: MarkdownIt) -> None:
     for token in tokens:
         if token.type in LIST_OPEN_TYPES:
             if token.meta.get("tight") is False:
@@ -200,7 +202,7 @@ def set_lists_styles(tokens: list[Token]) -> None:
             token.attrSet("class", class_name)
 
 
-def shorten_link_text(tokens: list[Token]) -> None:
+def shorten_link_text(tokens: list[Token], parser: MarkdownIt) -> None:
     return replace_inline_tag_tokens(tokens, "a", shorten_link_text_contents)
 
 
@@ -218,7 +220,9 @@ def shorten_link_text_contents(tokens: list[Token], stack: list[Token]) -> list[
     return tokens
 
 
-def replace_video_links_with_players(tokens: list[Token]) -> list[Token] | None:
+def replace_video_links_with_players(
+    tokens: list[Token], parser: MarkdownIt
+) -> list[Token] | None:
     if not tokens_contain_inline_tag(tokens, "a"):
         return tokens
 
@@ -293,7 +297,7 @@ def replace_inline_videos_links(tokens: list[Token], stack: list[Token]) -> list
     ]
 
 
-def make_tables_responsive(tokens: list[Token]) -> list[Token]:
+def make_tables_responsive(tokens: list[Token], parser: MarkdownIt) -> list[Token]:
     return replace_tag_tokens(tokens, "table", _make_table_responsive)
 
 
@@ -319,7 +323,7 @@ def _make_table_responsive(tokens: list[Token], stack: list[Token]) -> list[Toke
     return [container_open] + tokens + [container_close]
 
 
-def extract_attachments(tokens: list[Token]) -> list[Token] | None:
+def extract_attachments(tokens: list[Token], parser: MarkdownIt) -> list[Token] | None:
     return replace_tag_tokens(tokens, "p", _extract_attachments_from_paragraph)
 
 
@@ -345,7 +349,9 @@ def _extract_attachments_from_paragraph(
     return new_tokens
 
 
-def insert_attachments_selection_boundaries(tokens: list[Token]) -> list[Token] | None:
+def insert_attachments_selection_boundaries(
+    tokens: list[Token], parser: MarkdownIt
+) -> list[Token] | None:
     if not tokens:
         return []
 
@@ -388,7 +394,7 @@ def insert_selection_boundary(tokens: list[Token]):
     tokens.append(Token("selection_boundary_close", "div", -1, block=True))
 
 
-def remove_repeated_hrs(tokens: list[Token]) -> list[Token]:
+def remove_repeated_hrs(tokens: list[Token], parser: MarkdownIt) -> list[Token]:
     if not tokens:
         return []
 
@@ -400,7 +406,9 @@ def remove_repeated_hrs(tokens: list[Token]) -> list[Token]:
     return new_tokens
 
 
-def remove_nested_inline_bbcodes(tokens: list[Token]) -> list[Token]:
+def remove_nested_inline_bbcodes(
+    tokens: list[Token], parser: MarkdownIt
+) -> list[Token]:
     if not tokens:
         return []
 
@@ -451,7 +459,9 @@ def _remove_nested_inline_bbcodes_from_inline_token(token_inline: Token):
     token_inline.children = new_children
 
 
-def replace_blockquotes_with_misago_quotes(tokens: list[Token]) -> list[Token]:
+def replace_blockquotes_with_misago_quotes(
+    tokens: list[Token], parser: MarkdownIt
+) -> list[Token]:
     for token in tokens:
         if token.tag == "blockquote":
             token.tag = "misago-quote"

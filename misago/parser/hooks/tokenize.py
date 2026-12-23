@@ -20,10 +20,11 @@ class TokenizeHookAction(Protocol):
 
     A `str` to tokenize.
 
-    ## `processors: Iterable[Callable[[list[Token]], list[Token] | None]]`
+    ## `processors: Sequence[Callable[[list[Token], MarkdownIt], list[Token] | None]]`
 
-    A list of callables that each accept a single argument (a list of tokens)
-    and return either a updated list of tokens or `None` if no changes were made.
+    An list of callables that each accept two arguments (a list of tokens and
+    a MarkdownIt instance) and return either an updated list of tokens or `None`
+    if no changes were made.
 
     # Return value
 
@@ -34,7 +35,7 @@ class TokenizeHookAction(Protocol):
         self,
         parser: MarkdownIt,
         markup: str,
-        processors: list[Callable[[list[Token]], list[Token] | None]],
+        processors: list[Callable[[list[Token], MarkdownIt], list[Token] | None]],
     ) -> list[Token]: ...
 
 
@@ -58,10 +59,11 @@ class TokenizeHookFilter(Protocol):
 
     A `str` to tokenize.
 
-    ## `processors: Iterable[Callable[[list[Token]], list[Token] | None]]`
+    ## `processors: Sequence[Callable[[list[Token], MarkdownIt], list[Token] | None]]`
 
-    A list of callables that each accept a single argument (a list of tokens)
-    and return either a updated list of tokens or `None` if no changes were made.
+    An list of callables that each accept two arguments (a list of tokens and
+    a MarkdownIt instance) and return either an updated list of tokens or `None`
+    if no changes were made.
 
     # Return value
 
@@ -73,7 +75,7 @@ class TokenizeHookFilter(Protocol):
         action: TokenizeHookAction,
         parser: MarkdownIt,
         markup: str,
-        processors: list[Callable[[list[Token]], list[Token] | None]],
+        processors: list[Callable[[list[Token], MarkdownIt], list[Token] | None]],
     ) -> list[Token]: ...
 
 
@@ -95,17 +97,15 @@ class TokenizeHook(FilterHook[TokenizeHookAction, TokenizeHookFilter]):
     from markdown_it.tokens import Token
     from misago.parser.hooks import tokenize_hook
 
-
-    def custom_tokens_processor(tokens: list[Token]) -> list[Token] | None:
+    def custom_tokens_processor(tokens: list[Token], parser: MarkdownIt) -> list[Token] | None:
         return tokens  # Return changed `tokens` list or None
-
 
     @tokenize_hook.append_filter
     def tokenize_with_custom_tokens_processor(
         action,
         parser: MarkdownIt,
         markup: str,
-        processors: list[Callable[[list[Token]], list[Token] | None]],
+        processors: list[Callable[[list[Token], MarkdownIt], list[Token] | None]],
     ) -> list[Token]:
         processors.append(custom_tokens_processor)
         return action(parser, markup, processors)
@@ -119,7 +119,7 @@ class TokenizeHook(FilterHook[TokenizeHookAction, TokenizeHookFilter]):
         action: TokenizeHookAction,
         parser: MarkdownIt,
         markup: str,
-        processors: list[Callable[[list[Token]], list[Token] | None]],
+        processors: list[Callable[[list[Token], MarkdownIt], list[Token] | None]],
     ) -> list[Token]:
         return super().__call__(action, parser, markup, processors)
 

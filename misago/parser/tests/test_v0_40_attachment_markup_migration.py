@@ -54,3 +54,36 @@ def test_v0_40_attachment_markup_migration_replaces_short_image_markdown(
     result = v0_40_attachment_markup_migration(markup, Attachment)
 
     assert result == f"<attachment={image_attachment.name}:{image_attachment.id}>"
+
+
+def test_v0_40_attachment_markup_migration_skips_attachment_in_code_block(
+    image_attachment,
+):
+    secret = get_random_string(64)
+    markup = f"code:\n\n    !(/a/thumb/{secret}/{image_attachment.id}/?shva=1)"
+
+    result = v0_40_attachment_markup_migration(markup, Attachment)
+
+    assert result == markup
+
+
+def test_v0_40_attachment_markup_migration_skips_attachment_in_fenced_code(
+    image_attachment,
+):
+    secret = get_random_string(64)
+    markup = f"```\n!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)\n```"
+
+    result = v0_40_attachment_markup_migration(markup, Attachment)
+
+    assert result == markup
+
+
+def test_v0_40_attachment_markup_migration_skips_attachment_in_code_bbcode(
+    image_attachment,
+):
+    secret = get_random_string(64)
+    markup = f"[code]\n!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)\n[/code]"
+
+    result = v0_40_attachment_markup_migration(markup, Attachment)
+
+    assert result == markup

@@ -46,7 +46,9 @@ class CodeBBCodeBlockRule(BBCodeBlockRule):
         if silent:
             return True
 
-        token = self.state_push_void_token(state, line, start.markup, start.attrs)
+        token = self.state_push_void_token(
+            state, [line, line], start.markup, start.attrs
+        )
         token.content = state.src[start.end : end.start].strip()
 
         state.line += 1
@@ -77,7 +79,9 @@ class CodeBBCodeBlockRule(BBCodeBlockRule):
         if silent:
             return True
 
-        token = self.state_push_void_token(state, startLine, start.markup, start.attrs)
+        token = self.state_push_void_token(
+            state, [startLine, endLine], start.markup, start.attrs
+        )
         token.content = self.get_lines(state, startLine + 1, line)
 
         state.line = line + 1
