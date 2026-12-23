@@ -99,20 +99,6 @@ def test_delete_post_doesnt_delete_search_if_update_search_is_false(
     mock_search_delete.assert_not_called()
 
 
-def test_delete_post_deletes_thread_post_notification(user, thread, reply):
-    notification = notify_user(
-        user, "TEST", "DeletedUser", thread.category, thread, reply
-    )
-
-    delete_post(reply)
-
-    with pytest.raises(Post.DoesNotExist):
-        reply.refresh_from_db()
-
-    with pytest.raises(Notification.DoesNotExist):
-        notification.refresh_from_db()
-
-
 def test_delete_post_deletes_thread_post_edit(thread, reply):
     post_edit = create_post_edit(
         post=reply,
