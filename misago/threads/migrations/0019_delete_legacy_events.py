@@ -16,6 +16,8 @@ class Migration(migrations.Migration):
         ("misago_threadevents", "0002_move_data"),
     ]
 
+    atomic = False
+
     operations = [
         migrations.RunPython(
             delete_events,
@@ -25,7 +27,7 @@ class Migration(migrations.Migration):
             """
             UPDATE misago_threads_thread as t
             SET last_post_id = (
-                SELECT p.id from misago_threads_post as p
+                SELECT p.id FROM misago_threads_post as p
                 WHERE p.thread_id = t.id
                 ORDER BY p.id DESC
                 LIMIT 1
