@@ -156,7 +156,7 @@ def test_bbcode_block_rule_parses_multiline_block(parse_to_html, parse_to_tokens
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [0, 3]),
         ("paragraph_open", [1, 2]),
         ("inline", [1, 2]),
         ("paragraph_close", None),
@@ -184,7 +184,7 @@ def test_bbcode_block_rule_parses_multiline_block_after_paragraph(
         ("paragraph_open", [0, 1]),
         ("inline", [0, 1]),
         ("paragraph_close", None),
-        ("quote_bbcode_open", [1, 2]),
+        ("quote_bbcode_open", [1, 4]),
         ("paragraph_open", [2, 3]),
         ("inline", [2, 3]),
         ("paragraph_close", None),
@@ -202,7 +202,7 @@ def test_bbcode_block_rule_parses_multiline_block_before_paragraph(
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [0, 3]),
         ("paragraph_open", [1, 2]),
         ("inline", [1, 2]),
         ("paragraph_close", None),
@@ -230,7 +230,7 @@ def test_bbcode_block_rule_parses_multiline_block_between_paragraphs(
         ("paragraph_open", [0, 1]),
         ("inline", [0, 1]),
         ("paragraph_close", None),
-        ("quote_bbcode_open", [1, 2]),
+        ("quote_bbcode_open", [1, 4]),
         ("paragraph_open", [2, 3]),
         ("inline", [2, 3]),
         ("paragraph_close", None),
@@ -257,7 +257,7 @@ def test_bbcode_block_rule_parses_single_line_block_in_multiline_block(
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [0, 3]),
         ("quote_bbcode_open", [1, 2]),
         ("paragraph_open", [1, 2]),
         ("inline", [1, 2]),
@@ -284,8 +284,8 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block(
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
-        ("quote_bbcode_open", [1, 2]),
+        ("quote_bbcode_open", [0, 5]),
+        ("quote_bbcode_open", [1, 4]),
         ("paragraph_open", [2, 3]),
         ("inline", [2, 3]),
         ("paragraph_close", None),
@@ -311,8 +311,8 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_of
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
-        ("spoiler_bbcode_open", [1, 2]),
+        ("quote_bbcode_open", [0, 5]),
+        ("spoiler_bbcode_open", [1, 4]),
         ("paragraph_open", [2, 3]),
         ("inline", [2, 3]),
         ("paragraph_close", None),
@@ -340,11 +340,11 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_be
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [0, 7]),
         ("paragraph_open", [1, 2]),
         ("inline", [1, 2]),
         ("paragraph_close", None),
-        ("quote_bbcode_open", [2, 3]),
+        ("quote_bbcode_open", [2, 5]),
         ("paragraph_open", [3, 4]),
         ("inline", [3, 4]),
         ("paragraph_close", None),
@@ -375,11 +375,11 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_of
 
     tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
     assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [0, 7]),
         ("paragraph_open", [1, 2]),
         ("inline", [1, 2]),
         ("paragraph_close", None),
-        ("spoiler_bbcode_open", [2, 3]),
+        ("spoiler_bbcode_open", [2, 5]),
         ("paragraph_open", [3, 4]),
         ("inline", [3, 4]),
         ("paragraph_close", None),

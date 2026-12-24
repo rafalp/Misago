@@ -1,17 +1,6 @@
-def test_quote_bbcode_without_args(parse_to_html, parse_to_tokens):
-    markup = "[quote]\nhello world\n[/quote]"
-
-    html = parse_to_html(markup)
+def test_quote_bbcode_without_args(parse_to_html):
+    html = parse_to_html("[quote]\nhello world\n[/quote]")
     assert html == "<misago-quote>\n<p>hello world</p>\n</misago-quote>"
-
-    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
-    assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
-        ("paragraph_open", [1, 2]),
-        ("inline", [1, 2]),
-        ("paragraph_close", None),
-        ("quote_bbcode_close", None),
-    ]
 
 
 def test_quote_bbcode_with_empty_args(parse_to_html):
@@ -79,20 +68,9 @@ def test_quote_bbcode_with_valid_user_and_invalid_post_args(parse_to_html):
     )
 
 
-def test_quote_bbcode_without_args_single_line(parse_to_html, parse_to_tokens):
-    markup = "[quote]hello world[/quote]"
-
-    html = parse_to_html(markup)
+def test_quote_bbcode_without_args_single_line(parse_to_html):
+    html = parse_to_html("[quote]hello world[/quote]")
     assert html == "<misago-quote>\n<p>hello world</p>\n</misago-quote>"
-
-    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
-    assert tokens == [
-        ("quote_bbcode_open", [0, 1]),
-        ("paragraph_open", [0, 1]),
-        ("inline", [0, 1]),
-        ("paragraph_close", None),
-        ("quote_bbcode_close", None),
-    ]
 
 
 def test_quote_bbcode_with_info_arg_single_line(parse_to_html):

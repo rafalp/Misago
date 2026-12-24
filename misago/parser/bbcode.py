@@ -237,7 +237,7 @@ class BBCodeBlockRule:
             return nesting == 0
 
         self.state_push_open_token(
-            state, startLine, startLine + 1, start.markup, start.attrs
+            state, startLine, line + 1, start.markup, start.attrs
         )
         self.state_push_children(state, startLine + 1, line)
         self.state_push_close_token(state, end.markup)
