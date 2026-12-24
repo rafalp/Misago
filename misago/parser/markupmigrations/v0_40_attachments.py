@@ -29,13 +29,7 @@ def v0_40_attachment_markup_migration(markup: str, attachment: "Attachment") -> 
     if not data:
         return markup
 
-    parser = create_parser({"use_database": False})
-    tokens = tokenize(parser, markup)
-
-    line_offsets = get_line_offsets(markup)
-    code_block_ranges = get_code_block_ranges(tokens, line_offsets)
-
-    matches = find_attachments(markup, line_offsets, code_block_ranges)
+    matches = find_attachments(markup)
     if not matches:
         return markup
 
@@ -62,31 +56,13 @@ def get_attachment_data(markup: str, attachment: "Attachment") -> dict[int, str]
     return {id: name for id, name in queryset}
 
 
-def get_line_offsets(markup: str) -> list[int]:
-    ranges = [0]
-    for line in markup.splitlines(keepends=True):
-        ranges.append(ranges[-1] + len(line))
-    return ranges
+def find_attachments(markup: str) -> list[AttachmentMatch]:
+    parser = create_parser({"use_database": False})
+    tokens = tokenize(parser, markup)
 
+    line_offsets = get_line_offsets(markup)
+    code_block_ranges = get_code_block_ranges(tokens, line_offsets)
 
-def get_code_block_ranges(
-    tokens: list[Token], line_offsets: list[int]
-) -> list[tuple[int, int]]:
-    ranges = []
-
-    for token in tokens:
-        if token.tag == "code":
-            start, end = token.map
-            ranges.append((line_offsets[start], line_offsets[end]))
-
-    return ranges
-
-
-def find_attachments(
-    markup: str,
-    line_offsets: list[int],
-    code_block_ranges: list[tuple[int, int]],
-) -> list[AttachmentMatch]:
     matches = []
 
     cursor = 0
@@ -107,6 +83,26 @@ def find_attachments(
         cursor = match.start() + 1
 
     return remove_nested_syntax_matches(matches)
+
+
+def get_line_offsets(markup: str) -> list[int]:
+    ranges = [0]
+    for line in markup.splitlines(keepends=True):
+        ranges.append(ranges[-1] + len(line))
+    return ranges
+
+
+def get_code_block_ranges(
+    tokens: list[Token], line_offsets: list[int]
+) -> list[tuple[int, int]]:
+    ranges = []
+
+    for token in tokens:
+        if token.tag == "code":
+            start, end = token.map
+            ranges.append((line_offsets[start], line_offsets[end]))
+
+    return ranges
 
 
 def get_match_line_from_offsets(match, offsets: list[int]) -> int | None:
