@@ -80,7 +80,7 @@ class CodeBBCodeBlockRule(BBCodeBlockRule):
             return True
 
         token = self.state_push_void_token(
-            state, [startLine, endLine], start.markup, start.attrs
+            state, [startLine, line + 1], start.markup, start.attrs
         )
         token.content = self.get_lines(state, startLine + 1, line)
 

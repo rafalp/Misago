@@ -25,6 +25,12 @@ WRAPPERS = (
     ("lorem ipsum\n\n", "\n\ndolor met"),
     ("[quote]", "[/quote]"),
     ("[quote]\n", "\n[/quote]"),
+    ("```\nalert()\n```\n", ""),
+    ("", "\n```\nalert()\n```"),
+    ("```\nalert()\n```\n", "\n```\nalert()\n```"),
+    ("[code]\nalert()\n[/code]\n", ""),
+    ("", "\n[code]\nalert()\n[/code]"),
+    ("[code]\nalert()\n[/code]\n", "\n[code]\nalert()\n[/code]"),
 )
 
 TITLES = (

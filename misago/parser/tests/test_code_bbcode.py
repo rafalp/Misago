@@ -106,15 +106,41 @@ def test_code_bbcode_single_line_strips_whitespace(parse_to_html):
     assert html == '<misago-code info="lorem">hello(&quot;world&quot;)</misago-code>'
 
 
-def test_code_bbcode_between_paragraphs(parse_to_html):
-    html = parse_to_html("paragraph1\n[code]\nhello()\n[/code]\nparagraph2")
+def test_code_bbcode_between_paragraphs(parse_to_html, parse_to_tokens):
+    markup = "paragraph1\n[code]\nhello()\n[/code]\nparagraph2"
+
+    html = parse_to_html(markup)
     assert html == (
         "<p>paragraph1</p>\n<misago-code>hello()</misago-code>\n<p>paragraph2</p>"
     )
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("code_bbcode", [1, 4]),
+        ("paragraph_open", [4, 5]),
+        ("inline", [4, 5]),
+        ("paragraph_close", None),
+    ]
 
-def test_code_bbcode_single_line_between_paragraphs(parse_to_html):
-    html = parse_to_html("paragraph1\n[code]hello()[/code]\nparagraph2")
+
+def test_code_bbcode_single_line_between_paragraphs(parse_to_html, parse_to_tokens):
+    markup = "paragraph1\n[code]hello()[/code]\nparagraph2"
+
+    html = parse_to_html(markup)
     assert html == (
         "<p>paragraph1</p>\n<misago-code>hello()</misago-code>\n<p>paragraph2</p>"
     )
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("code_bbcode", [1, 2]),
+        ("paragraph_open", [2, 3]),
+        ("inline", [2, 3]),
+        ("paragraph_close", None),
+    ]
