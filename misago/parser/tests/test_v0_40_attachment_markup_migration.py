@@ -4,7 +4,7 @@ from ...attachments.models import Attachment
 from ..markupmigrations.v0_40_attachments import v0_40_attachment_markup_migration
 
 
-def test_v0_40_attachment_markup_migration_replaces_link_labeled_image_markdown(
+def test_v0_40_attachment_markup_migration_replaces_link_image_markdown(
     image_attachment,
 ):
     secret = get_random_string(64)
@@ -32,7 +32,7 @@ def test_v0_40_attachment_markup_migration_replaces_link_short_image_markdown(
     assert result == f"<attachment={image_attachment.name}:{image_attachment.id}>"
 
 
-def test_v0_40_attachment_markup_migration_replaces_labeled_image_markdown(
+def test_v0_40_attachment_markup_migration_replaces_image_markdown(
     image_attachment,
 ):
     secret = get_random_string(64)

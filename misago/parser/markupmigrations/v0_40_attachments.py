@@ -95,52 +95,59 @@ def find_attachments(
         if not match:
             break
 
-        cursor = match.start() + 1
-
-        attachment = match_attachment(markup, match)
-        if (
-            attachment
-            and not check_overlaps_offsets(attachment, line_offsets)
-            and not check_is_within_ranges(attachment, code_block_ranges)
+        line = get_match_line_from_offsets(match, line_offsets)
+        if line is not None and not check_match_is_within_code_ranges(
+            match, code_block_ranges
         ):
-            matches.append(attachment)
+            if attachment := match_attachment(
+                markup, match, line_offsets[line], line_offsets[line + 1]
+            ):
+                matches.append(attachment)
+
+        cursor = match.start() + 1
 
     return remove_nested_syntax_matches(matches)
 
 
-def check_overlaps_offsets(attachment: AttachmentMatch, offsets: list[int]) -> bool:
-    for offset in offsets:
-        if attachment.start < offset and attachment.end > offset:
-            return True
+def get_match_line_from_offsets(match, offsets: list[int]) -> int | None:
+    start = match.start()
+    end = match.end()
 
-    return False
+    for line, offset in enumerate(offsets[:-1]):
+        if start >= offset and end < offsets[line + 1]:
+            return line
+
+    return None
 
 
-def check_is_within_ranges(
-    attachment: AttachmentMatch, ranges: list[tuple[int, int]]
-) -> bool:
+def check_match_is_within_code_ranges(match, ranges: list[tuple[int, int]]) -> bool:
+    start = match.start()
+    end = match.end()
+
     for range_start, range_end in ranges:
-        if attachment.start >= range_start and attachment.end <= range_end:
+        if start >= range_start and end <= range_end:
             return True
 
     return False
 
 
-def match_attachment(markup: str, match):
-    if syntax := match_url_syntax(markup, match):
+def match_attachment(markup: str, match, start: int, end: int):
+    if syntax := match_url_syntax(markup, match, start, end):
         return syntax
 
-    if syntax := match_image_syntax(markup, match):
+    if syntax := match_image_syntax(markup, match, start, end):
         return syntax
 
     return None
 
 
-def match_url_syntax(markup, match) -> AttachmentMatch | None:
+def match_url_syntax(
+    markup: str, match, start: int, end: int
+) -> AttachmentMatch | None:
     link_open = match.start()
 
     # Lookback for `](`
-    while link_open > 2:
+    while link_open > start + 2:
         if markup[link_open] == "(" and markup[link_open - 1] == "]":
             break  # Match
 
@@ -153,7 +160,7 @@ def match_url_syntax(markup, match) -> AttachmentMatch | None:
         return None
 
     # Lookback for "]"
-    if link_open < 2 or markup[link_open - 1] != "]":
+    if link_open < start + 2 or markup[link_open - 1] != "]":
         return None
 
     text_close = link_open - 1
@@ -179,10 +186,8 @@ def match_url_syntax(markup, match) -> AttachmentMatch | None:
 
     # Lookahead for )
     nesting = 0
-    max_cursor = len(markup)
-
     link_close = link_open
-    while link_close < max_cursor:
+    while link_close <= end:
         if markup[link_close] == "(":
             nesting += 1
 
@@ -193,7 +198,7 @@ def match_url_syntax(markup, match) -> AttachmentMatch | None:
 
         link_close += 1
 
-    if link_close > max_cursor:
+    if link_close > end:
         return None
 
     return AttachmentMatch(
@@ -203,11 +208,13 @@ def match_url_syntax(markup, match) -> AttachmentMatch | None:
     )
 
 
-def match_image_syntax(markup, match) -> AttachmentMatch | None:
+def match_image_syntax(
+    markup: str, match, start: int, end: int
+) -> AttachmentMatch | None:
     link_open = match.start()
 
     # Lookback for `!(` or `](`
-    while link_open > 1:
+    while link_open > start + 1:
         if markup[link_open] == "(" and markup[link_open - 1] in ("!", "]"):
             break  # Match
 
@@ -223,7 +230,7 @@ def match_image_syntax(markup, match) -> AttachmentMatch | None:
         text_open = text_close = link_open
     else:
         # Lookback for "]"
-        if link_open < 2 or markup[link_open - 1] != "]":
+        if link_open < start + 2 or markup[link_open - 1] != "]":
             return None
 
         text_close = link_open - 1
@@ -249,10 +256,9 @@ def match_image_syntax(markup, match) -> AttachmentMatch | None:
 
     # Lookahead for )
     nesting = 0
-    max_cursor = len(markup)
 
     link_close = link_open
-    while link_close < max_cursor:
+    while link_close <= end:
         if markup[link_close] == "(":
             nesting += 1
 
@@ -263,7 +269,7 @@ def match_image_syntax(markup, match) -> AttachmentMatch | None:
 
         link_close += 1
 
-    if link_close > max_cursor:
+    if link_close > end:
         return None
 
     return AttachmentMatch(
