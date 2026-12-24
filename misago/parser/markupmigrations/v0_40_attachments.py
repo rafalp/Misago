@@ -29,7 +29,7 @@ def v0_40_attachment_markup_migration(markup: str, attachment: "Attachment") -> 
     if not data:
         return markup
 
-    parser = create_parser({"disable_database": True})
+    parser = create_parser({"use_database": False})
     tokens = tokenize(parser, markup)
 
     line_offsets = get_line_offsets(markup)

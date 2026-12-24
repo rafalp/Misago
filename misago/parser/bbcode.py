@@ -73,15 +73,15 @@ class BBCodeBlockRule:
         old_parent_type = state.parentType
 
         state.parentType = self.name
-        self.state_push_open_token(state, line, line, start.markup, start.attrs)
+        self.state_push_open_token(state, line, line + 1, start.markup, start.attrs)
 
         state.parentType = "paragraph"
         token = state.push("paragraph_open", "p", 1)
-        token.map = [line, line]
+        token.map = [line, line + 1]
 
         token = state.push("inline", "", 0)
         token.content = state.src[start.end : end.start].strip()
-        token.map = [line, line]
+        token.map = [line, line + 1]
         token.children = []
 
         token = state.push("paragraph_close", "p", -1)
@@ -236,7 +236,9 @@ class BBCodeBlockRule:
         if silent or not end:
             return nesting == 0
 
-        self.state_push_open_token(state, startLine, line, start.markup, start.attrs)
+        self.state_push_open_token(
+            state, startLine, startLine + 1, start.markup, start.attrs
+        )
         self.state_push_children(state, startLine + 1, line)
         self.state_push_close_token(state, end.markup)
 

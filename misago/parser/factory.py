@@ -24,6 +24,7 @@ from .plugins import (
 
 def create_parser(options: dict | None = None) -> MarkdownIt:
     final_options = {
+        "use_database": True,
         "breaks": True,
         "typographer": True,
         "linkify": True,

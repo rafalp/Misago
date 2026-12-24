@@ -1,6 +1,13 @@
-def test_code_bbcode_without_args(parse_to_html):
-    html = parse_to_html('[code]\nhello("world")\n[/code]')
+def test_code_bbcode_without_args(parse_to_html, parse_to_tokens):
+    markup = '[code]\nhello("world")\n[/code]'
+
+    html = parse_to_html(markup)
     assert html == "<misago-code>hello(&quot;world&quot;)</misago-code>"
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("code_bbcode", [0, 3]),
+    ]
 
 
 def test_code_bbcode_with_empty_args(parse_to_html):
@@ -67,9 +74,16 @@ def test_code_bbcode_dedents_lines(parse_to_html):
     assert html == "<misago-code>hello(&quot;world&quot;)</misago-code>"
 
 
-def test_code_bbcode_without_args_single_line(parse_to_html):
-    html = parse_to_html('[code]hello("world")[/code]')
+def test_code_bbcode_without_args_single_line(parse_to_html, parse_to_tokens):
+    markup = '[code]hello("world")[/code]'
+
+    html = parse_to_html(markup)
     assert html == "<misago-code>hello(&quot;world&quot;)</misago-code>"
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("code_bbcode", [0, 1]),
+    ]
 
 
 def test_code_bbcode_with_syntax_arg_single_line(parse_to_html):

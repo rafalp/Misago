@@ -47,7 +47,7 @@ class CodeBBCodeBlockRule(BBCodeBlockRule):
             return True
 
         token = self.state_push_void_token(
-            state, [line, line], start.markup, start.attrs
+            state, [line, line + 1], start.markup, start.attrs
         )
         token.content = state.src[start.end : end.start].strip()
 

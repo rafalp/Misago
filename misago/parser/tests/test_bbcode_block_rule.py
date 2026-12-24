@@ -1,25 +1,87 @@
-def test_bbcode_block_rule_parses_single_line_block(parse_to_html):
-    html = parse_to_html("[quote]text[/quote]")
+def test_bbcode_block_rule_parses_single_line_block(parse_to_html, parse_to_tokens):
+    markup = "[quote]text[/quote]"
+
+    html = parse_to_html(markup)
     assert html == "<misago-quote>\n<p>text</p>\n</misago-quote>"
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
-def test_bbcode_block_rule_parses_single_line_block_after_paragraph(parse_to_html):
-    html = parse_to_html("paragraph\n[quote]text[/quote]")
+
+def test_bbcode_block_rule_parses_single_line_block_after_paragraph(
+    parse_to_html, parse_to_tokens
+):
+    markup = "paragraph\n[quote]text[/quote]"
+
+    html = parse_to_html(markup)
     assert html == "<p>paragraph</p>\n<misago-quote>\n<p>text</p>\n</misago-quote>"
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("quote_bbcode_open", [1, 2]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
-def test_bbcode_block_rule_parses_single_line_block_before_paragraph(parse_to_html):
-    html = parse_to_html("[quote]text[/quote]\nparagraph")
+
+def test_bbcode_block_rule_parses_single_line_block_before_paragraph(
+    parse_to_html, parse_to_tokens
+):
+    markup = "[quote]text[/quote]\nparagraph"
+
+    html = parse_to_html(markup)
     assert html == "<misago-quote>\n<p>text</p>\n</misago-quote>\n<p>paragraph</p>"
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+    ]
 
-def test_bbcode_block_rule_parses_single_line_block_between_paragraphs(parse_to_html):
-    html = parse_to_html("paragraph1\n[quote]text[/quote]\nparagraph2")
+
+def test_bbcode_block_rule_parses_single_line_block_between_paragraphs(
+    parse_to_html, parse_to_tokens
+):
+    markup = "paragraph1\n[quote]text[/quote]\nparagraph2"
+
+    html = parse_to_html(markup)
     assert html == (
         "<p>paragraph1</p>"
         "\n<misago-quote>\n<p>text</p>\n</misago-quote>"
         "\n<p>paragraph2</p>"
     )
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("quote_bbcode_open", [1, 2]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("paragraph_open", [2, 3]),
+        ("inline", [2, 3]),
+        ("paragraph_close", None),
+    ]
 
 
 def test_bbcode_block_rule_parses_single_line_block_contents(parse_to_html):
@@ -86,9 +148,20 @@ def test_bbcode_block_rule_dosenst_parse_single_line_block_with_escaped_closing(
     assert html == "<p>[quote]text[/quote]</p>"
 
 
-def test_bbcode_block_rule_parses_multiline_block(parse_to_html):
-    html = parse_to_html("[quote]\ntext\n[/quote]")
+def test_bbcode_block_rule_parses_multiline_block(parse_to_html, parse_to_tokens):
+    markup = "[quote]\ntext\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == "<misago-quote>\n<p>text</p>\n</misago-quote>"
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
 
 def test_bbcode_block_rule_parses_multiline_block_contents(parse_to_html):
@@ -98,27 +171,82 @@ def test_bbcode_block_rule_parses_multiline_block_contents(parse_to_html):
     )
 
 
-def test_bbcode_block_rule_parses_multiline_block_after_paragraph(parse_to_html):
-    html = parse_to_html("paragraph\n[quote]\ntext\n[/quote]")
+def test_bbcode_block_rule_parses_multiline_block_after_paragraph(
+    parse_to_html, parse_to_tokens
+):
+    markup = "paragraph\n[quote]\ntext\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == "<p>paragraph</p>\n<misago-quote>\n<p>text</p>\n</misago-quote>"
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("quote_bbcode_open", [1, 2]),
+        ("paragraph_open", [2, 3]),
+        ("inline", [2, 3]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
-def test_bbcode_block_rule_parses_multiline_block_before_paragraph(parse_to_html):
-    html = parse_to_html("[quote]\ntext\n[/quote]\nparagraph")
+
+def test_bbcode_block_rule_parses_multiline_block_before_paragraph(
+    parse_to_html, parse_to_tokens
+):
+    markup = "[quote]\ntext\n[/quote]\nparagraph"
+
+    html = parse_to_html(markup)
     assert html == "<misago-quote>\n<p>text</p>\n</misago-quote>\n<p>paragraph</p>"
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("paragraph_open", [3, 4]),
+        ("inline", [3, 4]),
+        ("paragraph_close", None),
+    ]
 
-def test_bbcode_block_rule_parses_multiline_block_between_paragraphs(parse_to_html):
-    html = parse_to_html("paragraph1\n[quote]\ntext\n[/quote]\nparagraph2")
+
+def test_bbcode_block_rule_parses_multiline_block_between_paragraphs(
+    parse_to_html, parse_to_tokens
+):
+    markup = "paragraph1\n[quote]\ntext\n[/quote]\nparagraph2"
+
+    html = parse_to_html(markup)
     assert html == (
         "<p>paragraph1</p>"
         "\n<misago-quote>\n<p>text</p>\n</misago-quote>"
         "\n<p>paragraph2</p>"
     )
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("paragraph_open", [0, 1]),
+        ("inline", [0, 1]),
+        ("paragraph_close", None),
+        ("quote_bbcode_open", [1, 2]),
+        ("paragraph_open", [2, 3]),
+        ("inline", [2, 3]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("paragraph_open", [4, 5]),
+        ("inline", [4, 5]),
+        ("paragraph_close", None),
+    ]
 
-def test_bbcode_block_rule_parses_single_line_block_in_multiline_block(parse_to_html):
-    html = parse_to_html("[quote]\n[quote]nested[/quote]\n[/quote]")
+
+def test_bbcode_block_rule_parses_single_line_block_in_multiline_block(
+    parse_to_html, parse_to_tokens
+):
+    markup = "[quote]\n[quote]nested[/quote]\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == (
         "<misago-quote>"
         "\n<misago-quote>"
@@ -126,12 +254,26 @@ def test_bbcode_block_rule_parses_single_line_block_in_multiline_block(parse_to_
         "\n</misago-quote>"
         "\n</misago-quote>"
     )
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [1, 2]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
 
 def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block(
     parse_to_html,
+    parse_to_tokens,
 ):
-    html = parse_to_html("[quote]\n[quote]\nnested\n[/quote]\n[/quote]")
+    markup = "[quote]\n[quote]\nnested\n[/quote]\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == (
         "<misago-quote>"
         "\n<misago-quote>"
@@ -139,12 +281,26 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block(
         "\n</misago-quote>"
         "\n</misago-quote>"
     )
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("quote_bbcode_open", [1, 2]),
+        ("paragraph_open", [2, 3]),
+        ("inline", [2, 3]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
 
 def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_of_other_type(
     parse_to_html,
+    parse_to_tokens,
 ):
-    html = parse_to_html("[quote]\n[spoiler]\nnested\n[/spoiler]\n[/quote]")
+    markup = "[quote]\n[spoiler]\nnested\n[/spoiler]\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == (
         "<misago-quote>"
         "\n<misago-spoiler>"
@@ -153,13 +309,25 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_of
         "\n</misago-quote>"
     )
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("spoiler_bbcode_open", [1, 2]),
+        ("paragraph_open", [2, 3]),
+        ("inline", [2, 3]),
+        ("paragraph_close", None),
+        ("spoiler_bbcode_close", None),
+        ("quote_bbcode_close", None),
+    ]
+
 
 def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_between_paragraphs(
     parse_to_html,
+    parse_to_tokens,
 ):
-    html = parse_to_html(
-        "[quote]\nparagraph1\n[quote]\nnested\n[/quote]\nparagraph2\n[/quote]"
-    )
+    markup = "[quote]\nparagraph1\n[quote]\nnested\n[/quote]\nparagraph2\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == (
         "<misago-quote>"
         "\n<p>paragraph1</p>"
@@ -170,13 +338,31 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_be
         "\n</misago-quote>"
     )
 
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("quote_bbcode_open", [2, 3]),
+        ("paragraph_open", [3, 4]),
+        ("inline", [3, 4]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+        ("paragraph_open", [5, 6]),
+        ("inline", [5, 6]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+    ]
+
 
 def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_of_other_type_between_paragraphs(
     parse_to_html,
+    parse_to_tokens,
 ):
-    html = parse_to_html(
-        "[quote]\nparagraph1\n[spoiler]\nnested\n[/spoiler]\nparagraph2\n[/quote]"
-    )
+    markup = "[quote]\nparagraph1\n[spoiler]\nnested\n[/spoiler]\nparagraph2\n[/quote]"
+
+    html = parse_to_html(markup)
     assert html == (
         "<misago-quote>"
         "\n<p>paragraph1</p>"
@@ -186,6 +372,23 @@ def test_bbcode_block_rule_parses_multiline_block_with_nested_multiline_block_of
         "\n<p>paragraph2</p>"
         "\n</misago-quote>"
     )
+
+    tokens = [(token.type, token.map) for token in parse_to_tokens(markup)]
+    assert tokens == [
+        ("quote_bbcode_open", [0, 1]),
+        ("paragraph_open", [1, 2]),
+        ("inline", [1, 2]),
+        ("paragraph_close", None),
+        ("spoiler_bbcode_open", [2, 3]),
+        ("paragraph_open", [3, 4]),
+        ("inline", [3, 4]),
+        ("paragraph_close", None),
+        ("spoiler_bbcode_close", None),
+        ("paragraph_open", [5, 6]),
+        ("inline", [5, 6]),
+        ("paragraph_close", None),
+        ("quote_bbcode_close", None),
+    ]
 
 
 def test_bbcode_block_rule_matches_closest_multiline_block_open_close_pair(

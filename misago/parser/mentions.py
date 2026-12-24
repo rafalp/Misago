@@ -10,7 +10,7 @@ User = get_user_model()
 
 
 def replace_mentions_tokens(tokens: list[Token], parser: MarkdownIt) -> list[Token]:
-    if parser.options.get("disable_database", False):
+    if not parser.options.get("use_database", True):
         return disable_token_inline_mentions(tokens)
 
     mentions = find_mentioned_users(tokens)
