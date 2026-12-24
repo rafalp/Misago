@@ -135,3 +135,14 @@ def test_v0_40_attachment_markup_migration_skips_attachment_in_inline_code(
     result = v0_40_attachment_markup_migration(markup, Attachment)
 
     assert result == markup
+
+
+def test_v0_40_attachment_markup_migration_skips_escaped_attachment(
+    image_attachment,
+):
+    secret = get_random_string(64)
+    markup = f"lorem `\!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)` ipsum"
+
+    result = v0_40_attachment_markup_migration(markup, Attachment)
+
+    assert result == markup

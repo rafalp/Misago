@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Iterable, Literal
+from typing import TYPE_CHECKING, Callable, Iterable, Literal
 
 from markdown_it import MarkdownIt
 from markdown_it.rules_inline import StateInline
@@ -62,6 +62,7 @@ def find_attachments(markup: str) -> list[AttachmentMatch]:
 
     line_offsets = get_line_offsets(markup)
     code_block_ranges = get_code_block_ranges(tokens, line_offsets)
+    context = create_parser_context(parser)
 
     attachments: list[AttachmentMatch] = []
 
@@ -78,7 +79,7 @@ def find_attachments(markup: str) -> list[AttachmentMatch]:
             and not attachment_match_exists(match, attachments)
         ):
             if attachment := match_attachment(
-                markup, match, parser, line_offsets[line], line_offsets[line + 1]
+                markup, match, context, line_offsets[line], line_offsets[line + 1]
             ):
                 attachments.append(attachment)
 
@@ -107,6 +108,35 @@ def get_code_block_ranges(
     return ranges
 
 
+@dataclass(frozen=True)
+class ParserContext:
+    parser: MarkdownIt
+    rules: list[Callable, ...]
+    attachment_rules: tuple[Callable, ...]
+    image_rules: tuple[Callable, ...]
+
+
+def create_parser_context(parser: MarkdownIt) -> ParserContext:
+    link_rule = get_parser_rule_fn(parser, "link")
+    image_rule = get_parser_rule_fn(parser, "image")
+    short_image_rule = get_parser_rule_fn(parser, "short_image")
+
+    return ParserContext(
+        parser=parser,
+        rules=parser.inline.ruler.getRules(""),
+        attachment_rules=(link_rule, image_rule, short_image_rule),
+        image_rules=(image_rule, short_image_rule),
+    )
+
+
+def get_parser_rule_fn(parser: MarkdownIt, name: str) -> Callable:
+    index = parser.inline.ruler.__find__(name)
+    if index < 0:
+        raise KeyError(name)
+
+    return parser.inline.ruler.__rules__[index].fn
+
+
 def get_match_line_from_offsets(match, offsets: list[int]) -> int | None:
     start = match.start()
     end = match.end()
@@ -130,19 +160,13 @@ def check_match_is_within_code_ranges(match, ranges: list[tuple[int, int]]) -> b
 
 
 def match_attachment(
-    markup: str, match, parser: MarkdownIt, start: int, end: int
+    markup: str, match, context: ParserContext, start: int, end: int
 ) -> AttachmentMatch | None:
-    rules = parser.inline.ruler.getRules("")
-
-    link_rule = get_parser_rule_fn(parser, "link")
-    image_rule = get_parser_rule_fn(parser, "image")
-    short_image_rule = get_parser_rule_fn(parser, "short_image")
-
     ranges = []
 
     while start < end:
-        for rule in rules:
-            state = StateInline(markup[start:end], parser, {}, [])
+        for rule in context.rules:
+            state = StateInline(markup[start:end], context.parser, {}, [])
             if rule(state, True):
                 ranges.append((rule, start, start + state.pos))
                 start += state.pos
@@ -152,24 +176,16 @@ def match_attachment(
 
     for rule, range_start, range_end in ranges:
         if (
-            rule in (link_rule, image_rule, short_image_rule)
-            and range_start < match.start()
+            range_start < match.start()
             and range_end > match.end()
+            and rule in context.attachment_rules
         ):
             return AttachmentMatch(
                 id=int(match.group("attachment_id")),
-                type="image" if rule in (image_rule, short_image_rule) else "link",
+                type="image" if rule in context.image_rules else "link",
                 start=range_start,
                 end=range_end,
             )
-
-
-def get_parser_rule_fn(parser: MarkdownIt, name: str) -> callable:
-    index = parser.inline.ruler.__find__(name)
-    if index < 0:
-        raise KeyError(name)
-
-    return parser.inline.ruler.__rules__[index].fn
 
 
 def attachment_match_exists(match, attachments: list[AttachmentMatch]) -> bool:
