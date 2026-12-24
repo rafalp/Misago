@@ -1,8 +1,9 @@
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterable, Literal
 
 from markdown_it import MarkdownIt
+from markdown_it.rules_inline import StateInline
 from markdown_it.token import Token
 
 from ..factory import create_parser
@@ -20,37 +21,36 @@ ATTACHMENT_URL = re.compile(
 @dataclass(frozen=True)
 class AttachmentMatch:
     id: int
+    type: Literal["image", "link"]
     start: int
     end: int
 
 
-def v0_40_attachment_markup_migration(markup: str, attachment: "Attachment") -> str:
-    data = get_attachment_data(markup, attachment)
+def v0_40_attachment_markup_migration(
+    markup: str, attachment_model: "Attachment"
+) -> str:
+    attachments = find_attachments(markup)
+    if not attachments:
+        return markup
+
+    data = get_attachments_data(
+        attachment_model, set(attachment.id for attachment in attachments)
+    )
     if not data:
         return markup
 
-    matches = find_attachments(markup)
-    if not matches:
-        return markup
-
-    for match in reversed(matches):
-        if name := data.get(match.id):
-            syntax = f"<attachment={name}:{match.id}>"
-            markup = markup[: match.start] + syntax + markup[match.end :]
+    for attachment in reversed(attachments):
+        if name := data.get(attachment.id):
+            syntax = f"<attachment={name}:{attachment.id}>"
+            markup = markup[: attachment.start] + syntax + markup[attachment.end :]
 
     return markup
 
 
-def get_attachment_data(markup: str, attachment: "Attachment") -> dict[int, str]:
-    attachment_ids: set[int] = set()
-
-    for _, attachment_id in ATTACHMENT_URL.findall(markup):
-        attachment_ids.add(int(attachment_id))
-
-    if not attachment_ids:
-        return {}
-
-    queryset = attachment.objects.values_list("id", "name").filter(
+def get_attachments_data(
+    attachment_model: "Attachment", attachment_ids: Iterable[int]
+) -> dict[int, str]:
+    queryset = attachment_model.objects.values_list("id", "name").filter(
         id__in=attachment_ids
     )
     return {id: name for id, name in queryset}
@@ -63,7 +63,7 @@ def find_attachments(markup: str) -> list[AttachmentMatch]:
     line_offsets = get_line_offsets(markup)
     code_block_ranges = get_code_block_ranges(tokens, line_offsets)
 
-    matches = []
+    attachments: list[AttachmentMatch] = []
 
     cursor = 0
     while True:
@@ -72,17 +72,19 @@ def find_attachments(markup: str) -> list[AttachmentMatch]:
             break
 
         line = get_match_line_from_offsets(match, line_offsets)
-        if line is not None and not check_match_is_within_code_ranges(
-            match, code_block_ranges
+        if (
+            line is not None
+            and not check_match_is_within_code_ranges(match, code_block_ranges)
+            and not attachment_match_exists(match, attachments)
         ):
             if attachment := match_attachment(
-                markup, match, line_offsets[line], line_offsets[line + 1]
+                markup, match, parser, line_offsets[line], line_offsets[line + 1]
             ):
-                matches.append(attachment)
+                attachments.append(attachment)
 
         cursor = match.start() + 1
 
-    return remove_nested_syntax_matches(matches)
+    return attachments
 
 
 def get_line_offsets(markup: str) -> list[int]:
@@ -98,7 +100,7 @@ def get_code_block_ranges(
     ranges = []
 
     for token in tokens:
-        if token.tag == "code":
+        if token.tag == "code" and token.map:
             start, end = token.map
             ranges.append((line_offsets[start], line_offsets[end]))
 
@@ -110,7 +112,7 @@ def get_match_line_from_offsets(match, offsets: list[int]) -> int | None:
     end = match.end()
 
     for line, offset in enumerate(offsets[:-1]):
-        if start >= offset and end < offsets[line + 1]:
+        if start >= offset and end <= offsets[line + 1]:
             return line
 
     return None
@@ -127,168 +129,55 @@ def check_match_is_within_code_ranges(match, ranges: list[tuple[int, int]]) -> b
     return False
 
 
-def match_attachment(markup: str, match, start: int, end: int):
-    if syntax := match_url_syntax(markup, match, start, end):
-        return syntax
-
-    if syntax := match_image_syntax(markup, match, start, end):
-        return syntax
-
-    return None
-
-
-def match_url_syntax(
-    markup: str, match, start: int, end: int
+def match_attachment(
+    markup: str, match, parser: MarkdownIt, start: int, end: int
 ) -> AttachmentMatch | None:
-    link_open = match.start()
+    rules = parser.inline.ruler.getRules("")
 
-    # Lookback for `](`
-    while link_open > start + 2:
-        if markup[link_open] == "(" and markup[link_open - 1] == "]":
-            break  # Match
+    link_rule = get_parser_rule_fn(parser, "link")
+    image_rule = get_parser_rule_fn(parser, "image")
+    short_image_rule = get_parser_rule_fn(parser, "short_image")
 
-        if markup[link_open] in ("[", "]"):
-            return None  # Broken syntax
+    ranges = []
 
-        link_open -= 1
-
-    if markup[link_open] != "(":
-        return None
-
-    # Lookback for "]"
-    if link_open < start + 2 or markup[link_open - 1] != "]":
-        return None
-
-    text_close = link_open - 1
-
-    # Lookback for "["
-    nesting = 0
-
-    text_open = text_close
-    while text_open > 0:
-        if markup[text_open] == "]":
-            nesting += 1
-
-        elif markup[text_open] == "[":
-            nesting -= 1
-            if not nesting:
-                break
-
-        text_open -= 1
-
-    # Lookback for "!" - image prefix
-    if text_open and markup[text_open - 1] == "!":
-        return None
-
-    # Lookahead for )
-    nesting = 0
-    link_close = link_open
-    while link_close <= end:
-        if markup[link_close] == "(":
-            nesting += 1
-
-        elif markup[link_close] == ")":
-            nesting -= 1
-            if not nesting:
-                break
-
-        link_close += 1
-
-    if link_close > end:
-        return None
-
-    return AttachmentMatch(
-        id=int(match.group("attachment_id")),
-        start=text_open,
-        end=link_close + 1,
-    )
-
-
-def match_image_syntax(
-    markup: str, match, start: int, end: int
-) -> AttachmentMatch | None:
-    link_open = match.start()
-
-    # Lookback for `!(` or `](`
-    while link_open > start + 1:
-        if markup[link_open] == "(" and markup[link_open - 1] in ("!", "]"):
-            break  # Match
-
-        if markup[link_open] in ("[", "]"):
-            return None  # Broken syntax
-
-        link_open -= 1
-
-    if markup[link_open] != "(":
-        return None
-
-    if markup[link_open - 1] == "!":
-        text_open = text_close = link_open
-    else:
-        # Lookback for "]"
-        if link_open < start + 2 or markup[link_open - 1] != "]":
-            return None
-
-        text_close = link_open - 1
-
-        # Lookback for "["
-        nesting = 0
-
-        text_open = text_close
-        while text_open > 0:
-            if markup[text_open] == "]":
-                nesting += 1
-
-            elif markup[text_open] == "[":
-                nesting -= 1
-                if not nesting:
-                    break
-
-            text_open -= 1
-
-        # Lookback for "!" - image prefix
-        if text_open and markup[text_open - 1] != "!":
-            return None
-
-    # Lookahead for )
-    nesting = 0
-
-    link_close = link_open
-    while link_close <= end:
-        if markup[link_close] == "(":
-            nesting += 1
-
-        elif markup[link_close] == ")":
-            nesting -= 1
-            if not nesting:
-                break
-
-        link_close += 1
-
-    if link_close > end:
-        return None
-
-    return AttachmentMatch(
-        id=int(match.group("attachment_id")),
-        start=text_open - 1,
-        end=link_close + 1,
-    )
-
-
-def remove_nested_syntax_matches(
-    matches: list[AttachmentMatch],
-) -> list[AttachmentMatch]:
-    clean_matches = []
-
-    for match in matches:
-        for other_match in matches:
-            if (
-                other_match != match
-                and other_match.start < match.start
-                and other_match.end > match.end
-            ):
+    while start < end:
+        for rule in rules:
+            state = StateInline(markup[start:end], parser, {}, [])
+            if rule(state, True):
+                ranges.append((rule, start, start + state.pos))
+                start += state.pos
                 break
         else:
-            clean_matches.append(match)
+            start += 1
 
-    return clean_matches
+    for rule, range_start, range_end in ranges:
+        if (
+            rule in (link_rule, image_rule, short_image_rule)
+            and range_start < match.start()
+            and range_end > match.end()
+        ):
+            return AttachmentMatch(
+                id=int(match.group("attachment_id")),
+                type="image" if rule in (image_rule, short_image_rule) else "link",
+                start=range_start,
+                end=range_end,
+            )
+
+
+def get_parser_rule_fn(parser: MarkdownIt, name: str) -> callable:
+    index = parser.inline.ruler.__find__(name)
+    if index < 0:
+        raise KeyError(name)
+
+    return parser.inline.ruler.__rules__[index].fn
+
+
+def attachment_match_exists(match, attachments: list[AttachmentMatch]) -> bool:
+    start = match.start()
+    end = match.end()
+
+    for attachment in attachments:
+        if attachment.start < start and attachment.end > end:
+            return True
+
+    return False

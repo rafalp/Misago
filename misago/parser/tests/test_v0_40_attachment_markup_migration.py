@@ -10,6 +10,10 @@ WRAPPERS = (
     ("+ ", ""),
     ("1. ", ""),
     ("1) ", ""),
+    ("*", "*"),
+    ("**", "**"),
+    ("_", "_"),
+    ("__", "__"),
     ("- lorem ipsum ", ""),
     ("- lorem ipsum ", " dolor met"),
     ("1. lorem ipsum ", ""),
@@ -23,14 +27,22 @@ WRAPPERS = (
     ("[quote]\n", "\n[/quote]"),
 )
 
+TITLES = (
+    "",
+    ' "la la la"',
+    '   "la la la"  ',
+    ' "la la (la la) la"',
+)
+
 
 @pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+@pytest.mark.parametrize("title", TITLES)
 def test_v0_40_attachment_markup_migration_replaces_link_image_markdown(
-    image_attachment, prefix, suffix
+    image_attachment, prefix, suffix, title
 ):
     secret = get_random_string(64)
     markup = (
-        f"[![{image_attachment.name}](/a/thumb/{secret}/{image_attachment.id}/?shva=1)]"
+        f"[![{image_attachment.name}](/a/thumb/{secret}/{image_attachment.id}/?shva=1{title})]"
         f"(/a/{secret}/{image_attachment.id}/?shva=1)"
     )
     expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
@@ -40,12 +52,13 @@ def test_v0_40_attachment_markup_migration_replaces_link_image_markdown(
 
 
 @pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+@pytest.mark.parametrize("title", TITLES)
 def test_v0_40_attachment_markup_migration_replaces_link_short_image_markdown(
-    image_attachment, prefix, suffix
+    image_attachment, prefix, suffix, title
 ):
     secret = get_random_string(64)
     markup = (
-        f"[!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)]"
+        f"[!(/a/thumb/{secret}/{image_attachment.id}/?shva=1{title})]"
         f"(/a/{secret}/{image_attachment.id}/?shva=1)"
     )
     expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
@@ -55,13 +68,12 @@ def test_v0_40_attachment_markup_migration_replaces_link_short_image_markdown(
 
 
 @pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+@pytest.mark.parametrize("title", TITLES)
 def test_v0_40_attachment_markup_migration_replaces_image_markdown(
-    image_attachment, prefix, suffix
+    image_attachment, prefix, suffix, title
 ):
     secret = get_random_string(64)
-    markup = (
-        f"![{image_attachment.name}](/a/thumb/{secret}/{image_attachment.id}/?shva=1)"
-    )
+    markup = f"![{image_attachment.name}](/a/thumb/{secret}/{image_attachment.id}/?shva=1{title})"
     expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
 
     result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
@@ -69,11 +81,12 @@ def test_v0_40_attachment_markup_migration_replaces_image_markdown(
 
 
 @pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+@pytest.mark.parametrize("title", TITLES)
 def test_v0_40_attachment_markup_migration_replaces_short_image_markdown(
-    image_attachment, prefix, suffix
+    image_attachment, prefix, suffix, title
 ):
     secret = get_random_string(64)
-    markup = f"!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)"
+    markup = f"!(/a/thumb/{secret}/{image_attachment.id}/?shva=1, {title})"
     expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
 
     result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
@@ -107,6 +120,17 @@ def test_v0_40_attachment_markup_migration_skips_attachment_in_code_bbcode(
 ):
     secret = get_random_string(64)
     markup = f"[code]\n!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)\n[/code]"
+
+    result = v0_40_attachment_markup_migration(markup, Attachment)
+
+    assert result == markup
+
+
+def test_v0_40_attachment_markup_migration_skips_attachment_in_inline_code(
+    image_attachment,
+):
+    secret = get_random_string(64)
+    markup = f"lorem `!(/a/thumb/{secret}/{image_attachment.id}/?shva=1)` ipsum"
 
     result = v0_40_attachment_markup_migration(markup, Attachment)
 
