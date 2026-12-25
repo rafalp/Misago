@@ -11,15 +11,15 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from ...acl.objectacl import add_acl_to_obj
-from ...categories.models import Category
-from ...categories.synchronize import synchronize_category
+# from ...categories.models import Category
+# from ...categories.synchronize import synchronize_category
 from ...core.rest_permissions import IsAuthenticatedOrReadOnly
 from ...core.shortcuts import get_int_or_404
-from ...threads.hide import hide_post, hide_thread
-from ...threads.synchronize import synchronize_thread
+# from ...threads.hide import hide_post, hide_thread
+# from ...threads.synchronize import synchronize_thread
 from ..bans import get_user_ban
 from ..delete import DeleteUserContentAction
-from ..online.utils import get_user_status
+# from ..online.utils import get_user_status
 from ..permissions import (
     allow_browse_users_list,
     allow_delete_user,

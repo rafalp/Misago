@@ -133,8 +133,8 @@ def update_usernames(user, **kwargs):
         if update_post_last_likes:
             post.save(update_fields=["last_likes"])
 
-    Attachment.objects.filter(uploader=user).update(
-        uploader_name=user.username, uploader_slug=user.slug
+    Attachment.objects.filter(user=user).update(
+        user_name=user.username, user_slug=user.slug
     )
 
     Poll.objects.filter(starter=user).update(

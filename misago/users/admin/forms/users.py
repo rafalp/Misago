@@ -10,7 +10,6 @@ from ....acl.models import Role
 from ....admin.forms import IsoDateTimeField, YesNoField
 from ....admin.search import search_queryset
 from ....notifications.threads import ThreadNotifications
-from ....search.filter_queryset import filter_queryset
 from ...enums import (
     DefaultGroupId,
     DeleteUserContentAction,
