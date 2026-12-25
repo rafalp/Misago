@@ -273,3 +273,15 @@ def test_v0_40_attachment_markup_migration_skips_escaped_attachment(
     result = v0_40_attachment_markup_migration(markup, Attachment)
 
     assert result == markup
+
+
+@pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+def test_v0_40_attachment_markup_migration_ships_not_found_attachments(
+    db, prefix, suffix
+):
+    secret = get_random_string(64)
+    markup = f"![lorem-ipsum.png](/a/{secret}/2137/?shva=1)"
+    expected_markup = markup
+
+    result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
+    assert result == prefix + expected_markup + suffix
