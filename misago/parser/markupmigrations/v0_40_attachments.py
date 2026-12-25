@@ -118,14 +118,22 @@ class ParserContext:
 
 def create_parser_context(parser: MarkdownIt) -> ParserContext:
     link_rule = get_parser_rule_fn(parser, "link")
+    url_bbcode_rule = get_parser_rule_fn(parser, "url_bbcode")
     image_rule = get_parser_rule_fn(parser, "image")
     short_image_rule = get_parser_rule_fn(parser, "short_image")
+    img_bbcode_rule = get_parser_rule_fn(parser, "img_bbcode")
 
     return ParserContext(
         parser=parser,
         rules=parser.inline.ruler.getRules(""),
-        attachment_rules=(link_rule, image_rule, short_image_rule),
-        image_rules=(image_rule, short_image_rule),
+        attachment_rules=(
+            link_rule,
+            url_bbcode_rule,
+            image_rule,
+            short_image_rule,
+            img_bbcode_rule,
+        ),
+        image_rules=(image_rule, short_image_rule, img_bbcode_rule),
     )
 
 

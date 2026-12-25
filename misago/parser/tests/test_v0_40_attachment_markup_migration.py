@@ -42,6 +42,18 @@ TITLES = (
 
 
 @pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+def test_v0_40_attachment_markup_migration_replaces_link_markdown(
+    image_attachment, prefix, suffix
+):
+    secret = get_random_string(64)
+    markup = f"[{image_attachment.name}](/a/{secret}/{image_attachment.id}/?shva=1)"
+    expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
+
+    result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
+    assert result == prefix + expected_markup + suffix
+
+
+@pytest.mark.parametrize("prefix,suffix", WRAPPERS)
 @pytest.mark.parametrize("title", TITLES)
 def test_v0_40_attachment_markup_migration_replaces_link_image_markdown(
     image_attachment, prefix, suffix, title
@@ -93,6 +105,30 @@ def test_v0_40_attachment_markup_migration_replaces_short_image_markdown(
 ):
     secret = get_random_string(64)
     markup = f"!(/a/thumb/{secret}/{image_attachment.id}/?shva=1, {title})"
+    expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
+
+    result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
+    assert result == prefix + expected_markup + suffix
+
+
+@pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+def test_v0_40_attachment_markup_migration_replaces_link_bbcode(
+    image_attachment, prefix, suffix
+):
+    secret = get_random_string(64)
+    markup = f"[url]/a/thumb/{secret}/{image_attachment.id}/?shva=1[/url]"
+    expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
+
+    result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
+    assert result == prefix + expected_markup + suffix
+
+
+@pytest.mark.parametrize("prefix,suffix", WRAPPERS)
+def test_v0_40_attachment_markup_migration_replaces_image_bbcode(
+    image_attachment, prefix, suffix
+):
+    secret = get_random_string(64)
+    markup = f"[img]/a/thumb/{secret}/{image_attachment.id}/?shva=1[/img]"
     expected_markup = f"<attachment={image_attachment.name}:{image_attachment.id}>"
 
     result = v0_40_attachment_markup_migration(prefix + markup + suffix, Attachment)
