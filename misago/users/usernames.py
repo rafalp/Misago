@@ -8,8 +8,8 @@ from ..likes.models import Like
 from ..notifications.models import Notification
 from ..polls.models import Poll, PollVote
 from ..postedits.models import PostEdit
-from ..threads.models import Post, Thread
 from ..threadevents.models import ThreadEvent
+from ..threads.models import Post, Thread
 
 User = get_user_model()
 
@@ -25,9 +25,7 @@ def change_username(user: User, new_name: str, changed_by: User | None = None):
     user.slug = slugify(new_name)
 
     if user.pk:
-        name_change = user.record_name_change(
-            changed_by or user, new_name, old_name
-        )
+        name_change = user.record_name_change(changed_by or user, new_name, old_name)
         update_username_references(user)
 
         from .signals import username_changed
