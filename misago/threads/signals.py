@@ -10,9 +10,7 @@ from ..postedits.models import PostEdit
 from ..threadevents.models import ThreadEvent
 from ..users.signals import (
     archive_user_data,
-    username_changed,
 )
-from .utils import update_usernames as update_usernames_util
 
 delete_post = Signal()
 delete_thread = Signal()
@@ -147,8 +145,3 @@ def archive_user_content_object_thread_events(sender, archive=None, **kwargs):
             },
             date=thread_event.created_at,
         )
-
-
-@receiver(username_changed)
-def update_usernames(sender, **kwargs):
-    update_usernames_util(sender)

@@ -449,23 +449,9 @@ class User(AbstractBaseUser, PluginDataModel, PermissionsMixin):
         return self.profile_fields.get("real_name")
 
     def set_username(self, new_username, changed_by=None):
-        new_username = self.normalize_username(new_username)
-        if new_username != self.username:
-            old_username = self.username
-            self.username = new_username
-            self.slug = slugify(new_username)
+        from ..usernames import change_username
 
-            if self.pk:
-                changed_by = changed_by or self
-                namechange = self.record_name_change(
-                    changed_by, new_username, old_username
-                )
-
-                from ..signals import username_changed
-
-                username_changed.send(sender=self)
-
-                return namechange
+        return change_username(self, new_username, changed_by=changed_by)
 
     def record_name_change(self, changed_by, new_username, old_username):
         return self.namechanges.create(
