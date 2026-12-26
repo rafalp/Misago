@@ -1,6 +1,15 @@
 from urllib.parse import urlparse
 
+from django.db import transaction
 from django.urls import Resolver404, resolve
+
+from ..attachments.models import Attachment
+from ..likes.models import Like
+from ..polls.models import Poll, PollVote
+from ..postedits.models import PostEdit
+from ..threadevents.models import ThreadEvent
+from .anonymize import anonymize_post_last_likes
+from .models import Post, Thread
 
 SUPPORTED_THREAD_ROUTES = {
     "misago:thread": "thread_id",
@@ -46,3 +55,28 @@ def get_thread_id_from_url(request, url):
         return int(resolution.kwargs.get(kwargname))
     except (TypeError, ValueError):
         return None
+
+
+def remove_private_threads_without_members(user):
+    queryset = Thread.objects.filter(
+        id__in=user.privatethreadmember_set.values("thread_id"),
+    ).order_by("-id")
+    for thread in queryset.iterator(chunk_size=50):
+        if thread.privatethreadmember_set.count() <= 1:
+            with transaction.atomic():
+                thread.delete()
+
+
+def anonymize_user_in_thread_events(user, **kwargs):
+    ThreadEvent.objects.filter(actor=user).update(actor_name=user.username)
+    ThreadEvent.objects.filter(hidden_by=user).update(hidden_by_name=user.username)
+    ThreadEvent.objects.content_object(user).update(detail=user.username)
+
+
+def anonymize_user_in_likes(user, **kwargs):
+    queryset = Post.objects.filter(
+        id__in=Like.objects.filter(user=user).values("post_id")
+    ).order_by("-id")
+
+    for post in queryset.iterator(chunk_size=50):
+        anonymize_post_last_likes(user, post)
