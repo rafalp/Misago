@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.utils.translation import pgettext, pgettext_lazy
 
 from ..permissions.accounts import check_delete_own_account_permission
-from ..profile.profilefields import profile_fields
+from ..profiles.profilefields import profile_fields
 from ..users.utils import hash_email
 from ..users.validators import validate_email, validate_username
 from .namechanges import get_available_username_changes
