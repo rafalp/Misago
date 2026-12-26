@@ -93,6 +93,7 @@ INSTALLED_APPS = [
     "misago.postedits",
     "misago.threadevents",
     "misago.userstatus",
+    "misago.profiles",
 ]
 
 INSTALLED_PLUGINS = []
