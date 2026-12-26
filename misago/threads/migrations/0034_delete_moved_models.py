@@ -13,6 +13,8 @@ class Migration(migrations.Migration):
         ("misago_threads", "0033_rename_is_protected_is_closed_to_is_locked"),
     ]
 
+    atomic = False
+
     operations = [
         migrations.RemoveField(
             model_name="attachmenttype",

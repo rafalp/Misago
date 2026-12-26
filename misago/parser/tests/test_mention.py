@@ -137,3 +137,7 @@ def test_mention_is_not_parsed_in_email(parse_to_html):
         "</a>"
         "</p>"
     )
+
+
+def test_mention_user_with_disabled_database(parse_to_tokens):
+    assert parse_to_tokens("@lorem", options={"use_database": False})

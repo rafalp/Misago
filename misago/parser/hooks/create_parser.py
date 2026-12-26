@@ -17,9 +17,9 @@ class CreateParserHookAction(Protocol):
 
     A `str` with the name of the preset to use, or a `PresetType` instance.
 
-    ## `options_update: Mapping[str, Any] | None = None`
+    ## `options: Mapping[str, Any]`
 
-    A `Mapping` with preset's options overrides.
+    A `Mapping` with options to initialize the `MarkdownIt`.
 
     ## `enable: str | Iterable[str] | None = None`
 
@@ -45,7 +45,7 @@ class CreateParserHookAction(Protocol):
         self,
         *,
         config: str | PresetType,
-        options_update: Mapping[str, Any] | None = None,
+        options: Mapping[str, Any] | None = None,
         enable: str | Iterable[str] | None = None,
         disable: str | Iterable[str] | None = None,
         plugins: Iterable[Callable[[MarkdownIt], None]] | None = None,
@@ -69,9 +69,9 @@ class CreateParserHookFilter(Protocol):
 
     A `str` with the name of the preset to use, or a `PresetType` instance.
 
-    ## `options_update: Mapping[str, Any] | None = None`
+    ## `options: Mapping[str, Any]`
 
-    A `Mapping` with preset's options overrides.
+    A `Mapping` with options to initialize the `MarkdownIt`
 
     ## `enable: str | Iterable[str] | None = None`
 
@@ -98,7 +98,7 @@ class CreateParserHookFilter(Protocol):
         action: CreateParserHookAction,
         *,
         config: str | PresetType,
-        options_update: Mapping[str, Any] | None = None,
+        options: Mapping[str, Any] | None = None,
         enable: str | Iterable[str] | None = None,
         disable: str | Iterable[str] | None = None,
         plugins: Iterable[Callable[[MarkdownIt], None]] | None = None,
@@ -127,16 +127,16 @@ class CreateParserHook(FilterHook[CreateParserHookAction, CreateParserHookFilter
         action,
         *,
         config: str | PresetType,
-        options_update: Mapping[str, Any] | None = None,
+        options: Mapping[str, Any] | None = None,
         enable: str | Iterable[str] | None = None,
         disable: str | Iterable[str] | None = None,
         plugins: Iterable[Callable[[MarkdownIt], None]] | None = None,
     ) -> Parser:
-        options_update["linkify"] = False
+        options["linkify"] = False
 
         return action(
             config=config,
-            options_update=options_update,
+            options=options,
             enable=enable,
             disable=disable,
             plugins=plugins,
@@ -151,7 +151,7 @@ class CreateParserHook(FilterHook[CreateParserHookAction, CreateParserHookFilter
         action: CreateParserHookAction,
         *,
         config: str | PresetType,
-        options_update: Mapping[str, Any] | None = None,
+        options: Mapping[str, Any] | None = None,
         enable: str | Iterable[str] | None = None,
         disable: str | Iterable[str] | None = None,
         plugins: Iterable[Callable[[MarkdownIt], None]] | None = None,
@@ -159,7 +159,7 @@ class CreateParserHook(FilterHook[CreateParserHookAction, CreateParserHookFilter
         return super().__call__(
             action,
             config=config,
-            options_update=options_update,
+            options=options,
             enable=enable,
             disable=disable,
             plugins=plugins,

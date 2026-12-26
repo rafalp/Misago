@@ -25,8 +25,8 @@ def mock_get_random_string(mocker):
 
 @pytest.fixture
 def parse_to_html(mock_get_random_string):
-    def _parser(markup: str, dedent=False, strip=False):
-        parser = create_parser()
+    def _parser(markup: str, dedent=False, strip=False, options: dict | None = None):
+        parser = create_parser(options)
 
         if dedent:
             markup = textwrap.dedent(markup)
@@ -41,8 +41,8 @@ def parse_to_html(mock_get_random_string):
 
 @pytest.fixture
 def parse_to_raw_tokens(mock_get_random_string):
-    def _parser(markup: str, dedent=False, strip=False):
-        parser = create_parser()
+    def _parser(markup: str, dedent=False, strip=False, options: dict | None = None):
+        parser = create_parser(options)
 
         if dedent:
             markup = textwrap.dedent(markup)
@@ -56,8 +56,8 @@ def parse_to_raw_tokens(mock_get_random_string):
 
 @pytest.fixture
 def parse_to_tokens(mock_get_random_string):
-    def _parser(markup: str, dedent=False, strip=False):
-        parser = create_parser()
+    def _parser(markup: str, dedent=False, strip=False, options: dict | None = None):
+        parser = create_parser(options)
 
         if dedent:
             markup = textwrap.dedent(markup)
