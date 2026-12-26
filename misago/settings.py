@@ -83,7 +83,7 @@ INSTALLED_APPS = [
     "misago.postgres",
     "misago.posting",
     "misago.privatethreads",
-    "misago.profile",
+    "misago.profiles",
     "misago.readtracker",
     "misago.search",
     "misago.socialauth",
