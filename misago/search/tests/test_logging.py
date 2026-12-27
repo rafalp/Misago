@@ -68,20 +68,6 @@ def test_delete_old_search_logs_deletes_old_logs(user):
     assert not SearchLog.objects.exists()
 
 
-def test_delete_old_search_logs_deletes_old_logs(user):
-    log_search(user, "127.0.0.1", "example search", is_public=True)
-    log_search(None, "127.0.0.1", "example search")
-    log_search(user, "127.0.0.1", "example search", is_public=True)
-    log_search(None, "127.0.0.1", "example search")
-
-    for i, log in enumerate(SearchLog.objects.all()):
-        log.searched_at -= timedelta(days=30 + i)
-        log.save()
-
-    assert delete_old_search_logs(20) == 4
-    assert not SearchLog.objects.exists()
-
-
 def test_delete_old_search_logs_keeps_recent_logs(user):
     log_search(user, "127.0.0.1", "example search", is_public=True)
     log_search(None, "127.0.0.1", "example search")

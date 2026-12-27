@@ -112,14 +112,6 @@ def test_user_permissions_proxy_returns_false_for_member_without_global_moderato
         assert not proxy.is_global_moderator
 
 
-def test_user_permissions_proxy_returns_false_for_member_without_global_moderator_permission(
-    django_assert_num_queries, user, cache_versions
-):
-    with django_assert_num_queries(1):
-        proxy = UserPermissionsProxy(user, cache_versions)
-        assert not proxy.is_global_moderator
-
-
 def test_user_permissions_proxy_returns_admins_member_private_threads_moderator_permission(
     django_assert_num_queries, user, admins_group, cache_versions
 ):
@@ -198,14 +190,6 @@ def test_user_permissions_proxy_returns_true_for_member_private_threads_moderato
     with django_assert_num_queries(1):
         proxy = UserPermissionsProxy(user, cache_versions)
         assert proxy.is_private_threads_moderator
-
-
-def test_user_permissions_proxy_returns_false_for_member_without_private_threads_moderator_permission(
-    django_assert_num_queries, user, cache_versions
-):
-    with django_assert_num_queries(1):
-        proxy = UserPermissionsProxy(user, cache_versions)
-        assert not proxy.is_private_threads_moderator
 
 
 def test_user_permissions_proxy_returns_false_for_member_without_private_threads_moderator_permission(

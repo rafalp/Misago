@@ -1,5 +1,8 @@
 # serializer version: 1
 # name: test_finalization_sets_translation_strings_in_empty_quotes_headings
+  '<div class="quote-heading" data-noquote="1">Lorem ipsum has written:</div>'
+# ---
+# name: test_finalization_sets_translation_strings_in_empty_quotes_headings_without_text
   '<div class="quote-heading" data-noquote="1">Quoted message:</div>'
 # ---
 # name: test_finalization_sets_translation_strings_in_spoilers_buttons
