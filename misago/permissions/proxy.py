@@ -119,6 +119,16 @@ class UserPermissionsProxy:
 
         return self.moderator.private_threads
 
+    @property
+    def is_user_profiles_moderator(self) -> bool:
+        if self.user.is_anonymous:
+            return False
+
+        if self.is_global_moderator:
+            return True
+
+        return self.moderator.user_profiles
+
     @cached_property
     def moderated_categories(self) -> set[int]:
         if self.user.is_anonymous:

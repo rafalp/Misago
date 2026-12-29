@@ -22,20 +22,23 @@ class ModeratorManager(models.Manager):
         fin_is_global: bool = False
         fin_categories: list[int] = []
         fin_private_threads: bool = False
+        fin_user_profiles: bool = False
 
         queryset = Moderator.objects.filter(
             models.Q(group__in=user.groups_ids) | models.Q(user=user)
-        ).values_list("is_global", "categories", "private_threads")
+        ).values_list("is_global", "categories", "private_threads", "user_profiles")
 
-        for is_global, categories, private_threads in queryset:
+        for is_global, categories, private_threads, user_profiles in queryset:
             fin_is_global = fin_is_global or is_global
             fin_categories += categories
             fin_private_threads = fin_private_threads or private_threads
+            fin_user_profiles = fin_user_profiles or user_profiles
 
         return ModeratorPermissions(
             is_global=fin_is_global,
             categories_ids=set(fin_categories),
             private_threads=fin_private_threads,
+            user_profiles=fin_user_profiles,
         )
 
 
@@ -48,6 +51,7 @@ class Moderator(models.Model):
     is_global = models.BooleanField(default=True)
     categories = ArrayField(models.PositiveIntegerField(), default=list)
     private_threads = models.BooleanField(default=False)
+    user_profiles = models.BooleanField(default=False)
 
     objects = ModeratorManager()
 
