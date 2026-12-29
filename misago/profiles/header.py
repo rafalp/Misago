@@ -47,19 +47,14 @@ def _get_user_profile_header_action(request: HttpRequest, user: "User") -> dict:
         )
 
     if user_status.is_banned:
-        if user_status.ban_expires_at or True:
-            from datetime import timedelta
-
-            from django.utils import timezone
-
-            ban_expires_at = timezone.now() + timedelta(days=5)
+        if user_status.ban_expires_at:
             meta.append(
                 DatetimeMetadata(
                     id="user-banned",
                     text=pgettext(
                         "user profile banned meta", "Banned until %(datetime)s"
                     ),
-                    datetime=ban_expires_at,
+                    datetime=user_status.ban_expires_at,
                     icon="tabler/lock.svg",
                 )
             )
