@@ -1,19 +1,40 @@
-{% load i18n misago_component %}
+{% load i18n misago_avatars misago_component %}
 
 <div class="container page-header-container">
-  <div class="page-header page-header-profile">
-    <div class="page-header-bg-image">
-      <div class="page-header-bg-overlay">
-        <div class="page-header-image"></div>
-        <div class="page-header-banner page-header-banner-profile">
-          <div class="page-header-banner-bg-image">
-            <div class="page-header-banner-bg-overlay">
-              <h1>{{ profile.username }}</h1>
-              {% includecomponent meta css_prefix="page-header" %}
-              {% includecomponent stats css_prefix="page-header-stats" %}
-            </div>
-          </div>
-        </div>
+  <div class="page-header page-header-profile{% if group.css_suffix %} page-header-profile-{{ group.css_suffix }}{% endif %}">
+    <div class="page-header-profile-start">
+      <img alt="" class="page-header-profile-avatar" src="{{ profile|avatar:200 }}" srcset="{{ profile|avatar:400 }}" width="128" height="128">
+      {% if status.is_online_hidden %}
+        <span
+          class="page-header-profile-avatar-status-online-hidden"
+          aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
+          title="{% translate 'Online (hidden)' context 'user status marker' %}"
+        >
+          <span></span>
+        </span>
+      {% elif status.is_online %}
+        <span
+          class="page-header-profile-avatar-status-online"
+          aria-label="{% translate 'Online' context 'user status marker' %}"
+          title="{% translate 'Online' context 'user status marker' %}"
+        >
+          <span></span>
+        </span>
+      {% endif %}
+    </div>
+    <div class="page-header-profile-end">
+      <h1 class="page-header-profile-username">{{ profile.username }}</h1>
+      {% includecomponent meta css_prefix="page-header" %}
+      {% includecomponent stats css_prefix="page-header-stats" %}
+      <div class="page-header-profile-options">
+        <button type="button" class="btn btn-default with-svg-icon">
+          {% include "tabler/heart.svg" %}
+          <span>Follow</span>
+        </button>
+        <button type="button" class="btn btn-default with-svg-icon">
+          {% include "tabler/mail.svg" %}
+          <span>Message</span>
+        </button>
       </div>
     </div>
   </div>

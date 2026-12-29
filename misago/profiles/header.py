@@ -68,16 +68,21 @@ def _get_user_profile_header_action(request: HttpRequest, user: "User") -> dict:
                 )
             )
 
-    if user.last_seen_at:
+    if user.last_seen_at or user_status.last_seen_at:
+        if user.last_seen_at and user_status.last_seen_at:
+            last_seen_at = max(user.last_seen_at, user_status.last_seen_at)
+        else:
+            last_seen_at = user.last_seen_at or user_status.last_seen_at
+
         if user_status.is_offline:
             meta.append(
                 DatetimeMetadata(
                     id="user-last-seen",
                     text=pgettext(
-                        "user profile last seen meta", "Last seen: %(datetime)s"
+                        "user profile last seen meta", "Seen: %(datetime)s"
                     ),
-                    datetime=user.last_seen_at,
-                    icon="tabler/clock.svg",
+                    datetime=last_seen_at,
+                    icon="tabler/eye.svg",
                 )
             )
         elif user_status.is_offline_hidden:
@@ -88,10 +93,20 @@ def _get_user_profile_header_action(request: HttpRequest, user: "User") -> dict:
                         "user profile last seen meta",
                         "Last seen: %(datetime)s (hidden)",
                     ),
-                    datetime=user.last_seen_at,
-                    icon="tabler/clock.svg",
+                    datetime=last_seen_at,
+                    icon="tabler/eye.svg",
                 )
             )
+
+    if user.last_posted_at:
+        meta.append(
+            DatetimeMetadata(
+                id="user-last-post",
+                text=pgettext("user profile joined meta", "Last post: %(datetime)s"),
+                datetime=user.last_posted_at,
+                icon="tabler/messages.svg",
+            )
+        )
 
     meta.append(
         DatetimeMetadata(
@@ -163,6 +178,7 @@ def _get_user_profile_header_action(request: HttpRequest, user: "User") -> dict:
         "id": "profile-header",
         "template_name": "misago/profile/header.html",
         "profile": user,
+        "group": group,
         "status": user_status,
         "meta": {
             "id": "profile-meta",

@@ -2,67 +2,120 @@
 // User Profile
 // --------------------------------------------------
 
-.profile-page-header-avatar {
-  text-align: center;
-  margin: @line-height-computed 0;
+.page-header-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: @line-height-computed;
 
-  .user-avatar {
-    border-radius: @border-radius-base;
-  }
-}
+  padding: @line-height-computed 0;
 
-// Make profile data horizontal and insert space between elements
-.profile-data-list {
-  display: block;
-  padding: 0;
-  margin: 0 (@padding-base-horizontal * -1);
-
-  font-size: @font-size-small;
-
-  li {
-    display: inline-block;
-    list-style: none;
-    padding: floor(@line-height-computed / 4) @padding-base-horizontal;
-  }
-
-  .status-icon {
-    margin-right: 3px;
+  &-start {
     position: relative;
-    bottom: 1px;
+    flex-shrink: 0;
   }
 
-  .user-account-disabled {
-    color: @brand-danger;
-    font-weight: bold;
-  }
-}
-
-// On tablets and up make layout horizontal
-@media screen and (min-width: @screen-sm-min) {
-  .profile-page-header {
+  &-end {
     display: flex;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
   }
 
-  .profile-page-header-avatar {
-    margin: 0;
-    margin-right: @grid-gutter-width;
-  }
-}
+  &-avatar {
+    border-radius: @border-radius-base;
 
-// On desktops make avatar overlap on details, make details larger
-@media screen and (min-width: @screen-md-min) {
-  .profile-page-header-avatar {
-    position: relative;
-    top: @profile-header-avatar-offset;
-    margin-top: @profile-header-avatar-offset * -1;
+    &-status {
+      &-online,
+      &-online-hidden {
+        position: absolute;
+        bottom: -4px;
+        right: -4px;
+
+        display: inline-block;
+        padding: 4px;
+
+        font-size: 0;
+        line-height: 0;
+
+        background-color: @body-bg;
+      }
+
+      &-online,
+      &-online-hidden {
+        span {
+          display: inline-block;
+        }
+      }
+
+      &-online {
+        border-radius: 100%;
+
+        span {
+          width: 12px;
+          height: 12px;
+
+          background-color: @user-status-online;
+          border-radius: 100%;
+        }
+      }
+
+      &-online-hidden {
+        bottom: -3px;
+        right: -3px;
+
+        border-radius: 4px;
+        rotate: 45deg;
+
+        span {
+          width: 10px;
+          height: 10px;
+
+          background-color: @user-status-online-hidden;
+          border-radius: 2px;
+        }
+      }
+    }
   }
 
-  .profile-page-header-details {
-    padding-left: 128px + @grid-gutter-width;
+  .page-header-meta {
+    justify-content: center;
+    margin: @line-height-computed 0 0 0;
   }
 
-  .profile-data-list {
-    font-size: @font-size-base;
+  .page-header-stats-meta {
+    justify-content: center;
+    margin: @line-height-computed / 2 0 0 0;
+  }
+
+  &-options {
+    display: flex;
+    gap: @padding-small-horizontal;
+    align-items: center;
+
+    margin-top: @line-height-computed;
+  }
+
+  @media screen and (min-width: @screen-md-min) {
+    flex-direction: row;
+    gap: @grid-gutter-width;
+    align-items: end;
+
+    &-end {
+      display: block;
+      position: relative;
+    }
+
+    .page-header-meta,
+    .page-header-stats-meta {
+      justify-content: start;
+    }
+
+    &-options {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+    }
   }
 }
