@@ -127,22 +127,22 @@ def test_moderator_manager_get_moderator_permissions_returns_private_threads_fla
     assert data.private_threads
 
 
-def test_moderator_manager_get_moderator_permissions_returns_user_profiles_flag_for_user(
+def test_moderator_manager_get_moderator_permissions_returns_profiles_flag_for_user(
     user,
 ):
-    Moderator.objects.create(is_global=False, user_profiles=True, user=user)
+    Moderator.objects.create(is_global=False, profiles=True, user=user)
 
     data = Moderator.objects.get_moderator_permissions(user)
-    assert data.user_profiles
+    assert data.profiles
 
 
-def test_moderator_manager_get_moderator_permissions_returns_user_profiles_flag_for_user_group(
+def test_moderator_manager_get_moderator_permissions_returns_profiles_flag_for_user_group(
     user, members_group, custom_group
 ):
     user.set_groups(members_group, [custom_group])
     user.save()
 
-    Moderator.objects.create(is_global=False, user_profiles=True, group=custom_group)
+    Moderator.objects.create(is_global=False, profiles=True, group=custom_group)
 
     data = Moderator.objects.get_moderator_permissions(user)
-    assert data.user_profiles
+    assert data.profiles

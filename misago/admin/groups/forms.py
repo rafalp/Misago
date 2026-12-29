@@ -422,7 +422,7 @@ class EditGroupForm(forms.ModelForm):
         ),
     )
 
-    can_see_user_profiles = YesNoNeverField(
+    can_see_profiles = YesNoNeverField(
         label=pgettext_lazy(
             "admin group permissions form", "Can see other users' profiles"
         ),
@@ -531,7 +531,7 @@ class EditGroupForm(forms.ModelForm):
             "private_thread_members_limit",
             "bypass_flood_control",
             "bypass_content_approval",
-            "can_see_user_profiles",
+            "can_see_profiles",
             "can_see_user_statuses",
             "can_search",
             "can_search_users",

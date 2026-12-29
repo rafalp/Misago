@@ -54,13 +54,13 @@ class ModeratorForm(forms.ModelForm):
     private_threads = YesNoField(
         label=pgettext_lazy("admin moderators form", "Is private threads moderator"),
     )
-    user_profiles = YesNoField(
-        label=pgettext_lazy("admin moderators form", "Is user profiles moderator"),
+    profiles = YesNoField(
+        label=pgettext_lazy("admin moderators form", "Is profiles moderator"),
     )
 
     class Meta:
         model = Moderator
-        fields = ["is_global", "categories", "private_threads", "user_profiles"]
+        fields = ["is_global", "categories", "private_threads", "profiles"]
 
     def __init__(self, *args, **kwarg):
         super().__init__(*args, **kwarg)

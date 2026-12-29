@@ -5,21 +5,19 @@ from django.utils.translation import pgettext
 
 from ..metatags.metatag import MetaTag
 from ..metatags.robots import robots_noindex_follow_metatag
-from .hooks import get_user_profile_metatags_hook
+from .hooks import get_profile_metatags_hook
 
 if TYPE_CHECKING:
     from ..users.models import User
 
 
-def get_user_profile_metatags(
+def get_profile_metatags(
     request: HttpRequest, user: "User", title: str
 ) -> dict[str, MetaTag]:
-    return get_user_profile_metatags_hook(
-        _get_user_profile_metatags_action, request, user, title
-    )
+    return get_profile_metatags_hook(_get_profile_metatags_action, request, user, title)
 
 
-def _get_user_profile_metatags_action(
+def _get_profile_metatags_action(
     request: HttpRequest, user: "User", title: str
 ) -> dict[str, MetaTag]:
     metatags = {

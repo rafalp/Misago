@@ -23,7 +23,7 @@ USER_PROFILE_PAGES = USER_PROFILE_VIEWS[1:]
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_VIEWS)
-def test_user_profile_view_returns_error_404_for_not_found_user(
+def test_profile_view_returns_error_404_for_not_found_user(
     user_client, other_user, link_name
 ):
     response = user_client.get(
@@ -35,10 +35,10 @@ def test_user_profile_view_returns_error_404_for_not_found_user(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_VIEWS)
-def test_user_profile_view_returns_error_403_for_user_without_permission(
+def test_profile_view_returns_error_403_for_user_without_permission(
     user_client, members_group, other_user, link_name
 ):
-    members_group.can_see_user_profiles = PermissionValue.NO
+    members_group.can_see_profiles = PermissionValue.NO
     members_group.save()
 
     response = user_client.get(
@@ -48,10 +48,10 @@ def test_user_profile_view_returns_error_403_for_user_without_permission(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_VIEWS)
-def test_user_profile_view_shows_user_without_permission_own_profile(
+def test_profile_view_shows_user_without_permission_own_profile(
     user_client, members_group, user, link_name
 ):
-    members_group.can_see_user_profiles = PermissionValue.NO
+    members_group.can_see_profiles = PermissionValue.NO
     members_group.save()
 
     response = user_client.get(
@@ -61,7 +61,7 @@ def test_user_profile_view_shows_user_without_permission_own_profile(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_VIEWS)
-def test_user_profile_view_returns_error_404_for_inactive_user(
+def test_profile_view_returns_error_404_for_inactive_user(
     user_client, inactive_user, link_name
 ):
     response = user_client.get(
@@ -73,7 +73,7 @@ def test_user_profile_view_returns_error_404_for_inactive_user(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_VIEWS)
-def test_user_profile_view_shows_inactive_user_profile_to_admin(
+def test_profile_view_shows_inactive_profile_to_admin(
     admin_client, inactive_user, link_name
 ):
     response = admin_client.get(
@@ -85,7 +85,7 @@ def test_user_profile_view_shows_inactive_user_profile_to_admin(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_deactivated_flag_on_inactive_user_profile(
+def test_profile_view_shows_deactivated_flag_on_inactive_profile(
     admin_client, inactive_user, link_name
 ):
     response = admin_client.get(
@@ -100,7 +100,7 @@ def test_user_profile_view_shows_deactivated_flag_on_inactive_user_profile(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_online_user_status(client, user, link_name):
+def test_profile_view_shows_online_user_status(client, user, link_name):
     get_or_create_user_online(user)
 
     response = client.get(
@@ -115,7 +115,7 @@ def test_user_profile_view_shows_online_user_status(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_recently_online_user_status(client, user, link_name):
+def test_profile_view_shows_recently_online_user_status(client, user, link_name):
     user_online, _ = get_or_create_user_online(user)
     user_online.last_seen_at -= timedelta(minutes=35)
     user_online.save()
@@ -132,7 +132,7 @@ def test_user_profile_view_shows_recently_online_user_status(client, user, link_
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_offline_user_status(client, user, link_name):
+def test_profile_view_shows_offline_user_status(client, user, link_name):
     response = client.get(
         reverse(link_name, kwargs={"user_id": user.id, "slug": user.slug})
     )
@@ -145,7 +145,7 @@ def test_user_profile_view_shows_offline_user_status(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_online_user_status_to_user_with_not_hidden_permission(
+def test_profile_view_shows_online_user_status_to_user_with_not_hidden_permission(
     client, guests_group, user, link_name
 ):
     guests_group.can_see_user_statuses = CanSeeUserStatuses.NOT_HIDDEN
@@ -165,7 +165,7 @@ def test_user_profile_view_shows_online_user_status_to_user_with_not_hidden_perm
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_online_user_status_to_user_without_permission(
+def test_profile_view_doesnt_show_online_user_status_to_user_without_permission(
     client, guests_group, user, link_name
 ):
     guests_group.can_see_user_statuses = CanSeeUserStatuses.NO
@@ -185,7 +185,7 @@ def test_user_profile_view_doesnt_show_online_user_status_to_user_without_permis
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_online_hidden_user_status_to_user_with_always_permission(
+def test_profile_view_shows_online_hidden_user_status_to_user_with_always_permission(
     client, guests_group, user, link_name
 ):
     guests_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
@@ -208,7 +208,7 @@ def test_user_profile_view_shows_online_hidden_user_status_to_user_with_always_p
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_online_hidden_user_status_to_user_with_not_hidden_permission(
+def test_profile_view_doesnt_show_online_hidden_user_status_to_user_with_not_hidden_permission(
     client, guests_group, user, link_name
 ):
     guests_group.can_see_user_statuses = CanSeeUserStatuses.NOT_HIDDEN
@@ -231,7 +231,7 @@ def test_user_profile_view_doesnt_show_online_hidden_user_status_to_user_with_no
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_online_hidden_user_status_to_user_without_permission(
+def test_profile_view_doesnt_show_online_hidden_user_status_to_user_without_permission(
     client, guests_group, user, link_name
 ):
     guests_group.can_see_user_statuses = CanSeeUserStatuses.NO
@@ -257,7 +257,7 @@ def test_user_profile_view_doesnt_show_online_hidden_user_status_to_user_without
 @pytest.mark.parametrize("permission", CanSeeUserStatuses)
 @pytest.mark.parametrize("is_hiding_presence", (True, False))
 @pytest.mark.parametrize("is_online", (True, False))
-def test_user_profile_view_shows_perma_banned_user_status(
+def test_profile_view_shows_perma_banned_user_status(
     client, guests_group, user, link_name, permission, is_hiding_presence, is_online
 ):
     guests_group.can_see_user_statuses = permission
@@ -286,7 +286,7 @@ def test_user_profile_view_shows_perma_banned_user_status(
 @pytest.mark.parametrize("permission", CanSeeUserStatuses)
 @pytest.mark.parametrize("is_hiding_presence", (True, False))
 @pytest.mark.parametrize("is_online", (True, False))
-def test_user_profile_view_shows_temp_banned_user_status(
+def test_profile_view_shows_temp_banned_user_status(
     client, guests_group, user, link_name, permission, is_hiding_presence, is_online
 ):
     guests_group.can_see_user_statuses = permission
@@ -313,7 +313,7 @@ def test_user_profile_view_shows_temp_banned_user_status(
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
 @pytest.mark.parametrize("permission", CanSeeUserStatuses)
-def test_user_profile_view_doesnt_show_expired_ban_user_status(
+def test_profile_view_doesnt_show_expired_ban_user_status(
     client, guests_group, user, link_name, permission
 ):
     guests_group.can_see_user_statuses = permission
@@ -333,9 +333,7 @@ def test_user_profile_view_doesnt_show_expired_ban_user_status(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_user_title(
-    client, members_group, user, link_name
-):
+def test_profile_view_doesnt_show_user_title(client, members_group, user, link_name):
     response = client.get(
         reverse(link_name, kwargs={"user_id": user.id, "slug": user.slug})
     )
@@ -347,7 +345,7 @@ def test_user_profile_view_doesnt_show_user_title(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_title(client, members_group, user, link_name):
+def test_profile_view_shows_user_title(client, members_group, user, link_name):
     user.title = "Test Account"
     user.save()
 
@@ -363,9 +361,7 @@ def test_user_profile_view_shows_user_title(client, members_group, user, link_na
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_group_title(
-    client, members_group, user, link_name
-):
+def test_profile_view_shows_user_group_title(client, members_group, user, link_name):
     members_group.user_title = "Test Account"
     members_group.save()
 
@@ -381,7 +377,7 @@ def test_user_profile_view_shows_user_group_title(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_title_before_group_title(
+def test_profile_view_shows_user_title_before_group_title(
     client, members_group, user, link_name
 ):
     user.title = "Test Account"
@@ -403,7 +399,7 @@ def test_user_profile_view_shows_user_title_before_group_title(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_public_group_name(
+def test_profile_view_shows_user_public_group_name(
     client, members_group, user, link_name
 ):
     members_group.is_hidden = False
@@ -420,9 +416,7 @@ def test_user_profile_view_shows_user_public_group_name(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_custom_group_icon(
-    client, members_group, user, link_name
-):
+def test_profile_view_shows_custom_group_icon(client, members_group, user, link_name):
     members_group.user_title = "Test Account"
     members_group.icon = "tabler/shield.svg"
     members_group.save()
@@ -438,9 +432,7 @@ def test_user_profile_view_shows_custom_group_icon(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_never_online_user_last_seen(
-    client, user, link_name
-):
+def test_profile_view_doesnt_show_never_online_user_last_seen(client, user, link_name):
     response = client.get(
         reverse(link_name, kwargs={"user_id": user.id, "slug": user.slug})
     )
@@ -452,7 +444,7 @@ def test_user_profile_view_doesnt_show_never_online_user_last_seen(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_online_user_last_seen(client, user, link_name):
+def test_profile_view_doesnt_show_online_user_last_seen(client, user, link_name):
     get_or_create_user_online(user)
 
     response = client.get(
@@ -466,9 +458,7 @@ def test_user_profile_view_doesnt_show_online_user_last_seen(client, user, link_
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_recently_online_user_last_seen(
-    client, user, link_name
-):
+def test_profile_view_shows_recently_online_user_last_seen(client, user, link_name):
     user_online, _ = get_or_create_user_online(user)
     user_online.last_seen_at -= timedelta(minutes=30)
     user_online.save()
@@ -484,7 +474,7 @@ def test_user_profile_view_shows_recently_online_user_last_seen(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_offline_user_last_seen(client, user, link_name):
+def test_profile_view_shows_offline_user_last_seen(client, user, link_name):
     user.last_seen_at = timezone.now() - timedelta(minutes=30)
     user.save()
 
@@ -499,7 +489,7 @@ def test_user_profile_view_shows_offline_user_last_seen(client, user, link_name)
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_banned_user_last_seen(client, user, link_name):
+def test_profile_view_shows_banned_user_last_seen(client, user, link_name):
     user.last_seen_at = timezone.now() - timedelta(minutes=30)
     user.save()
 
@@ -517,7 +507,7 @@ def test_user_profile_view_shows_banned_user_last_seen(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_banned_online_user_last_seen(client, user, link_name):
+def test_profile_view_shows_banned_online_user_last_seen(client, user, link_name):
     get_or_create_user_online(user)
 
     user.last_seen_at = timezone.now() - timedelta(minutes=30)
@@ -537,7 +527,7 @@ def test_user_profile_view_shows_banned_online_user_last_seen(client, user, link
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_last_post(client, user, link_name):
+def test_profile_view_shows_user_last_post(client, user, link_name):
     user.last_posted_at = timezone.now() - timedelta(minutes=30)
     user.save()
 
@@ -551,7 +541,7 @@ def test_user_profile_view_shows_user_last_post(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_user_last_post_if_they_dont_have_it(
+def test_profile_view_doesnt_show_user_last_post_if_they_dont_have_it(
     client, user, link_name
 ):
     response = client.get(
@@ -564,7 +554,7 @@ def test_user_profile_view_doesnt_show_user_last_post_if_they_dont_have_it(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_join_date(client, user, link_name):
+def test_profile_view_shows_user_join_date(client, user, link_name):
     user.last_posted_at = timezone.now() - timedelta(minutes=30)
     user.save()
 
@@ -578,9 +568,7 @@ def test_user_profile_view_shows_user_join_date(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_doesnt_show_user_stats_if_they_are_empty(
-    client, user, link_name
-):
+def test_profile_view_doesnt_show_user_stats_if_they_are_empty(client, user, link_name):
     response = client.get(
         reverse(link_name, kwargs={"user_id": user.id, "slug": user.slug})
     )
@@ -594,7 +582,7 @@ def test_user_profile_view_doesnt_show_user_stats_if_they_are_empty(
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_threads_stat(client, user, link_name):
+def test_profile_view_shows_user_threads_stat(client, user, link_name):
     user.threads = 5
     user.save()
 
@@ -611,7 +599,7 @@ def test_user_profile_view_shows_user_threads_stat(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_posts_stat(client, user, link_name):
+def test_profile_view_shows_user_posts_stat(client, user, link_name):
     user.posts = 5
     user.save()
 
@@ -628,7 +616,7 @@ def test_user_profile_view_shows_user_posts_stat(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_following_stat(client, user, link_name):
+def test_profile_view_shows_user_following_stat(client, user, link_name):
     user.following = 5
     user.save()
 
@@ -645,7 +633,7 @@ def test_user_profile_view_shows_user_following_stat(client, user, link_name):
 
 
 @pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
-def test_user_profile_view_shows_user_followers_stat(client, user, link_name):
+def test_profile_view_shows_user_followers_stat(client, user, link_name):
     user.followers = 5
     user.save()
 

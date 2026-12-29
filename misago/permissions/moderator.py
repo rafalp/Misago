@@ -6,4 +6,4 @@ class ModeratorPermissions:
     is_global: bool
     categories_ids: set[int]
     private_threads: bool
-    user_profiles: bool
+    profiles: bool

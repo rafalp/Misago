@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from ...users.models import User
 
 
-class GetUserProfileMetaTagsHookAction(Protocol):
+class GetProfileMetaTagsHookAction(Protocol):
     """
     Misago function for retrieving user profile metatags.
 
@@ -40,13 +40,13 @@ class GetUserProfileMetaTagsHookAction(Protocol):
     ) -> dict[str, MetaTag]: ...
 
 
-class GetUserProfileMetaTagsHookFilter(Protocol):
+class GetProfileMetaTagsHookFilter(Protocol):
     """
     A function implemented by a plugin that can be registered in this hook.
 
     # Arguments
 
-    ## `action: GetUserProfileMetaTagsHookAction`
+    ## `action: GetProfileMetaTagsHookAction`
 
     Next function registered in this hook, either a custom function or
     Misago's standard one.
@@ -72,17 +72,17 @@ class GetUserProfileMetaTagsHookFilter(Protocol):
 
     def __call__(
         self,
-        action: GetUserProfileMetaTagsHookAction,
+        action: GetProfileMetaTagsHookAction,
         request: HttpRequest,
         user: "User",
         title: str,
     ) -> dict[str, MetaTag]: ...
 
 
-class GetUserProfileMetaTagsHook(
+class GetProfileMetaTagsHook(
     FilterHook[
-        GetUserProfileMetaTagsHookAction,
-        GetUserProfileMetaTagsHookFilter,
+        GetProfileMetaTagsHookAction,
+        GetProfileMetaTagsHookFilter,
     ]
 ):
     """
@@ -99,8 +99,8 @@ class GetUserProfileMetaTagsHook(
     from misago.users.models import User
 
 
-    @get_user_profile_metatags_hook.append_filter
-    def add_user_profile_id_metatag(
+    @get_profile_metatags_hook.append_filter
+    def add_profile_id_metatag(
         action,
         request: HttpRequest,
         user: User,
@@ -120,7 +120,7 @@ class GetUserProfileMetaTagsHook(
 
     def __call__(
         self,
-        action: GetUserProfileMetaTagsHookAction,
+        action: GetProfileMetaTagsHookAction,
         request: HttpRequest,
         user: "User",
         title: str,
@@ -128,4 +128,4 @@ class GetUserProfileMetaTagsHook(
         return super().__call__(action, request, user, title)
 
 
-get_user_profile_metatags_hook = GetUserProfileMetaTagsHook()
+get_profile_metatags_hook = GetProfileMetaTagsHook()

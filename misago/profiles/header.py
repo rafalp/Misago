@@ -5,17 +5,17 @@ from django.utils.translation import npgettext, pgettext
 
 from ..metadata import DatetimeMetadata, NumberMetadata, TextMetadata
 from ..userstatus.status import get_user_status
-from .hooks import get_user_profile_header_hook
+from .hooks import get_profile_header_hook
 
 if TYPE_CHECKING:
     from ..users.models import User
 
 
-def get_user_profile_header(request: HttpRequest, user: "User") -> dict:
-    return get_user_profile_header_hook(_get_user_profile_header_action, request, user)
+def get_profile_header(request: HttpRequest, user: "User") -> dict:
+    return get_profile_header_hook(_get_profile_header_action, request, user)
 
 
-def _get_user_profile_header_action(request: HttpRequest, user: "User") -> dict:
+def _get_profile_header_action(request: HttpRequest, user: "User") -> dict:
     group = request.groups[user.group_id]
 
     user_status = get_user_status(

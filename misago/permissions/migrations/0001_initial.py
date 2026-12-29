@@ -67,7 +67,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("private_threads", models.BooleanField(default=False)),
-                ("user_profiles", models.BooleanField(default=False)),
+                ("profiles", models.BooleanField(default=False)),
                 (
                     "group",
                     models.ForeignKey(

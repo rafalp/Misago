@@ -1,4 +1,4 @@
-# `get_user_profile_menu_hook`
+# `get_profile_menu_hook`
 
 This hook allows plugins to replace or extend the logic used to retrieve user profile menu component.
 
@@ -8,17 +8,15 @@ This hook allows plugins to replace or extend the logic used to retrieve user pr
 This hook can be imported from `misago.profiles.hooks`:
 
 ```python
-from misago.profiles.hooks import get_user_profile_menu_hook
+from misago.profiles.hooks import get_profile_menu_hook
 ```
 
 
 ## Filter
 
 ```python
-def custom_get_user_profile_menu_filter(
-    action: GetUserProfileMenuHookAction,
-    request: HttpRequest,
-    user: 'User',
+def custom_get_profile_menu_filter(
+    action: GetProfileMenuHookAction, request: HttpRequest, user: 'User'
 ) -> dict:
     ...
 ```
@@ -28,7 +26,7 @@ A function implemented by a plugin that can be registered in this hook.
 
 ### Arguments
 
-#### `action: GetUserProfileMenuHookAction`
+#### `action: GetProfileMenuHookAction`
 
 Next function registered in this hook, either a custom function or Misago's standard one.
 
@@ -53,7 +51,7 @@ A `dict` with the user profile menu component.
 ## Action
 
 ```python
-def get_user_profile_menu_action(request: HttpRequest, user: 'User') -> dict:
+def get_profile_menu_action(request: HttpRequest, user: 'User') -> dict:
     ...
 ```
 
@@ -85,12 +83,12 @@ Add new menu item to user profiles.
 from django.http import HttpRequest
 from django.urls import reverse
 from misago.menu.item import MenuItem
-from misago.profiles.hooks import get_user_profile_menu_hook
+from misago.profiles.hooks import get_profile_menu_hook
 from misago.users.models import User
 
 
-@get_user_profile_menu_hook.append_filter
-def add_user_profile_activity_link(
+@get_profile_menu_hook.append_filter
+def add_profile_activity_link(
     action,
     request: HttpRequest,
     user: User,

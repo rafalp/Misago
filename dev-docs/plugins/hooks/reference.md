@@ -164,9 +164,9 @@ Hooks instances are importable from the following Python modules:
 - [`check_see_post_likes_permission_hook`](./check-see-post-likes-permission-hook.md)
 - [`check_see_private_thread_permission_hook`](./check-see-private-thread-permission-hook.md)
 - [`check_see_private_thread_post_permission_hook`](./check-see-private-thread-post-permission-hook.md)
+- [`check_see_profile_permission_hook`](./check-see-profile-permission-hook.md)
 - [`check_see_thread_permission_hook`](./check-see-thread-permission-hook.md)
 - [`check_see_thread_post_permission_hook`](./check-see-thread-post-permission-hook.md)
-- [`check_see_user_profile_permission_hook`](./check-see-user-profile-permission-hook.md)
 - [`check_select_thread_solution_permission_hook`](./check-select-thread-solution-permission-hook.md)
 - [`check_start_poll_permission_hook`](./check-start-poll-permission-hook.md)
 - [`check_start_private_threads_permission_hook`](./check-start-private-threads-permission-hook.md)
@@ -266,9 +266,9 @@ Hooks instances are importable from the following Python modules:
 
 `misago.profiles.hooks` defines the following hooks:
 
-- [`get_user_profile_header_hook`](./get-user-profile-header-hook.md)
-- [`get_user_profile_menu_hook`](./get-user-profile-menu-hook.md)
-- [`get_user_profile_metatags_hook`](./get-user-profile-metatags-hook.md)
+- [`get_profile_header_hook`](./get-profile-header-hook.md)
+- [`get_profile_menu_hook`](./get-profile-menu-hook.md)
+- [`get_profile_metatags_hook`](./get-profile-metatags-hook.md)
 
 
 ## `misago.search.hooks`

@@ -95,7 +95,7 @@ class Group(PluginDataModel):
     bypass_flood_control = models.PositiveIntegerField(default=PermissionValue.NO)
     bypass_content_approval = models.PositiveIntegerField(default=PermissionValue.NO)
 
-    can_see_user_profiles = models.PositiveIntegerField(default=PermissionValue.NO)
+    can_see_profiles = models.PositiveIntegerField(default=PermissionValue.NO)
     can_see_user_statuses = models.PositiveIntegerField(default=CanSeeUserStatuses.NO)
 
     can_search = models.PositiveIntegerField(default=PermissionValue.NO)

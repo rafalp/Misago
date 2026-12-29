@@ -59,7 +59,7 @@ class UserPermissionsProxy:
     private_thread_members_limit: int
     bypass_flood_control: bool
     bypass_content_approval: bool
-    can_see_user_profiles: bool
+    can_see_profiles: bool
     can_see_user_statuses: int
     can_search: bool
     can_search_users: bool
@@ -120,14 +120,14 @@ class UserPermissionsProxy:
         return self.moderator.private_threads
 
     @property
-    def is_user_profiles_moderator(self) -> bool:
+    def is_profiles_moderator(self) -> bool:
         if self.user.is_anonymous:
             return False
 
         if self.is_global_moderator:
             return True
 
-        return self.moderator.user_profiles
+        return self.moderator.profiles
 
     @cached_property
     def moderated_categories(self) -> set[int]:

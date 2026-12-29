@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from ...users.models import User
 
 
-class GetUserProfileMenuHookAction(Protocol):
+class GetProfileMenuHookAction(Protocol):
     """
     Misago function for retrieving user profile menu component.
 
@@ -34,13 +34,13 @@ class GetUserProfileMenuHookAction(Protocol):
     ) -> dict: ...
 
 
-class GetUserProfileMenuHookFilter(Protocol):
+class GetProfileMenuHookFilter(Protocol):
     """
     A function implemented by a plugin that can be registered in this hook.
 
     # Arguments
 
-    ## `action: GetUserProfileMenuHookAction`
+    ## `action: GetProfileMenuHookAction`
 
     Next function registered in this hook, either a custom function or
     Misago's standard one.
@@ -62,16 +62,16 @@ class GetUserProfileMenuHookFilter(Protocol):
 
     def __call__(
         self,
-        action: GetUserProfileMenuHookAction,
+        action: GetProfileMenuHookAction,
         request: HttpRequest,
         user: "User",
     ) -> dict: ...
 
 
-class GetUserProfileMenuHook(
+class GetProfileMenuHook(
     FilterHook[
-        GetUserProfileMenuHookAction,
-        GetUserProfileMenuHookFilter,
+        GetProfileMenuHookAction,
+        GetProfileMenuHookFilter,
     ]
 ):
     """
@@ -86,12 +86,12 @@ class GetUserProfileMenuHook(
     from django.http import HttpRequest
     from django.urls import reverse
     from misago.menu.item import MenuItem
-    from misago.profiles.hooks import get_user_profile_menu_hook
+    from misago.profiles.hooks import get_profile_menu_hook
     from misago.users.models import User
 
 
-    @get_user_profile_menu_hook.append_filter
-    def add_user_profile_activity_link(
+    @get_profile_menu_hook.append_filter
+    def add_profile_activity_link(
         action,
         request: HttpRequest,
         user: User,
@@ -116,11 +116,11 @@ class GetUserProfileMenuHook(
 
     def __call__(
         self,
-        action: GetUserProfileMenuHookAction,
+        action: GetProfileMenuHookAction,
         request: HttpRequest,
         user: "User",
     ) -> dict:
         return super().__call__(action, request, user)
 
 
-get_user_profile_menu_hook = GetUserProfileMenuHook()
+get_profile_menu_hook = GetProfileMenuHook()

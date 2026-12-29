@@ -9,16 +9,16 @@ from django.views import View
 
 from ..menus.item import MenuItem
 from ..metatags.metatag import MetaTag
-from ..permissions.profiles import check_see_user_profile_permission
-from .header import get_user_profile_header
-from .menu import get_user_profile_menu
-from .metatags import get_user_profile_metatags
+from ..permissions.profiles import check_see_profile_permission
+from .header import get_profile_header
+from .menu import get_profile_menu
+from .metatags import get_profile_metatags
 
 if TYPE_CHECKING:
     from ..users.models import User
 
 
-class UserProfileView(View):
+class ProfileView(View):
     template_name: str
 
     def get(self, request: HttpRequest, user_id: int, slug: str) -> HttpResponse:
@@ -63,10 +63,10 @@ class UserProfileView(View):
         )
 
     def check_permission(self, user: "User"):
-        check_see_user_profile_permission(self.request.user_permissions, user)
+        check_see_profile_permission(self.request.user_permissions, user)
 
     def get_context_data(self, user: "User") -> dict:
-        menu = get_user_profile_menu(self.request, user)
+        menu = get_profile_menu(self.request, user)
         title = list(filter(lambda i: i.active, menu["items"]))[0].text
 
         metatags = self.get_metatags(user, title)
@@ -75,7 +75,7 @@ class UserProfileView(View):
             "profile": user,
             "metatags": metatags,
             "meta_description": self.get_metata_description(user, title, metatags),
-            "header": get_user_profile_header(self.request, user),
+            "header": get_profile_header(self.request, user),
             "menu": menu,
             "title": title,
         }
@@ -83,7 +83,7 @@ class UserProfileView(View):
         return context
 
     def get_metatags(self, user: "User", title: str) -> dict[str, MetaTag]:
-        return get_user_profile_metatags(self.request, user, title)
+        return get_profile_metatags(self.request, user, title)
 
     def get_metata_description(
         self, user: "User", title: str, metatags: dict[str, MetaTag]
@@ -91,16 +91,16 @@ class UserProfileView(View):
         return metatags["description"].content
 
 
-class UserIndexProfileView(UserProfileView):
+class IndexProfileView(ProfileView):
     def get(self, request: HttpRequest, user_id: int, slug: str) -> HttpResponse:
         user = self.get_user(user_id)
         self.check_permission(user)
 
-        menu_items = get_user_profile_menu(request, user)["items"]
+        menu_items = get_profile_menu(request, user)["items"]
         return redirect(menu_items[0].url, permanent=True)
 
 
-class UserAboutProfileView(UserProfileView):
+class AboutProfileView(ProfileView):
     template_name = "misago/profile/about.html"
 
     def get_metatags(self, user: "User", title: str) -> dict[str, MetaTag]:
@@ -109,21 +109,21 @@ class UserAboutProfileView(UserProfileView):
         return metatags
 
 
-class UserPostsProfileView(UserProfileView):
+class PostsProfileView(ProfileView):
     template_name = "misago/profile/posts.html"
 
 
-class UserThreadsProfileView(UserPostsProfileView):
+class ThreadsProfileView(PostsProfileView):
     template_name = "misago/profile/threads.html"
 
 
-class UserLikesProfileView(UserPostsProfileView):
+class LikesProfileView(PostsProfileView):
     template_name = "misago/profile/likes.html"
 
 
-class UserFollowingProfileView(UserProfileView):
+class FollowingProfileView(ProfileView):
     template_name = "misago/profile/following.html"
 
 
-class UserFollowersProfileView(UserFollowingProfileView):
+class FollowersProfileView(FollowingProfileView):
     template_name = "misago/profile/followers.html"
