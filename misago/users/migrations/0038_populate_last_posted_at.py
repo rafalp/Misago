@@ -4,9 +4,8 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('misago_users', '0037_delete_online'),
+        ("misago_users", "0037_delete_online"),
     ]
 
     atomic = False

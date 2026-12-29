@@ -3,24 +3,26 @@
 <div class="container page-header-container">
   <div class="page-header page-header-profile{% if group.css_suffix %} page-header-profile-{{ group.css_suffix }}{% endif %}">
     <div class="page-header-profile-start">
-      <img alt="" class="page-header-profile-avatar" src="{{ profile|avatar:200 }}" srcset="{{ profile|avatar:400 }}" width="128" height="128">
-      {% if status.is_online_hidden %}
-        <span
-          class="page-header-profile-avatar-status-online-hidden"
-          aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
-          title="{% translate 'Online (hidden)' context 'user status marker' %}"
-        >
-          <span></span>
-        </span>
-      {% elif status.is_online %}
-        <span
-          class="page-header-profile-avatar-status-online"
-          aria-label="{% translate 'Online' context 'user status marker' %}"
-          title="{% translate 'Online' context 'user status marker' %}"
-        >
-          <span></span>
-        </span>
-      {% endif %}
+      <div class="page-header-profile-avatar">
+        <img src="{{ profile|avatar:200 }}" srcset="{{ profile|avatar:400 }}" width="200" height="200" alt="">
+        {% if status.is_online_hidden %}
+          <span
+            class="page-header-profile-avatar-status-online-hidden"
+            aria-label="{% translate 'Online (hidden)' context 'user status marker' %}"
+            title="{% translate 'Online (hidden)' context 'user status marker' %}"
+          >
+            <span></span>
+          </span>
+        {% elif status.is_online %}
+          <span
+            class="page-header-profile-avatar-status-online"
+            aria-label="{% translate 'Online' context 'user status marker' %}"
+            title="{% translate 'Online' context 'user status marker' %}"
+          >
+            <span></span>
+          </span>
+        {% endif %}
+      </div>
     </div>
     <div class="page-header-profile-end">
       <h1 class="page-header-profile-username">{{ profile.username }}</h1>

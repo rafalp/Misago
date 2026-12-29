@@ -78,9 +78,7 @@ def _get_user_profile_header_action(request: HttpRequest, user: "User") -> dict:
             meta.append(
                 DatetimeMetadata(
                     id="user-last-seen",
-                    text=pgettext(
-                        "user profile last seen meta", "Seen: %(datetime)s"
-                    ),
+                    text=pgettext("user profile last seen meta", "Seen: %(datetime)s"),
                     datetime=last_seen_at,
                     icon="tabler/eye.svg",
                 )

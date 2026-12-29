@@ -10,11 +10,6 @@
 
   padding: @line-height-computed 0;
 
-  &-start {
-    position: relative;
-    flex-shrink: 0;
-  }
-
   &-end {
     display: flex;
     flex-direction: column;
@@ -24,7 +19,14 @@
   }
 
   &-avatar {
-    border-radius: @border-radius-base;
+    position: relative;
+
+    img {
+      width: 100px;
+      height: 100px;
+
+      border-radius: @border-radius-base;
+    }
 
     &-status {
       &-online,
@@ -91,31 +93,56 @@
 
   &-options {
     display: flex;
+    flex-basis: 100%;
     gap: @padding-small-horizontal;
     align-items: center;
 
     margin-top: @line-height-computed;
   }
 
-  @media screen and (min-width: @screen-md-min) {
+  @media screen and (min-width: 500px) {
     flex-direction: row;
     gap: @grid-gutter-width;
-    align-items: end;
+    align-items: stretch;
+
+    &-start {
+      display: flex;
+      align-items: start;
+    }
 
     &-end {
-      display: block;
-      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      justify-content: end;
+    }
+
+    &-username {
+      font-size: @font-size-base * 2;
     }
 
     .page-header-meta,
     .page-header-stats-meta {
       justify-content: start;
     }
+  }
+
+  @media screen and (min-width: 670px) {
+    position: relative;
+
+    &-avatar img {
+      width: 128px;
+      height: 128px;
+    }
 
     &-options {
       position: absolute;
-      bottom: 0;
+      top: 0;
       right: 0;
+    }
+
+    &-username {
+      font-size: @font-size-h1;
     }
   }
 }

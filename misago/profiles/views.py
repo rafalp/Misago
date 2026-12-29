@@ -97,7 +97,7 @@ class UserIndexProfileView(UserProfileView):
         self.check_permission(user)
 
         menu_items = get_user_profile_menu(request, user)["items"]
-        return redirect(menu_items[0].url)
+        return redirect(menu_items[0].url, permanent=True)
 
 
 class UserAboutProfileView(UserProfileView):
