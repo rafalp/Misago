@@ -59,7 +59,7 @@
           </a>
         </div>
         <div id="navbar-user-nav-link">
-          <a class="btn-navbar-image" href="{% url 'misago:user' slug=user.slug pk=user.id %}" title="{% translate 'Open your options' context 'navbar' %}">
+          <a class="btn-navbar-image" href="{% url 'misago:user' user_id=user.id slug=user.slug %}" title="{% translate 'Open your options' context 'navbar' %}">
             <img alt="" class="user-avatar" src="{{ user|avatar:34 }}" srcset="{{ user|avatar:68 }}" width="34" height="34">
           </a>
         </div>

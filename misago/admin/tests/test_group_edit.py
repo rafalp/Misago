@@ -154,6 +154,20 @@ def test_edit_group_form_validates_color(admin_client, custom_group):
     assert custom_group.color is None
 
 
+def test_edit_group_form_validates_icon(admin_client, custom_group):
+    form_data = get_form_data(custom_group)
+    form_data["icon"] = "tabler/invalid.svg"
+
+    response = admin_client.post(
+        reverse("misago:admin:groups:edit", kwargs={"pk": custom_group.id}),
+        form_data,
+    )
+    assert_contains(response, "Icon doesn&#x27;t exist or is not a valid SVG file")
+
+    custom_group.refresh_from_db()
+    assert custom_group.css_suffix is None
+
+
 def test_edit_group_form_validates_css_suffix(admin_client, custom_group):
     form_data = get_form_data(custom_group)
     form_data["css_suffix"] = "invalid!"
@@ -227,7 +241,7 @@ def test_edit_group_form_allows_unused_attachments_limit_smaller_than_disabled_t
 
 def test_edit_group_form_updates_appearance_settings(admin_client, custom_group):
     form_data = get_form_data(custom_group)
-    form_data["icon"] = "fas fa-shield"
+    form_data["icon"] = "tabler/shield.svg"
     form_data["css_suffix"] = "lorem-ipsum"
     form_data["user_title"] = "Customer"
 
@@ -238,7 +252,7 @@ def test_edit_group_form_updates_appearance_settings(admin_client, custom_group)
     assert response.status_code == 302
 
     custom_group.refresh_from_db()
-    assert custom_group.icon == "fas fa-shield"
+    assert custom_group.icon == "tabler/shield.svg"
     assert custom_group.css_suffix == "lorem-ipsum"
     assert custom_group.user_title == "Customer"
 

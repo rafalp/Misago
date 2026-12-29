@@ -69,20 +69,17 @@
               {{ poster.username }}
             </a>
           </div>
-          {% if not poster_group.is_hidden %}
+          {% if poster.title or poster_group.user_title or poster_group.is_public %}
             <div>
-              <a
-                class="post-feed-item-post-side-bit-title"
-                href="#todo"
-              >
-                {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
-              </a>
-            </div>
-          {% elif poster.title or poster_group.user_title %}
-            <div>
-              <span class="post-feed-item-post-side-bit-title">
-                {{ poster.title|default:poster_group.user_title }}
-              </span>
+              {% if poster_group.is_tab %}
+                <a href="todo" class="post-feed-item-post-side-bit-title">
+                  {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
+                </a>
+              {% else %}
+                <span class="post-feed-item-post-side-bit-title">
+                  {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
+                </span>
+              {% endif %}
             </div>
           {% endif %}
         {% else %}

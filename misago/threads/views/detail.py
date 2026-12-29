@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Any
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import QuerySet
 from django.http import (
     Http404,
     HttpRequest,
@@ -564,17 +563,14 @@ class DetailView(BaseThreadView):
 
         metatags = {
             "url": MetaTag(
-                name="twitter:url",
                 property="og:url",
                 content=request.build_absolute_uri(request.path),
             ),
             "title": MetaTag(
-                name="twitter:title",
                 property="og:title",
                 content=thread.title,
             ),
             "description": MetaTag(
-                name="twitter:description",
                 property="og:description",
                 content=" ".join(description),
             ),
@@ -589,18 +585,15 @@ class DetailView(BaseThreadView):
             metatags.update(
                 {
                     "image": MetaTag(
-                        name="twitter:image",
                         property="og:image",
                         content=request.build_absolute_uri(starter_avatar["url"]),
                     ),
                     "image:width": MetaTag(
-                        name="twitter:image",
-                        property="og:image",
+                        property="og:image:width",
                         content=starter_avatar["size"],
                     ),
                     "image:height": MetaTag(
-                        name="twitter:image",
-                        property="og:image",
+                        property="og:image:height",
                         content=starter_avatar["size"],
                     ),
                 },

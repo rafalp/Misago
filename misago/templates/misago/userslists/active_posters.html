@@ -82,7 +82,7 @@
       <div class="active-posters ui-ready">
         <ul class="list-group" itemscope itemtype="http://schema.org/ItemList">
           {% for ranked in users %}
-            {% url 'misago:user' slug=ranked.slug pk=ranked.pk as user_url %}
+            {% url 'misago:user' user_id=ranked.pk slug=ranked.slug as user_url %}
             <li class="list-group-item{% if ranked.rank.css_class %} list-group-rank-{{ ranked.rank.css_class }}{% endif %}" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
               <div class="rank-user-avatar">
                 <a href="{{ user_url }}">

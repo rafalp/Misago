@@ -127,11 +127,6 @@ class UsersSearchView(UsersSearchMixin, BaseSearchView):
 
         group = self.request.groups[user.group_id]
         if group and group.is_public:
-            if group.is_admin:
-                icon = "tabler/shield.svg"
-            else:
-                icon = "tabler/users.svg"
-
             if group.is_page:
                 group_url = reverse("misago:users-rank", kwargs={"slug": group.slug})
             else:
@@ -141,7 +136,7 @@ class UsersSearchView(UsersSearchMixin, BaseSearchView):
                 TextMetadata(
                     id="user-group",
                     text=str(group.name),
-                    icon=icon,
+                    icon=group.icon or "tabler/users.svg",
                     url=group_url,
                 )
             )
@@ -236,16 +231,11 @@ class UsersQuickSearchView(UsersSearchMixin, QuickSearchView):
 
         group = self.request.groups[user.group_id]
         if group and group.is_public:
-            if group.is_admin:
-                icon = "tabler/shield.svg"
-            else:
-                icon = "tabler/users.svg"
-
             items.append(
                 TextMetadata(
                     id="user-group",
                     text=str(group.name),
-                    icon=icon,
+                    icon=group.icon or "tabler/users.svg",
                 )
             )
 

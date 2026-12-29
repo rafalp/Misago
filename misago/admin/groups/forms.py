@@ -2,7 +2,12 @@ from django import forms
 from django.core.validators import validate_slug
 from django.utils.translation import pgettext, pgettext_lazy
 
-from ...core.validators import validate_color_hex, validate_css_name, validate_sluggable
+from ...core.validators import (
+    validate_color_hex,
+    validate_css_name,
+    validate_icon,
+    validate_sluggable,
+)
 from ...parser.factory import create_parser
 from ...parser.html import render_tokens_to_html
 from ...parser.metadata import get_tokens_metadata
@@ -97,8 +102,9 @@ class EditGroupForm(forms.ModelForm):
         label=pgettext_lazy("admin group form", "Icon"),
         help_text=pgettext_lazy(
             "admin group form",
-            "Optional icon displayed next to the group's name (or member titles) in the interface.",
+            'Optional icon displayed next to the group\'s name (or member titles) in the interface. Must be a path to an SVG file in a supported icons location (e.g., "tabler/shield-fill.svg").',
         ),
+        validators=[validate_icon],
         required=False,
     )
     css_suffix = forms.CharField(

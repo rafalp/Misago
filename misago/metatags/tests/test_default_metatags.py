@@ -30,7 +30,6 @@ def test_get_default_metatags_returns_default_metatags_with_default_og_image(
         },
         "image": {
             "property": "og:image",
-            "name": "twitter:image",
             "content": f"http://testserver/static/{settings.MISAGO_DEFAULT_OG_IMAGE}",
         },
         "image:width": {
@@ -73,7 +72,6 @@ def test_get_default_metatags_returns_default_metatags_with_custom_og_image(
         },
         "image": {
             "property": "og:image",
-            "name": "twitter:image",
             "content": "http://testserver/media/custom-image.jpg",
         },
         "image:width": {

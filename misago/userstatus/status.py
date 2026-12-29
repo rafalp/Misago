@@ -18,10 +18,10 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class UserStatus:
     is_banned: bool
-    is_online: bool
-    is_offline: bool
-    is_online_hidden: bool
-    is_offline_hidden: bool
+    is_online: bool | None
+    is_offline: bool | None
+    is_online_hidden: bool | None
+    is_offline_hidden: bool | None
 
     last_seen_at: datetime | None
     ban_expires_at: datetime | None
@@ -75,7 +75,7 @@ def get_user_statuses(
                 is_online = False
         else:
             is_hidden = False
-            user_last_seen = None
+            user_last_seen = user.last_seen_at
             is_online = False
 
         statuses[user.id] = UserStatus(

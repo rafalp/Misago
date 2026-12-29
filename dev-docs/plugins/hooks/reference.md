@@ -17,6 +17,7 @@ Hooks instances are importable from the following Python modules:
 - [`misago.postedits.hooks`](#misago-postedits-hooks)
 - [`misago.posting.hooks`](#misago-posting-hooks)
 - [`misago.privatethreads.hooks`](#misago-privatethreads-hooks)
+- [`misago.profiles.hooks`](#misago-profiles-hooks)
 - [`misago.search.hooks`](#misago-search-hooks)
 - [`misago.solutions.hooks`](#misago-solutions-hooks)
 - [`misago.threadevents.hooks`](#misago-threadevents-hooks)
@@ -259,6 +260,15 @@ Hooks instances are importable from the following Python modules:
 - [`set_private_thread_owner_hook`](./set-private-thread-owner-hook.md)
 - [`validate_new_private_thread_member_hook`](./validate-new-private-thread-member-hook.md)
 - [`validate_new_private_thread_owner_hook`](./validate-new-private-thread-owner-hook.md)
+
+
+## `misago.profiles.hooks`
+
+`misago.profiles.hooks` defines the following hooks:
+
+- [`get_user_profile_header_hook`](./get-user-profile-header-hook.md)
+- [`get_user_profile_menu_hook`](./get-user-profile-menu-hook.md)
+- [`get_user_profile_metatags_hook`](./get-user-profile-metatags-hook.md)
 
 
 ## `misago.search.hooks`

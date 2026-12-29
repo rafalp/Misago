@@ -15,7 +15,7 @@
         {% endcapture %}
         {% capture trimmed as selected_by_html %}
           {% if selected_by %}
-            <a href="{% url 'misago:user' pk=selected_by.id slug=selected_by.slug %}" class="item-title">{{ selected_by.username }}</a>
+            <a href="{% url 'misago:user' user_id=selected_by.id slug=selected_by.slug %}" class="item-title">{{ selected_by.username }}</a>
           {% else %}
             <span class="item-title">{{ selected_by_name }}</span>
           {% endif %}
@@ -28,7 +28,7 @@
         <ul class="status-message-meta">
           {% capture trimmed as locked_by_html %}
             {% if locked_by %}
-              <a href="{% url 'misago:user' pk=locked_by.id slug=locked_by.slug %}" class="item-title">{{ locked_by.username }}</a>
+              <a href="{% url 'misago:user' user_id=locked_by.id slug=locked_by.slug %}" class="item-title">{{ locked_by.username }}</a>
             {% else %}
               <span class="item-title">{{ locked_by_name }}</span>
             {% endif %}
