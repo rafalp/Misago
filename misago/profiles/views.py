@@ -7,9 +7,9 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views import View
 
-from ..menus.item import MenuItem
 from ..metatags.metatag import MetaTag
 from ..permissions.profiles import check_see_profile_permission
+from ..users.breadcrumbs import get_user_breadcrumbs
 from .header import get_profile_header
 from .menu import get_profile_menu
 from .metatags import get_profile_metatags
@@ -75,6 +75,7 @@ class ProfileView(View):
             "profile": user,
             "metatags": metatags,
             "meta_description": self.get_metata_description(user, title, metatags),
+            "breadcrumbs": get_user_breadcrumbs(self.request, user),
             "header": get_profile_header(self.request, user),
             "menu": menu,
             "title": title,

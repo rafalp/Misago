@@ -347,6 +347,7 @@ Hooks instances are importable from the following Python modules:
 
 - [`create_group_hook`](./create-group-hook.md)
 - [`delete_group_hook`](./delete-group-hook.md)
+- [`get_user_breadcrumbs_hook`](./get-user-breadcrumbs-hook.md)
 - [`serialize_group_plugin_data_hook`](./serialize-group-plugin-data-hook.md)
 - [`set_default_group_hook`](./set-default-group-hook.md)
 - [`update_group_hook`](./update-group-hook.md)

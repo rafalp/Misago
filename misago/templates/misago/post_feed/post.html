@@ -71,7 +71,7 @@
           </div>
           {% if poster.title or poster_group.user_title or poster_group.is_public %}
             <div>
-              {% if poster_group.is_tab %}
+              {% if poster_group.is_page %}
                 <a href="todo" class="post-feed-item-post-side-bit-title">
                   {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
                 </a>
