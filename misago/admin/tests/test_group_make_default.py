@@ -48,7 +48,7 @@ def test_make_default_group_handles_already_default_group(
         reverse("misago:admin:groups:default", kwargs={"pk": registered_group.id})
     )
     assert response.status_code == 302
-    assert_has_error_message(response, '"Members" group is already the default.')
+    assert_has_error_message(response, '"Registered" group is already the default.')
 
 
 def test_make_default_group_rejects_admins_group(admin_client, admins_group):

@@ -59,7 +59,7 @@ def test_protected_group_cant_be_deleted(admin_client, registered_group, user):
     response = admin_client.post(
         reverse("misago:admin:groups:delete", kwargs={"pk": registered_group.id})
     )
-    assert_has_error_message(response, 'Can\'t delete a protected group "Members".')
+    assert_has_error_message(response, 'Can\'t delete a protected group "Registered".')
 
 
 def test_default_group_cant_be_deleted(admin_client, custom_group):
