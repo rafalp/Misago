@@ -18,7 +18,7 @@ def test_get_threads_breadcrumbs_returns_forum_home_breadcrumbs(dynamic_settings
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/threads_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/threads.html",
         "items": [
             {
                 "type": "index",
@@ -36,7 +36,7 @@ def test_get_threads_breadcrumbs_returns_threads_list_breadcrumbs(dynamic_settin
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/threads_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/threads.html",
         "items": [
             {
                 "type": "threads",
@@ -57,7 +57,7 @@ def test_get_category_breadcrumbs_returns_category_breadcrumbs(
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/category_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/category.html",
         "items": [
             {
                 "type": "index",
@@ -78,7 +78,7 @@ def test_get_category_breadcrumbs_returns_category_breadcrumbs_including_itself(
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/category_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/category.html",
         "items": [
             {
                 "type": "index",
@@ -113,7 +113,7 @@ def test_get_thread_breadcrumbs_returns_thread_breadcrumbs(
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/thread_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/thread.html",
         "items": [
             {
                 "type": "index",

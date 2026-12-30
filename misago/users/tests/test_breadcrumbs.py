@@ -13,7 +13,7 @@ def test_get_user_breadcrumbs_returns_breadcrumbs(rf, cache_versions, user):
 
     assert breadcrumbs == {
         "id": "breadcrumbs",
-        "template_name": "misago/user_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/user.html",
         "items": [
             {
                 "type": "index",
@@ -42,7 +42,7 @@ def test_get_user_breadcrumbs_returns_breadcrumbs_with_group(
 
     assert breadcrumbs == {
         "id": "breadcrumbs",
-        "template_name": "misago/user_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/user.html",
         "items": [
             {
                 "type": "index",
@@ -73,7 +73,7 @@ def test_get_user_breadcrumbs_returns_breadcrumbs_including_user(
 
     assert breadcrumbs == {
         "id": "breadcrumbs",
-        "template_name": "misago/user_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/user.html",
         "items": [
             {
                 "type": "index",

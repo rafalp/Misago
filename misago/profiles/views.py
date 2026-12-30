@@ -75,7 +75,7 @@ class ProfileView(View):
             "profile": user,
             "metatags": metatags,
             "meta_description": self.get_metata_description(user, title, metatags),
-            "breadcrumbs": get_user_breadcrumbs(self.request, user),
+            "breadcrumbs": self.get_breadcrumbs_data(user, title),
             "header": get_profile_header(self.request, user),
             "menu": menu,
             "title": title,
@@ -90,6 +90,9 @@ class ProfileView(View):
         self, user: "User", title: str, metatags: dict[str, MetaTag]
     ) -> str:
         return metatags["description"].content
+
+    def get_breadcrumbs_data(self, user: "User", title: str) -> dict:
+        return get_user_breadcrumbs(self.request, user)
 
 
 class IndexProfileView(ProfileView):

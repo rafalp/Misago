@@ -58,6 +58,6 @@ def _get_user_breadcrumbs_action(
 
     return {
         "id": "breadcrumbs",
-        "template_name": "misago/user_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/user.html",
         "items": items,
     }
