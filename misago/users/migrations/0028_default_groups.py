@@ -118,7 +118,7 @@ def create_default_groups(apps, schema_editor):
                 can_change_username=PermissionValue.YES,
             ),
             Group(
-                id=DefaultGroupId.MEMBERS,
+                id=DefaultGroupId.REGISTERED,
                 name=pgettext("default user group", "Members"),
                 slug="members",
                 is_hidden=True,
@@ -193,9 +193,9 @@ def set_users_default_groups(apps, schema_editor):
 
     # Put all non-staff users in members group
     User.objects.filter(is_staff=False).update(
-        group_id=DefaultGroupId.MEMBERS,
-        groups_ids=[DefaultGroupId.MEMBERS],
-        permissions_id=get_permissions_id([DefaultGroupId.MEMBERS.value]),
+        group_id=DefaultGroupId.REGISTERED,
+        groups_ids=[DefaultGroupId.REGISTERED],
+        permissions_id=get_permissions_id([DefaultGroupId.REGISTERED.value]),
     )
 
 

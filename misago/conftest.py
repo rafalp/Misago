@@ -247,7 +247,7 @@ def moderators_group(db):
 
 @pytest.fixture
 def members_group(db):
-    return Group.objects.get(id=DefaultGroupId.MEMBERS)
+    return Group.objects.get(id=DefaultGroupId.REGISTERED)
 
 
 @pytest.fixture

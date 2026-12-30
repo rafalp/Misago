@@ -49,8 +49,8 @@ def test_user_is_created_with_custom_rank(db):
 
 def test_user_is_created_with_default_group(db):
     user = User.objects.create_user("User", "test@example.com")
-    assert user.group_id == DefaultGroupId.MEMBERS.value
-    assert user.groups_ids == [DefaultGroupId.MEMBERS.value]
+    assert user.group_id == DefaultGroupId.REGISTERED.value
+    assert user.groups_ids == [DefaultGroupId.REGISTERED.value]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
@@ -76,8 +76,8 @@ def test_user_is_created_with_secondary_group(db, moderators_group):
         "test@example.com",
         secondary_groups=[moderators_group],
     )
-    assert user.group_id == DefaultGroupId.MEMBERS.value
-    assert user.groups_ids == [moderators_group.id, DefaultGroupId.MEMBERS.value]
+    assert user.group_id == DefaultGroupId.REGISTERED.value
+    assert user.groups_ids == [moderators_group.id, DefaultGroupId.REGISTERED.value]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
@@ -87,8 +87,8 @@ def test_user_is_created_with_secondary_group_id(db, moderators_group):
         "test@example.com",
         secondary_groups_ids=[moderators_group.id],
     )
-    assert user.group_id == DefaultGroupId.MEMBERS.value
-    assert user.groups_ids == [moderators_group.id, DefaultGroupId.MEMBERS.value]
+    assert user.group_id == DefaultGroupId.REGISTERED.value
+    assert user.groups_ids == [moderators_group.id, DefaultGroupId.REGISTERED.value]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
@@ -98,11 +98,11 @@ def test_user_is_created_with_secondary_groups(db, admins_group, moderators_grou
         "test@example.com",
         secondary_groups=[admins_group, moderators_group],
     )
-    assert user.group_id == DefaultGroupId.MEMBERS.value
+    assert user.group_id == DefaultGroupId.REGISTERED.value
     assert user.groups_ids == [
         admins_group.id,
         moderators_group.id,
-        DefaultGroupId.MEMBERS.value,
+        DefaultGroupId.REGISTERED.value,
     ]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
@@ -113,11 +113,11 @@ def test_user_is_created_with_secondary_groups_ids(db, admins_group, moderators_
         "test@example.com",
         secondary_groups_ids=[admins_group.id, moderators_group.id],
     )
-    assert user.group_id == DefaultGroupId.MEMBERS.value
+    assert user.group_id == DefaultGroupId.REGISTERED.value
     assert user.groups_ids == [
         admins_group.id,
         moderators_group.id,
-        DefaultGroupId.MEMBERS.value,
+        DefaultGroupId.REGISTERED.value,
     ]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 

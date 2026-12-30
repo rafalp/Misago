@@ -164,7 +164,7 @@ class Command(BaseCommand):
         cache_versions = get_cache_versions()
         settings = DynamicSettings(cache_versions)
         default_rank = Rank.objects.get_default()
-        members_group = Group.objects.get(id=DefaultGroupId.MEMBERS)
+        members_group = Group.objects.get(id=DefaultGroupId.REGISTERED)
 
         moderator = User.objects.create_user(
             "Moderator",
