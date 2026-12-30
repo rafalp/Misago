@@ -24,9 +24,9 @@ def test_start_thread_poll_view_shows_error_if_guest_has_no_category_permission(
 
 
 def test_start_thread_poll_view_shows_error_if_user_has_no_category_permission(
-    user_client, members_group, thread
+    user_client, registered_group, thread
 ):
-    CategoryGroupPermission.objects.filter(group=members_group).delete()
+    CategoryGroupPermission.objects.filter(group=registered_group).delete()
 
     response = user_client.get(
         reverse(

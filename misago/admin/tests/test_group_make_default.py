@@ -7,9 +7,9 @@ from ...test import assert_has_error_message
 
 
 def test_make_default_group_changes_default_group(
-    admin_client, members_group, custom_group
+    admin_client, registered_group, custom_group
 ):
-    assert members_group.is_default
+    assert registered_group.is_default
     assert not custom_group.is_default
 
     response = admin_client.post(
@@ -20,12 +20,12 @@ def test_make_default_group_changes_default_group(
     custom_group.refresh_from_db()
     assert custom_group.is_default
 
-    members_group.refresh_from_db()
-    assert not members_group.is_default
+    registered_group.refresh_from_db()
+    assert not registered_group.is_default
 
 
 def test_make_default_group_invalidates_groups_cache(
-    admin_client, members_group, custom_group
+    admin_client, registered_group, custom_group
 ):
     with assert_invalidates_cache(CacheName.GROUPS):
         admin_client.post(
@@ -41,9 +41,11 @@ def test_make_default_group_handles_nonexisting_group(admin_client):
     assert_has_error_message(response, "Requested group does not exist.")
 
 
-def test_make_default_group_handles_already_default_group(admin_client, members_group):
+def test_make_default_group_handles_already_default_group(
+    admin_client, registered_group
+):
     response = admin_client.post(
-        reverse("misago:admin:groups:default", kwargs={"pk": members_group.id})
+        reverse("misago:admin:groups:default", kwargs={"pk": registered_group.id})
     )
     assert response.status_code == 302
     assert_has_error_message(response, '"Members" group is already the default.')

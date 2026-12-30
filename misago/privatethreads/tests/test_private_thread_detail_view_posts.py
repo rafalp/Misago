@@ -378,12 +378,12 @@ def test_private_thread_detail_view_shows_user_post_without_online_status_to_use
 
 
 def test_private_thread_detail_view_shows_user_post_without_online_status_to_user_without_permission(
-    user_client, members_group, other_user, other_user_private_thread
+    user_client, registered_group, other_user, other_user_private_thread
 ):
     UserOnline.objects.create(user=other_user)
 
-    members_group.can_see_user_statuses = CanSeeUserStatuses.NO
-    members_group.save()
+    registered_group.can_see_user_statuses = CanSeeUserStatuses.NO
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -403,12 +403,12 @@ def test_private_thread_detail_view_shows_user_post_without_online_status_to_use
 
 
 def test_private_thread_detail_view_shows_user_post_with_online_status_to_user_with_always_permission(
-    user_client, members_group, other_user, other_user_private_thread
+    user_client, registered_group, other_user, other_user_private_thread
 ):
     UserOnline.objects.create(user=other_user)
 
-    members_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
-    members_group.save()
+    registered_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -511,15 +511,15 @@ def test_private_thread_detail_view_shows_user_post_without_hidden_online_status
 
 
 def test_private_thread_detail_view_shows_user_post_without_online_status_to_user_with_not_hidden_permission(
-    user_client, members_group, other_user, other_user_private_thread
+    user_client, registered_group, other_user, other_user_private_thread
 ):
     other_user.is_hiding_presence = True
     other_user.save()
 
     UserOnline.objects.create(user=other_user)
 
-    members_group.can_see_user_statuses = CanSeeUserStatuses.NOT_HIDDEN
-    members_group.save()
+    registered_group.can_see_user_statuses = CanSeeUserStatuses.NOT_HIDDEN
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -539,15 +539,15 @@ def test_private_thread_detail_view_shows_user_post_without_online_status_to_use
 
 
 def test_private_thread_detail_view_shows_user_post_with_hidden_online_status_to_user_with_always_permission(
-    user_client, members_group, other_user, other_user_private_thread
+    user_client, registered_group, other_user, other_user_private_thread
 ):
     other_user.is_hiding_presence = True
     other_user.save()
 
     UserOnline.objects.create(user=other_user)
 
-    members_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
-    members_group.save()
+    registered_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -667,12 +667,12 @@ def test_private_thread_detail_view_shows_user_post_without_banned_status_to_use
 
 @pytest.mark.parametrize("permission", CanSeeUserStatuses)
 def test_private_thread_detail_view_shows_user_post_with_banned_status_to_user_with_any_statuses_permission(
-    user_client, members_group, other_user, other_user_private_thread, permission
+    user_client, registered_group, other_user, other_user_private_thread, permission
 ):
     ban_user(other_user)
 
-    members_group.can_see_user_statuses = permission
-    members_group.save()
+    registered_group.can_see_user_statuses = permission
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -3609,7 +3609,7 @@ def test_private_thread_detail_view_shows_post_embedded_attachments_from_other_c
     thread_factory,
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     sibling_category,
     user_private_thread,
     user,
@@ -3617,17 +3617,17 @@ def test_private_thread_detail_view_shows_post_embedded_attachments_from_other_c
 ):
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     )
 
@@ -3673,7 +3673,7 @@ def test_private_thread_detail_view_doesnt_show_post_embedded_attachments_from_o
     thread_factory,
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     sibling_category,
     user_private_thread,
     user,
@@ -3681,12 +3681,12 @@ def test_private_thread_detail_view_doesnt_show_post_embedded_attachments_from_o
 ):
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
 
@@ -3895,11 +3895,11 @@ def test_private_thread_detail_view_shows_user_own_post_edits_to_user_without_ed
     thread_reply_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=user, edits=17)
 
@@ -3930,11 +3930,11 @@ def test_private_thread_detail_view_shows_user_own_post_edits_to_user_without_ed
     thread_reply_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=user, edits=17)
 
@@ -3996,11 +3996,11 @@ def test_private_thread_detail_view_shows_other_user_post_edits_to_user_without_
     thread_reply_factory,
     user_client,
     other_user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=other_user, edits=17)
 
@@ -4031,11 +4031,11 @@ def test_private_thread_detail_view_doesnt_show_other_user_post_edits_to_user_wi
     thread_reply_factory,
     user_client,
     other_user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=other_user, edits=17)
 
@@ -4105,11 +4105,11 @@ def test_private_thread_detail_view_doesnt_show_other_user_post_last_edit_data_t
     user_client,
     user,
     other_user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=other_user, edits=17)
     post.updated_at = timezone.now()
@@ -4147,11 +4147,11 @@ def test_private_thread_detail_view_doesnt_show_other_user_post_last_edit_data_t
     user_client,
     user,
     other_user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=other_user, edits=17)
     post.updated_at = timezone.now()
@@ -4229,11 +4229,11 @@ def test_private_thread_detail_view_doesnt_show_other_user_post_last_edit_reason
     user_client,
     user,
     other_user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=other_user, edits=17)
     post.updated_at = timezone.now()
@@ -4273,11 +4273,11 @@ def test_private_thread_detail_view_doesnt_show_other_user_post_last_edit_reason
     user_client,
     user,
     other_user,
-    members_group,
+    registered_group,
     user_private_thread,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(user_private_thread, poster=other_user, edits=17)
     post.updated_at = timezone.now()
@@ -4377,13 +4377,13 @@ def test_private_thread_detail_view_shows_post_with_user_like_to_user(
 def test_private_thread_detail_view_shows_post_with_user_like_to_user_without_own_posts_last_likes_permission(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     user,
     other_user,
     other_user_private_thread,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread, poster=user)
     like_post(post, user)
@@ -4406,13 +4406,13 @@ def test_private_thread_detail_view_shows_post_with_user_like_to_user_without_ow
 def test_private_thread_detail_view_shows_post_with_user_like_to_user_without_own_posts_likes_permission(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     user,
     other_user,
     other_user_private_thread,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread, poster=user)
     like_post(post, user)
@@ -4434,13 +4434,13 @@ def test_private_thread_detail_view_shows_post_with_user_like_to_user_without_ow
 
 def test_private_thread_detail_view_shows_post_with_other_user_like_to_user_without_others_posts_last_likes_permission(
     thread_reply_factory,
-    members_group,
+    registered_group,
     user_client,
     other_user,
     other_user_private_thread,
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     like_post(post, other_user)
@@ -4461,13 +4461,13 @@ def test_private_thread_detail_view_shows_post_with_other_user_like_to_user_with
 
 def test_private_thread_detail_view_shows_post_with_other_user_like_to_user_without_others_posts_likes_permission(
     thread_reply_factory,
-    members_group,
+    registered_group,
     user_client,
     other_user,
     other_user_private_thread,
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     like_post(post, other_user)
@@ -4518,12 +4518,12 @@ def test_private_thread_detail_view_show_like_button_to_user_with_permission(
 
 def test_private_thread_detail_view_doesnt_show_like_button_to_user_without_permission(
     thread_reply_factory,
-    members_group,
+    registered_group,
     user_client,
     other_user_private_thread,
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
 
@@ -4616,13 +4616,13 @@ def test_private_thread_detail_view_shows_unlike_button_to_user_with_permission_
 
 def test_private_thread_detail_view_doesnt_show_unlike_button_to_user_without_permission_for_liked_post(
     thread_reply_factory,
-    members_group,
+    registered_group,
     user_client,
     user,
     other_user_private_thread,
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     like_post(post, user)
@@ -4712,11 +4712,11 @@ def test_private_thread_detail_view_shows_post_likes_link_for_post_with_likes(
 def test_private_thread_detail_view_doesnt_show_post_likes_link_for_post_with_likes_for_user_without_last_likes_permission(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     other_user_private_thread,
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     like_post(post, "DeletedUser")
@@ -4746,11 +4746,11 @@ def test_private_thread_detail_view_doesnt_show_post_likes_link_for_post_with_li
 def test_private_thread_detail_view_doesnt_show_post_likes_link_for_post_with_likes_for_user_without_likes_permission(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     other_user_private_thread,
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     like_post(post, "DeletedUser")
@@ -5195,19 +5195,19 @@ def test_private_thread_detail_view_shows_post_with_other_category_post_quote(
     thread_factory,
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     sibling_category,
     user_private_thread,
     user,
 ):
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
 

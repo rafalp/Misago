@@ -21,10 +21,10 @@ def test_can_upload_threads_attachments_returns_true_if_user_has_permission(
 
 
 def test_can_upload_threads_attachments_returns_true_if_user_has_permission_to_upload_in_threads(
-    user, members_group, cache_versions, default_category
+    user, registered_group, cache_versions, default_category
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
     assert can_upload_threads_attachments(permissions, default_category)
@@ -34,21 +34,21 @@ def test_can_upload_threads_attachments_returns_true_if_user_has_permission_to_u
     "permission", [CanUploadAttachments.NEVER, CanUploadAttachments.NO]
 )
 def test_can_upload_threads_attachments_returns_false_if_user_cant_upload_attachments(
-    user, members_group, cache_versions, default_category, permission
+    user, registered_group, cache_versions, default_category, permission
 ):
-    members_group.can_upload_attachments = permission
-    members_group.save()
+    registered_group.can_upload_attachments = permission
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
     assert not can_upload_threads_attachments(permissions, default_category)
 
 
 def test_can_upload_threads_attachments_returns_false_if_user_is_missing_category_attachments_permission(
-    user, members_group, cache_versions, default_category
+    user, registered_group, cache_versions, default_category
 ):
     CategoryGroupPermission.objects.filter(
         category=default_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -64,10 +64,10 @@ def test_can_upload_private_threads_attachments_returns_true_if_user_has_permiss
 
 
 def test_can_upload_private_threads_attachments_returns_false_if_user_has_permission_in_threads_only(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
     assert not can_upload_private_threads_attachments(permissions)
@@ -77,10 +77,10 @@ def test_can_upload_private_threads_attachments_returns_false_if_user_has_permis
     "permission", [CanUploadAttachments.NEVER, CanUploadAttachments.NO]
 )
 def test_can_upload_private_threads_attachments_returns_false_if_user_cant_upload_attachments(
-    user, members_group, cache_versions, permission
+    user, registered_group, cache_versions, permission
 ):
-    members_group.can_upload_attachments = permission
-    members_group.save()
+    registered_group.can_upload_attachments = permission
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
     assert not can_upload_private_threads_attachments(permissions)
@@ -150,14 +150,14 @@ def test_check_download_attachment_permission_passes_user_with_permission(
 
 
 def test_check_download_attachment_permission_fails_user_without_category_permission(
-    user, members_group, cache_versions, text_attachment, default_category, post
+    user, registered_group, cache_versions, text_attachment, default_category, post
 ):
     text_attachment.associate_with_post(post)
     text_attachment.save()
 
     CategoryGroupPermission.objects.filter(
         category=default_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     ).delete()
 
@@ -216,14 +216,14 @@ def test_check_download_attachment_permission_fails_user_without_post_permission
 
 
 def test_check_download_attachment_permission_fails_user_without_attachments_category_permission(
-    user, members_group, cache_versions, text_attachment, default_category, post
+    user, registered_group, cache_versions, text_attachment, default_category, post
 ):
     text_attachment.associate_with_post(post)
     text_attachment.save()
 
     CategoryGroupPermission.objects.filter(
         category=default_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -257,7 +257,7 @@ def test_check_download_attachment_permission_passes_user_with_private_threads_p
 
 def test_check_download_attachment_permission_fails_user_without_private_threads_permission(
     user,
-    members_group,
+    registered_group,
     cache_versions,
     text_attachment,
     user_private_thread,
@@ -265,8 +265,8 @@ def test_check_download_attachment_permission_fails_user_without_private_threads
     text_attachment.associate_with_post(user_private_thread.first_post)
     text_attachment.save()
 
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -438,13 +438,13 @@ def test_check_delete_attachment_permission_passes_uploader_for_thread_attachmen
 
 
 def test_check_delete_attachment_permission_fails_uploader_without_permission_for_thread_attachment(
-    user, members_group, user_text_attachment, cache_versions, post
+    user, registered_group, user_text_attachment, cache_versions, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.can_always_delete_own_attachments = PermissionValue.NO
-    members_group.save()
+    registered_group.can_always_delete_own_attachments = PermissionValue.NO
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -552,7 +552,7 @@ def test_check_delete_attachment_permission_passes_uploader_for_private_thread_a
 
 def test_check_delete_attachment_permission_fails_uploader_without_permission_for_private_thread_attachment(
     user,
-    members_group,
+    registered_group,
     user_text_attachment,
     cache_versions,
     private_thread,
@@ -560,8 +560,8 @@ def test_check_delete_attachment_permission_fails_uploader_without_permission_fo
     user_text_attachment.associate_with_post(private_thread.first_post)
     user_text_attachment.save()
 
-    members_group.can_always_delete_own_attachments = PermissionValue.NO
-    members_group.save()
+    registered_group.can_always_delete_own_attachments = PermissionValue.NO
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 

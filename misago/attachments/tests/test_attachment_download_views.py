@@ -155,14 +155,14 @@ def test_attachment_thumbnail_view_returns_server_response_for_admin_if_attachme
 
 def test_attachment_download_view_checks_user_permissions(
     other_user,
-    members_group,
+    registered_group,
     user_client,
     text_file,
     attachment_factory,
     post,
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -182,14 +182,14 @@ def test_attachment_download_view_checks_user_permissions(
 
 def test_attachment_thumbnail_view_checks_user_permissions(
     other_user,
-    members_group,
+    registered_group,
     user_client,
     image_small,
     attachment_factory,
     post,
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 

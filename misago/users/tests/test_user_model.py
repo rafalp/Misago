@@ -73,11 +73,11 @@ def test_user_group_setter_updates_group_and_permissions_id(admins_group):
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
-def test_user_group_setter_updates_secondary_groups(admins_group, members_group):
+def test_user_group_setter_updates_secondary_groups(admins_group, registered_group):
     user = User()
-    user.set_groups(admins_group, [members_group])
+    user.set_groups(admins_group, [registered_group])
     assert user.group == admins_group
-    assert user.groups_ids == [admins_group.id, members_group.id]
+    assert user.groups_ids == [admins_group.id, registered_group.id]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 

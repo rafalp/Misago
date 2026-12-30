@@ -24,10 +24,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_without_likes(
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_without_likes_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -47,10 +47,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_without_likes_for_user_w
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_without_likes_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -94,10 +94,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_with_one_like(
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_with_one_like_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -119,10 +119,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_with_one_like_for_user_w
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_with_one_like_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -164,10 +164,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_one_like(
 
 
 def test_get_post_feed_post_likes_data_for_liked_post_with_one_like_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -189,10 +189,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_one_like_for_user_wit
 
 
 def test_get_post_feed_post_likes_data_for_liked_post_with_one_like_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -239,10 +239,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_with_two_likes(
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_with_two_likes_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -265,10 +265,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_with_two_likes_for_user_
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_with_two_likes_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -316,10 +316,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_two_likes(
 
 
 def test_get_post_feed_post_likes_data_for_liked_post_with_two_likes_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -342,10 +342,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_two_likes_for_user_wi
 
 
 def test_get_post_feed_post_likes_data_for_liked_post_with_two_likes_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -393,10 +393,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_with_fifty_likes(
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_with_fifty_likes_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -419,10 +419,10 @@ def test_get_post_feed_post_likes_data_for_unliked_post_with_fifty_likes_for_use
 
 
 def test_get_post_feed_post_likes_data_for_unliked_post_with_fifty_likes_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -472,10 +472,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_fifty_likes(
 
 
 def test_get_post_feed_post_likes_data_for_liked_post_with_fifty_likes_for_user_without_last_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -500,10 +500,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_fifty_likes_for_user_
 
 
 def test_get_post_feed_post_likes_data_for_liked_post_with_fifty_likes_for_user_without_likes_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -528,10 +528,10 @@ def test_get_post_feed_post_likes_data_for_liked_post_with_fifty_likes_for_user_
 
 
 def test_get_post_feed_post_likes_data_hides_like_and_unlike_url_if_user_has_no_like_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)
@@ -551,10 +551,10 @@ def test_get_post_feed_post_likes_data_hides_like_and_unlike_url_if_user_has_no_
 
 
 def test_get_post_feed_post_likes_data_hides_like_and_unlike_url_for_liked_post_if_user_has_no_like_permission(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     user_permissions = user_permissions_factory(user)
     request = Mock(user=user, user_permissions=user_permissions)

@@ -485,14 +485,14 @@ def test_check_select_thread_solution_permission_passes_for_category_moderator_w
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -505,15 +505,15 @@ def test_check_select_thread_solution_permission_passes_for_category_moderator_w
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -525,15 +525,15 @@ def test_check_select_thread_solution_permission_passes_for_category_moderator_w
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -546,14 +546,14 @@ def test_check_select_thread_solution_permission_fails_for_user_without_permissi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -569,14 +569,14 @@ def test_check_select_thread_solution_permission_fails_for_user_with_never_permi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NEVER
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -591,15 +591,15 @@ def test_check_select_thread_solution_permission_fails_for_user_without_permissi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -613,15 +613,15 @@ def test_check_select_thread_solution_permission_fails_for_user_without_permissi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_select_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_select_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -1466,14 +1466,14 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_w
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -1491,15 +1491,15 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_w
     user_permissions_factory,
     category_moderator,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -1515,15 +1515,15 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_w
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -1540,14 +1540,14 @@ def test_check_change_thread_solution_permission_fails_for_user_without_permissi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -1567,14 +1567,14 @@ def test_check_change_thread_solution_permission_fails_for_user_with_never_permi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NEVER
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -1594,15 +1594,15 @@ def test_check_change_thread_solution_permission_fails_for_user_without_permissi
     user_permissions_factory,
     user,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -1620,15 +1620,15 @@ def test_check_change_thread_solution_permission_fails_for_user_without_permissi
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -2301,14 +2301,14 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_f
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -2326,15 +2326,15 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_f
     user_permissions_factory,
     category_moderator,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -2350,15 +2350,15 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_f
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -2375,14 +2375,14 @@ def test_check_change_thread_solution_permission_passes_for_user_for_own_thread_
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -2400,15 +2400,15 @@ def test_check_change_thread_solution_permission_fails_for_user_for_other_user_t
     user_permissions_factory,
     user,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -2426,15 +2426,15 @@ def test_check_change_thread_solution_permission_fails_for_user_for_deleted_user
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -2591,14 +2591,14 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_f
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -2619,15 +2619,15 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_f
     user_permissions_factory,
     category_moderator,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -2646,15 +2646,15 @@ def test_check_change_thread_solution_permission_passes_for_category_moderator_f
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -2674,14 +2674,14 @@ def test_check_change_thread_solution_permission_fails_for_user_for_own_thread_o
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -2704,15 +2704,15 @@ def test_check_change_thread_solution_permission_fails_for_user_for_other_user_t
     user_permissions_factory,
     user,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -2733,15 +2733,15 @@ def test_check_change_thread_solution_permission_fails_for_user_for_deleted_user
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_change_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_change_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -3336,14 +3336,14 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_wi
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -3359,15 +3359,15 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_wi
     user_permissions_factory,
     category_moderator,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -3381,15 +3381,15 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_wi
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -3404,14 +3404,14 @@ def test_check_clear_thread_solution_permission_fails_for_user_without_permissio
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -3429,14 +3429,14 @@ def test_check_clear_thread_solution_permission_fails_for_user_with_never_permis
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NEVER
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -3454,15 +3454,15 @@ def test_check_clear_thread_solution_permission_fails_for_user_without_permissio
     user_permissions_factory,
     user,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -3478,15 +3478,15 @@ def test_check_clear_thread_solution_permission_fails_for_user_without_permissio
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_clear_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_clear_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -4102,14 +4102,14 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_fo
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -4125,15 +4125,15 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_fo
     user_permissions_factory,
     category_moderator,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -4147,15 +4147,15 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_fo
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -4170,14 +4170,14 @@ def test_check_clear_thread_solution_permission_passes_for_user_for_own_thread_w
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -4193,15 +4193,15 @@ def test_check_clear_thread_solution_permission_fails_for_user_for_other_user_th
     user_permissions_factory,
     user,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -4217,15 +4217,15 @@ def test_check_clear_thread_solution_permission_fails_for_user_for_deleted_user_
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -4370,14 +4370,14 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_fo
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=category_moderator)
     solution = thread_reply_factory(thread)
@@ -4396,15 +4396,15 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_fo
     user_permissions_factory,
     category_moderator,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -4421,15 +4421,15 @@ def test_check_clear_thread_solution_permission_passes_for_category_moderator_fo
     thread_reply_factory,
     user_permissions_factory,
     category_moderator,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 
@@ -4447,14 +4447,14 @@ def test_check_clear_thread_solution_permission_fails_for_user_for_own_thread_ou
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     thread = thread_factory(default_category, starter=user)
     solution = thread_reply_factory(thread)
@@ -4475,15 +4475,15 @@ def test_check_clear_thread_solution_permission_fails_for_user_for_other_user_th
     user_permissions_factory,
     user,
     other_user,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(other_user_thread)
 
@@ -4502,15 +4502,15 @@ def test_check_clear_thread_solution_permission_fails_for_user_for_deleted_user_
     thread_reply_factory,
     user_permissions_factory,
     user,
-    members_group,
+    registered_group,
     default_category,
     thread,
 ):
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.own_thread_solutions_clear_time_limit = 5
-    members_group.save()
+    registered_group.own_thread_solutions_clear_time_limit = 5
+    registered_group.save()
 
     solution = thread_reply_factory(thread)
 

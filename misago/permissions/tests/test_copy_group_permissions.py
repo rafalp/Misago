@@ -39,10 +39,12 @@ def test_copy_group_permissions_tuple_has_all_group_permission_fields():
     assert not group_permissions.difference(copied_permissions)
 
 
-def test_copy_group_permissions_copies_group_permissions(members_group, custom_group):
+def test_copy_group_permissions_copies_group_permissions(
+    registered_group, custom_group
+):
     assert custom_group.can_see_user_profiles == PermissionValue.NO
 
-    copy_group_permissions(members_group, custom_group)
+    copy_group_permissions(registered_group, custom_group)
 
     assert custom_group.can_see_user_profiles == PermissionValue.YES
 
@@ -51,15 +53,15 @@ def test_copy_group_permissions_copies_group_permissions(members_group, custom_g
 
 
 def test_copy_group_permissions_copies_category_permissions(
-    members_group, custom_group, other_category
+    registered_group, custom_group, other_category
 ):
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=other_category,
         permission="test",
     )
 
-    copy_group_permissions(members_group, custom_group)
+    copy_group_permissions(registered_group, custom_group)
 
     CategoryGroupPermission.objects.get(
         group=custom_group,
@@ -69,7 +71,7 @@ def test_copy_group_permissions_copies_category_permissions(
 
 
 def test_copy_group_permissions_deletes_previous_category_permissions(
-    members_group, custom_group, other_category
+    registered_group, custom_group, other_category
 ):
     CategoryGroupPermission.objects.create(
         group=custom_group,
@@ -77,7 +79,7 @@ def test_copy_group_permissions_deletes_previous_category_permissions(
         permission="deleted",
     )
 
-    copy_group_permissions(members_group, custom_group)
+    copy_group_permissions(registered_group, custom_group)
 
     with pytest.raises(CategoryGroupPermission.DoesNotExist):
         CategoryGroupPermission.objects.get(

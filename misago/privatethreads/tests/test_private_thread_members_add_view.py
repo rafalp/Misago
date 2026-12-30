@@ -230,10 +230,10 @@ def test_private_thread_members_add_view_returns_404_if_thread_doesnt_exist(
 
 
 def test_private_thread_members_add_view_checks_private_threads_permission(
-    user_client, members_group, user_private_thread
+    user_client, registered_group, user_private_thread
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.get(
         reverse(

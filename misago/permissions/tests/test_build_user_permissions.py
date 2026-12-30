@@ -8,15 +8,15 @@ def test_build_user_permissions_builds_user_permissions(user):
 
 
 def test_build_user_permissions_builds_user_permissions_from_multiple_groups(
-    user, members_group, custom_group
+    user, registered_group, custom_group
 ):
-    members_group.can_see_user_profiles = PermissionValue.NO
-    members_group.save()
+    registered_group.can_see_user_profiles = PermissionValue.NO
+    registered_group.save()
 
     custom_group.can_see_user_profiles = PermissionValue.YES
     custom_group.save()
 
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     permissions = build_user_permissions(user)

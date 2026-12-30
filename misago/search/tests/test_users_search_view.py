@@ -45,12 +45,12 @@ def test_users_search_view_shows_search_result(user_client, other_user):
 
 
 def test_users_search_view_shows_search_result_with_group(
-    user_client, members_group, other_user
+    user_client, registered_group, other_user
 ):
-    members_group.is_page = True
-    members_group.is_hidden = False
-    members_group.color = "#ff0000"
-    members_group.save()
+    registered_group.is_page = True
+    registered_group.is_hidden = False
+    registered_group.color = "#ff0000"
+    registered_group.save()
 
     response = user_client.get(
         reverse("misago:users-search") + f"?query={other_user.username}"
@@ -65,7 +65,7 @@ def test_users_search_view_shows_search_result_with_group(
         ),
     )
     assert_contains(
-        response, reverse("misago:users-rank", kwargs={"slug": members_group.slug})
+        response, reverse("misago:users-rank", kwargs={"slug": registered_group.slug})
     )
     assert_not_contains(response, "No users found")
 

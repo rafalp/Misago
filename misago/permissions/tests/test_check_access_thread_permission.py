@@ -309,10 +309,14 @@ def test_check_access_thread_permission_passes_user_with_permission_to_see_priva
 
 
 def test_check_access_thread_permission_fails_user_without_private_threads_permission(
-    user, members_group, cache_versions, private_threads_category, user_private_thread
+    user,
+    registered_group,
+    cache_versions,
+    private_threads_category,
+    user_private_thread,
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 

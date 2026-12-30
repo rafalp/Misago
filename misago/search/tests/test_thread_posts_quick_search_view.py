@@ -61,13 +61,13 @@ def test_thread_posts_quick_search_view_returns_error_404_if_user_cant_see_threa
 
 
 def test_thread_posts_quick_search_view_returns_error_403_if_user_cant_read_thread(
-    user_client, members_group, default_category, thread
+    user_client, registered_group, default_category, thread
 ):
     default_category.delay_browse_check = True
     default_category.save()
 
-    remove_user_group_category_permissions(members_group, default_category)
-    grant_user_group_see_category_permissions(members_group, default_category)
+    remove_user_group_category_permissions(registered_group, default_category)
+    grant_user_group_see_category_permissions(registered_group, default_category)
 
     response = user_client.get(
         reverse("misago:thread-posts-quick-search", kwargs={"thread_id": thread.id}),

@@ -47,9 +47,9 @@ def test_user_permissions_proxy_returns_moderators_member_global_moderator_permi
 
 
 def test_user_permissions_proxy_returns_secondary_admins_member_global_moderator_permission(
-    django_assert_num_queries, user, members_group, admins_group, cache_versions
+    django_assert_num_queries, user, registered_group, admins_group, cache_versions
 ):
-    user.set_groups(members_group, [admins_group])
+    user.set_groups(registered_group, [admins_group])
     user.save()
 
     with django_assert_num_queries(0):
@@ -58,9 +58,9 @@ def test_user_permissions_proxy_returns_secondary_admins_member_global_moderator
 
 
 def test_user_permissions_proxy_returns_secondary_moderators_member_global_moderator_permission(
-    django_assert_num_queries, user, members_group, moderators_group, cache_versions
+    django_assert_num_queries, user, registered_group, moderators_group, cache_versions
 ):
-    user.set_groups(members_group, [moderators_group])
+    user.set_groups(registered_group, [moderators_group])
     user.save()
 
     with django_assert_num_queries(0):
@@ -82,11 +82,11 @@ def test_user_permissions_proxy_returns_custom_moderators_member_global_moderato
 
 
 def test_user_permissions_proxy_returns_custom_moderators_secondary_member_global_moderator_permission(
-    django_assert_num_queries, user, members_group, custom_group, cache_versions
+    django_assert_num_queries, user, registered_group, custom_group, cache_versions
 ):
     Moderator.objects.create(is_global=True, group=custom_group)
 
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     with django_assert_num_queries(1):
@@ -143,9 +143,9 @@ def test_user_permissions_proxy_returns_moderators_member_private_threads_modera
 
 
 def test_user_permissions_proxy_returns_secondary_admins_member_private_threads_moderator_permission(
-    django_assert_num_queries, user, members_group, admins_group, cache_versions
+    django_assert_num_queries, user, registered_group, admins_group, cache_versions
 ):
-    user.set_groups(members_group, [admins_group])
+    user.set_groups(registered_group, [admins_group])
     user.save()
 
     with django_assert_num_queries(0):
@@ -154,9 +154,9 @@ def test_user_permissions_proxy_returns_secondary_admins_member_private_threads_
 
 
 def test_user_permissions_proxy_returns_secondary_moderators_member_private_threads_moderator_permission(
-    django_assert_num_queries, user, members_group, moderators_group, cache_versions
+    django_assert_num_queries, user, registered_group, moderators_group, cache_versions
 ):
-    user.set_groups(members_group, [moderators_group])
+    user.set_groups(registered_group, [moderators_group])
     user.save()
 
     with django_assert_num_queries(0):
@@ -178,11 +178,11 @@ def test_user_permissions_proxy_returns_custom_moderators_member_private_threads
 
 
 def test_user_permissions_proxy_returns_custom_moderators_secondary_member_private_threads_moderator_permission(
-    django_assert_num_queries, user, members_group, custom_group, cache_versions
+    django_assert_num_queries, user, registered_group, custom_group, cache_versions
 ):
     Moderator.objects.create(is_global=False, private_threads=True, group=custom_group)
 
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     with django_assert_num_queries(1):

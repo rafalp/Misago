@@ -112,10 +112,10 @@ def test_private_thread_list_view_poll_doesnt_return_button_if_request_is_not_ht
 
 
 def test_private_thread_list_view_poll_shows_error_to_users_without_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.get(
         reverse("misago:private-thread-list") + "?poll_new=0",

@@ -870,10 +870,10 @@ def test_check_private_threads_permission_passes_if_user_has_permission(
 
 
 def test_check_private_threads_permission_fails_if_user_has_no_permission(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -882,10 +882,10 @@ def test_check_private_threads_permission_fails_if_user_has_no_permission(
 
 
 def test_check_private_threads_permission_fails_if_user_has_never_permission(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.can_use_private_threads = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -910,10 +910,10 @@ def test_check_start_private_threads_permission_passes_if_user_has_permission(
 
 
 def test_check_start_private_threads_permission_fails_if_user_has_no_permission(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.can_start_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_start_private_threads = PermissionValue.NO
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -922,10 +922,10 @@ def test_check_start_private_threads_permission_fails_if_user_has_no_permission(
 
 
 def test_check_start_private_threads_permission_fails_if_user_has_never_permission(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.can_start_private_threads = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_start_private_threads = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 

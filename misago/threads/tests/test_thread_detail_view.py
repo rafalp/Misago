@@ -22,10 +22,10 @@ def test_thread_detail_view_shows_error_404_if_thread_doesnt_exist(user_client):
 
 
 def test_thread_detail_view_shows_error_404_to_users_who_cant_see_thread_category(
-    user_client, members_group, thread
+    user_client, registered_group, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         category_id=thread.category_id,
         permission=CategoryPermission.SEE,
     ).delete()
@@ -43,10 +43,10 @@ def test_thread_detail_view_shows_error_404_to_users_who_cant_see_thread_categor
 
 
 def test_thread_detail_view_shows_error_404_to_users_who_cant_browse_thread_category(
-    user_client, members_group, thread
+    user_client, registered_group, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         category_id=thread.category_id,
         permission=CategoryPermission.BROWSE,
     ).delete()
@@ -64,13 +64,13 @@ def test_thread_detail_view_shows_error_404_to_users_who_cant_browse_thread_cate
 
 
 def test_thread_detail_view_shows_error_403_to_users_who_cant_browse_thread_category_with_delayed_check(
-    user_client, members_group, default_category, thread
+    user_client, registered_group, default_category, thread
 ):
     default_category.delay_browse_check = True
     default_category.save()
 
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         category_id=default_category.id,
         permission=CategoryPermission.BROWSE,
     ).delete()

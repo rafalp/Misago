@@ -51,9 +51,9 @@ def test_moderator_manager_get_moderator_permissions_returns_global_flag_for_use
 
 
 def test_moderator_manager_get_moderator_permissions_returns_categories_ids_for_user_group(
-    sibling_category, child_category, user, members_group, custom_group
+    sibling_category, child_category, user, registered_group, custom_group
 ):
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     Moderator.objects.create(
@@ -68,9 +68,9 @@ def test_moderator_manager_get_moderator_permissions_returns_categories_ids_for_
 
 
 def test_moderator_manager_get_moderator_permissions_sums_categories_ids_for_user_group(
-    sibling_category, child_category, user, members_group, custom_group
+    sibling_category, child_category, user, registered_group, custom_group
 ):
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     Moderator.objects.create(
@@ -90,9 +90,9 @@ def test_moderator_manager_get_moderator_permissions_sums_categories_ids_for_use
 
 
 def test_moderator_manager_get_moderator_permissions_returns_global_flag_for_user_group(
-    user, members_group, custom_group
+    user, registered_group, custom_group
 ):
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     Moderator.objects.create(is_global=True, group=custom_group)
@@ -114,9 +114,9 @@ def test_moderator_manager_get_moderator_permissions_returns_private_threads_fla
 
 
 def test_moderator_manager_get_moderator_permissions_returns_global_flag_for_user_group(
-    user, members_group, custom_group
+    user, registered_group, custom_group
 ):
-    user.set_groups(members_group, [custom_group])
+    user.set_groups(registered_group, [custom_group])
     user.save()
 
     Moderator.objects.create(is_global=False, private_threads=True, group=custom_group)

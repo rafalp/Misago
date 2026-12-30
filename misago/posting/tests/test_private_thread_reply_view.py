@@ -36,10 +36,10 @@ def test_private_thread_reply_view_displays_login_required_page_to_anonymous_use
 
 
 def test_private_thread_reply_view_shows_error_403_to_users_without_private_threads_permission(
-    user_client, members_group, other_user_private_thread
+    user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -1129,10 +1129,10 @@ def test_private_thread_reply_view_hides_attachments_form_if_uploads_are_disable
     [CanUploadAttachments.THREADS, CanUploadAttachments.NEVER, CanUploadAttachments.NO],
 )
 def test_private_thread_reply_view_hides_attachments_form_if_user_has_no_group_permission(
-    members_group, user_client, other_user_private_thread, permission
+    registered_group, user_client, other_user_private_thread, permission
 ):
-    members_group.can_upload_attachments = permission
-    members_group.save()
+    registered_group.can_upload_attachments = permission
+    registered_group.save()
 
     response = user_client.get(
         reverse(

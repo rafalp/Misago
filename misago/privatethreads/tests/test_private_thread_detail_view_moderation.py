@@ -210,10 +210,10 @@ def test_private_thread_detail_view_doesnt_show_thread_moderation_form_to_user(
 
 
 def test_private_thread_detail_view_shows_thread_moderation_form_to_user_with_own_content_permission(
-    user_client, members_group, user_private_thread
+    user_client, registered_group, user_private_thread
 ):
-    members_group.can_hide_own_threads = CanHideOwnContent.YES
-    members_group.save()
+    registered_group.can_hide_own_threads = CanHideOwnContent.YES
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -288,12 +288,12 @@ def test_private_thread_detail_view_doesnt_show_post_moderation_form_to_user(
 
 
 def test_private_thread_detail_view_shows_post_moderation_form_to_user_with_own_content_permission(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
     thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_replies = CanHideOwnContent.YES
-    members_group.save()
+    registered_group.can_hide_own_replies = CanHideOwnContent.YES
+    registered_group.save()
 
     response = user_client.get(
         reverse(

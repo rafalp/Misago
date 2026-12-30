@@ -5,11 +5,11 @@ from ..validators import get_attachments_storage_constraints
 
 
 def test_get_attachments_storage_constraints_returns_no_constraint_if_all_limits_are_disabled(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -22,11 +22,11 @@ def test_get_attachments_storage_constraints_returns_no_constraint_if_all_limits
 
 
 def test_get_attachments_storage_constraints_returns_global_constraint_if_user_limits_are_disabled(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -39,11 +39,11 @@ def test_get_attachments_storage_constraints_returns_global_constraint_if_user_l
 
 
 def test_get_attachments_storage_constraints_returns_user_unused_constraint_if_other_limits_are_disabled(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 
@@ -56,11 +56,11 @@ def test_get_attachments_storage_constraints_returns_user_unused_constraint_if_o
 
 
 def test_get_attachments_storage_constraints_counts_all_unused_attachments_to_global_limit(
-    user, members_group, cache_versions, post
+    user, registered_group, cache_versions, post
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     Attachment.objects.create(
         post=post,
@@ -104,11 +104,11 @@ def test_get_attachments_storage_constraints_counts_all_unused_attachments_to_gl
 
 
 def test_get_attachments_storage_constraints_counts_all_user_attachments_to_user_total_limit(
-    user, other_user, members_group, cache_versions, post
+    user, other_user, registered_group, cache_versions, post
 ):
-    members_group.attachment_storage_limit = 1
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 1
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     Attachment.objects.create(
         post=post,
@@ -163,11 +163,11 @@ def test_get_attachments_storage_constraints_counts_all_user_attachments_to_user
 
 
 def test_get_attachments_storage_constraints_counts_unused_user_attachments_to_user_unused_limit(
-    user, other_user, members_group, cache_versions, post
+    user, other_user, registered_group, cache_versions, post
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     Attachment.objects.create(
         user=other_user,
@@ -221,11 +221,11 @@ def test_get_attachments_storage_constraints_counts_unused_user_attachments_to_u
 
 
 def test_get_attachments_storage_constraints_never_returns_negative_storage_left(
-    user, members_group, cache_versions
+    user, registered_group, cache_versions
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     Attachment.objects.create(
         user_name="Anonymous",
@@ -248,11 +248,11 @@ def test_get_attachments_storage_constraints_never_returns_negative_storage_left
 
 
 def test_get_attachments_storage_constraints_returns_global_limit_because_its_smallest(
-    user, other_user, members_group, cache_versions, post
+    user, other_user, registered_group, cache_versions, post
 ):
-    members_group.attachment_storage_limit = 1
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.attachment_storage_limit = 1
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     Attachment.objects.create(
         user=other_user,
@@ -297,11 +297,11 @@ def test_get_attachments_storage_constraints_returns_global_limit_because_its_sm
 
 
 def test_get_attachments_storage_constraints_returns_user_total_limit_because_its_smallest(
-    user, other_user, members_group, cache_versions, post
+    user, other_user, registered_group, cache_versions, post
 ):
-    members_group.attachment_storage_limit = 1
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.attachment_storage_limit = 1
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     Attachment.objects.create(
         user=other_user,
@@ -346,11 +346,11 @@ def test_get_attachments_storage_constraints_returns_user_total_limit_because_it
 
 
 def test_get_attachments_storage_constraints_returns_user_unused_limit_because_its_smallest(
-    user, other_user, members_group, cache_versions, post
+    user, other_user, registered_group, cache_versions, post
 ):
-    members_group.attachment_storage_limit = 5
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.attachment_storage_limit = 5
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     Attachment.objects.create(
         user=other_user,

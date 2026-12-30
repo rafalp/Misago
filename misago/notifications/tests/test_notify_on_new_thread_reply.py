@@ -227,14 +227,14 @@ def test_notify_on_new_thread_reply_checks_if_user_has_private_threads_permissio
     watched_thread_factory,
     other_user,
     old_private_thread,
-    members_group,
+    registered_group,
     old_private_thread_user_reply,
     mailoutbox,
 ):
     PrivateThreadMember.objects.create(thread=old_private_thread, user=other_user)
 
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     watched_thread_factory(other_user, old_private_thread, send_emails=True)
     notify_on_new_thread_reply(old_private_thread_user_reply.id)

@@ -182,12 +182,12 @@ def test_private_thread_detail_view_hide_thread_moderation_action_hides_thread(
 def test_private_thread_detail_view_hide_own_thread_moderation_action_hides_thread(
     user_client,
     user,
-    members_group,
+    registered_group,
     user_private_thread,
     mock_thread_synchronize_categories,
 ):
-    members_group.can_hide_own_threads = CanHideOwnContent.YES
-    members_group.save()
+    registered_group.can_hide_own_threads = CanHideOwnContent.YES
+    registered_group.save()
 
     response = user_client.post(
         reverse(
@@ -1805,12 +1805,12 @@ def test_private_thread_detail_view_hide_post_moderation_action_hides_post(
 
 
 def test_private_thread_detail_view_hide_post_moderation_action_hides_own_post(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
     reply = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_replies = CanHideOwnContent.YES
-    members_group.save()
+    registered_group.can_hide_own_replies = CanHideOwnContent.YES
+    registered_group.save()
 
     response = user_client.post(
         reverse(

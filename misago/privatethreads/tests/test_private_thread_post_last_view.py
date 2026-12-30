@@ -44,10 +44,10 @@ def test_private_thread_post_last_view_returns_error_404_if_thread_doesnt_exist(
 
 
 def test_private_thread_post_last_view_returns_error_403_if_user_cant_use_private_threads(
-    user_client, members_group, user_private_thread
+    user_client, registered_group, user_private_thread
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.get(
         reverse(

@@ -47,11 +47,11 @@ def test_account_attachments_shows_storage_for_user_with_used_and_unused_attachm
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_without_attachments_and_no_limits(
-    members_group, user_client
+    registered_group, user_client
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -59,14 +59,14 @@ def test_account_attachments_shows_storage_for_user_without_attachments_and_no_l
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_with_used_attachment_and_no_limits(
-    members_group, user_client, user_text_attachment, post
+    registered_group, user_client, user_text_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -74,11 +74,11 @@ def test_account_attachments_shows_storage_for_user_with_used_attachment_and_no_
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_with_unused_attachment_and_no_limits(
-    members_group, user_client, user_text_attachment
+    registered_group, user_client, user_text_attachment
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -86,64 +86,64 @@ def test_account_attachments_shows_storage_for_user_with_unused_attachment_and_n
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_with_used_and_unused_attachments_and_no_limits(
-    members_group, user_client, user_text_attachment, user_image_attachment, post
+    registered_group, user_client, user_text_attachment, user_image_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_without_attachments_and_no_group_limits(
-    members_group, user_client
+    registered_group, user_client
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_with_used_attachment_and_no_group_limits(
-    members_group, user_client, user_text_attachment, post
+    registered_group, user_client, user_text_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_with_unused_attachment_and_no_group_limits(
-    members_group, user_client, user_text_attachment
+    registered_group, user_client, user_text_attachment
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_with_used_and_unused_attachments_and_no_group_limits(
-    members_group, user_client, user_text_attachment, user_image_attachment, post
+    registered_group, user_client, user_text_attachment, user_image_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.attachment_storage_limit = 0
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -151,10 +151,10 @@ def test_account_attachments_shows_storage_for_user_with_used_and_unused_attachm
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_without_attachments_and_no_unused_limits(
-    members_group, user_client
+    registered_group, user_client
 ):
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -162,13 +162,13 @@ def test_account_attachments_shows_storage_for_user_without_attachments_and_no_u
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_with_used_attachment_and_no_unused_limits(
-    members_group, user_client, user_text_attachment, post
+    registered_group, user_client, user_text_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -176,10 +176,10 @@ def test_account_attachments_shows_storage_for_user_with_used_attachment_and_no_
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_with_unused_attachment_and_no_unused_limits(
-    members_group, user_client, user_text_attachment
+    registered_group, user_client, user_text_attachment
 ):
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -187,59 +187,59 @@ def test_account_attachments_shows_storage_for_user_with_unused_attachment_and_n
 
 @override_dynamic_settings(unused_attachments_storage_limit=0)
 def test_account_attachments_shows_storage_for_user_with_used_and_unused_attachments_and_no_unused_limits(
-    members_group, user_client, user_text_attachment, user_image_attachment, post
+    registered_group, user_client, user_text_attachment, user_image_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.unused_attachments_storage_limit = 0
-    members_group.save()
+    registered_group.unused_attachments_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_without_attachments_and_no_storage_limit(
-    members_group, user_client
+    registered_group, user_client
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_with_used_attachment_and_no_storage_limit(
-    members_group, user_client, user_text_attachment, post
+    registered_group, user_client, user_text_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.attachment_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_with_unused_attachment_and_no_storage_limit(
-    members_group, user_client, user_text_attachment
+    registered_group, user_client, user_text_attachment
 ):
-    members_group.attachment_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
 
 
 def test_account_attachments_shows_storage_for_user_with_used_and_unused_attachments_and_no_storage_limit(
-    members_group, user_client, user_text_attachment, user_image_attachment, post
+    registered_group, user_client, user_text_attachment, user_image_attachment, post
 ):
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
 
-    members_group.attachment_storage_limit = 0
-    members_group.save()
+    registered_group.attachment_storage_limit = 0
+    registered_group.save()
 
     response = user_client.get(reverse("misago:account-attachments"))
     assert response.status_code == 200
@@ -320,10 +320,10 @@ def test_account_attachments_list_shows_attachment_delete_option_if_user_has_per
 
 
 def test_account_attachments_list_hides_attachment_delete_option_if_user_has_no_permission(
-    members_group, user_text_attachment, user_client, post
+    registered_group, user_text_attachment, user_client, post
 ):
-    members_group.can_always_delete_own_attachments = PermissionValue.NO
-    members_group.save()
+    registered_group.can_always_delete_own_attachments = PermissionValue.NO
+    registered_group.save()
 
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()
@@ -334,10 +334,10 @@ def test_account_attachments_list_hides_attachment_delete_option_if_user_has_no_
 
 
 def test_account_attachments_list_hides_attachment_delete_option_if_user_has_never_permission(
-    members_group, user_text_attachment, user_client, post
+    registered_group, user_text_attachment, user_client, post
 ):
-    members_group.can_always_delete_own_attachments = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_always_delete_own_attachments = PermissionValue.NEVER
+    registered_group.save()
 
     user_text_attachment.associate_with_post(post)
     user_text_attachment.save()

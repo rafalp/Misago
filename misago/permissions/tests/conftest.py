@@ -79,19 +79,19 @@ def category_guests_browse_permission(category, guests_group):
 
 
 @pytest.fixture
-def category_members_see_permission(category, members_group):
+def category_members_see_permission(category, registered_group):
     return CategoryGroupPermission.objects.create(
         category=category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
 
 
 @pytest.fixture
-def category_members_browse_permission(category, members_group):
+def category_members_browse_permission(category, registered_group):
     return CategoryGroupPermission.objects.create(
         category=category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
 
@@ -151,19 +151,19 @@ def child_category_guests_browse_permission(child_category, guests_group):
 
 
 @pytest.fixture
-def child_category_members_see_permission(child_category, members_group):
+def child_category_members_see_permission(child_category, registered_group):
     return CategoryGroupPermission.objects.create(
         category=child_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
 
 
 @pytest.fixture
-def child_category_members_browse_permission(child_category, members_group):
+def child_category_members_browse_permission(child_category, registered_group):
     return CategoryGroupPermission.objects.create(
         category=child_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
 
@@ -223,19 +223,19 @@ def sibling_category_guests_browse_permission(sibling_category, guests_group):
 
 
 @pytest.fixture
-def sibling_category_members_see_permission(sibling_category, members_group):
+def sibling_category_members_see_permission(sibling_category, registered_group):
     return CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
 
 
 @pytest.fixture
-def sibling_category_members_browse_permission(sibling_category, members_group):
+def sibling_category_members_browse_permission(sibling_category, registered_group):
     return CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
 

@@ -23,7 +23,7 @@ __all__ = ["CategoryRelations", "category_relations_factory"]
 
 @pytest.fixture
 def category_relations_factory(
-    thread_factory, thread_reply_factory, user, other_user, members_group
+    thread_factory, thread_reply_factory, user, other_user, registered_group
 ):
     def _category_relations_factory(category: Category) -> "CategoryRelations":
         thread = thread_factory(category)
@@ -42,7 +42,7 @@ def category_relations_factory(
 
         category_group_permission = CategoryGroupPermission.objects.create(
             category=category,
-            group=members_group,
+            group=registered_group,
             permission="TEST",
         )
 

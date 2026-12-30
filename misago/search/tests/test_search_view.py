@@ -10,27 +10,27 @@ def test_search_view(user_client):
 
 
 def test_search_view_returns_error_403_if_user_has_no_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_search = PermissionValue.NO
-    members_group.save()
+    registered_group.can_search = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(reverse("misago:search"))
     assert response.status_code == 403
 
 
 def test_search_view_includes_private_threads_if_user_has_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
     response = user_client.get(reverse("misago:search"))
     assert_contains(response, f'action="{reverse("misago:private-threads-search")}"')
 
 
 def test_search_view_excludes_private_threads_if_user_has_no_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(reverse("misago:search"))
     assert_not_contains(
@@ -38,16 +38,18 @@ def test_search_view_excludes_private_threads_if_user_has_no_permission(
     )
 
 
-def test_search_view_includes_users_if_user_has_permission(user_client, members_group):
+def test_search_view_includes_users_if_user_has_permission(
+    user_client, registered_group
+):
     response = user_client.get(reverse("misago:search"))
     assert_contains(response, f'action="{reverse("misago:users-search")}"')
 
 
 def test_search_view_excludes_users_if_user_has_no_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_search_users = PermissionValue.NO
-    members_group.save()
+    registered_group.can_search_users = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(reverse("misago:search"))
     assert_not_contains(response, f'action="{reverse("misago:users-search")}"')

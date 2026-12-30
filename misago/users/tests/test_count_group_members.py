@@ -14,9 +14,9 @@ def test_count_groups_members_returns_all_groups_with_members(
 
 
 def test_count_groups_members_counts_secondary_groups(
-    user, members_group, moderators_group
+    user, registered_group, moderators_group
 ):
-    user.set_groups(members_group, [moderators_group])
+    user.set_groups(registered_group, [moderators_group])
     user.save()
 
     results = count_groups_members()

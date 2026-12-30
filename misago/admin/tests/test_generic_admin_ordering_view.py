@@ -23,41 +23,47 @@ def test_ordering_view_returns_error_if_posted_item_type_is_invalid(admin_client
 
 
 def test_ordering_view_returns_error_if_posted_item_is_not_unique(
-    admin_client, admins_group, members_group
-):
-    response = admin_client.post(
-        ordering_link,
-        {"item": [str(admins_group.id), str(members_group.id), str(members_group.id)]},
-    )
-    assert_contains(
-        response,
-        f"The item is not unique: {members_group.id}",
-        status_code=400,
-    )
-
-
-def test_ordering_view_returns_error_if_posted_item_doesnt_exist(
-    admin_client, admins_group, members_group
+    admin_client, admins_group, registered_group
 ):
     response = admin_client.post(
         ordering_link,
         {
             "item": [
                 str(admins_group.id),
-                str(members_group.id),
-                str(members_group.id + 100),
+                str(registered_group.id),
+                str(registered_group.id),
             ]
         },
     )
     assert_contains(
         response,
-        f"The item does not exist: {members_group.id + 100}",
+        f"The item is not unique: {registered_group.id}",
+        status_code=400,
+    )
+
+
+def test_ordering_view_returns_error_if_posted_item_doesnt_exist(
+    admin_client, admins_group, registered_group
+):
+    response = admin_client.post(
+        ordering_link,
+        {
+            "item": [
+                str(admins_group.id),
+                str(registered_group.id),
+                str(registered_group.id + 100),
+            ]
+        },
+    )
+    assert_contains(
+        response,
+        f"The item does not exist: {registered_group.id + 100}",
         status_code=400,
     )
 
 
 def test_ordering_view_returns_204_response_on_success(
-    admin_client, admins_group, moderators_group, members_group
+    admin_client, admins_group, moderators_group, registered_group
 ):
     response = admin_client.post(
         ordering_link,
@@ -65,7 +71,7 @@ def test_ordering_view_returns_204_response_on_success(
             "item": [
                 str(admins_group.id),
                 str(moderators_group.id),
-                str(members_group.id),
+                str(registered_group.id),
             ]
         },
     )

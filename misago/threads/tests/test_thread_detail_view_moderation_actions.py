@@ -298,13 +298,13 @@ def test_thread_detail_view_hide_thread_moderation_action_hides_thread(
 def test_thread_detail_view_hide_own_thread_moderation_action_hides_thread(
     user_client,
     user,
-    members_group,
+    registered_group,
     user_thread,
     default_category,
     mock_thread_synchronize_categories,
 ):
-    members_group.can_hide_own_threads = CanHideOwnContent.YES
-    members_group.save()
+    registered_group.can_hide_own_threads = CanHideOwnContent.YES
+    registered_group.save()
 
     response = user_client.post(
         reverse(
@@ -679,7 +679,7 @@ def test_thread_detail_view_move_thread_moderation_action_validates_category_mod
     thread_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     default_category,
     sibling_category,
     other_category,
@@ -687,13 +687,13 @@ def test_thread_detail_view_move_thread_moderation_action_validates_category_mod
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
     grant_category_group_permissions(
         other_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
@@ -1522,7 +1522,7 @@ def test_thread_detail_view_merge_thread_moderation_action_validates_other_threa
     thread_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     sibling_category,
     thread,
     mock_thread_synchronize_categories,
@@ -1530,7 +1530,7 @@ def test_thread_detail_view_merge_thread_moderation_action_validates_other_threa
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
@@ -2337,7 +2337,7 @@ def test_thread_detail_view_split_posts_moderation_action_validates_category_bro
 def test_thread_detail_view_split_posts_moderation_action_validates_category_moderator_permission(
     user_client,
     user,
-    members_group,
+    registered_group,
     default_category,
     sibling_category,
     thread,
@@ -2346,7 +2346,7 @@ def test_thread_detail_view_split_posts_moderation_action_validates_category_mod
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
@@ -2920,7 +2920,7 @@ def test_thread_detail_view_move_posts_moderation_action_validates_target_thread
     thread_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     sibling_category,
     thread,
     reply,
@@ -2928,7 +2928,7 @@ def test_thread_detail_view_move_posts_moderation_action_validates_target_thread
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
@@ -3645,10 +3645,10 @@ def test_thread_detail_view_hide_post_moderation_action_hides_post(
 
 
 def test_thread_detail_view_hide_post_moderation_action_hides_own_post(
-    user_client, user, members_group, thread, user_reply
+    user_client, user, registered_group, thread, user_reply
 ):
-    members_group.can_hide_own_replies = CanHideOwnContent.YES
-    members_group.save()
+    registered_group.can_hide_own_replies = CanHideOwnContent.YES
+    registered_group.save()
 
     response = user_client.post(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug}),
@@ -4064,7 +4064,7 @@ def test_thread_detail_view_split_post_moderation_action_validates_category_brow
 def test_thread_detail_view_split_post_moderation_action_validates_category_moderator_permission(
     user_client,
     user,
-    members_group,
+    registered_group,
     default_category,
     sibling_category,
     thread,
@@ -4073,7 +4073,7 @@ def test_thread_detail_view_split_post_moderation_action_validates_category_mode
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
@@ -4712,7 +4712,7 @@ def test_thread_detail_view_move_post_moderation_action_validates_target_thread_
     thread_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     sibling_category,
     thread,
     reply,
@@ -4720,7 +4720,7 @@ def test_thread_detail_view_move_post_moderation_action_validates_target_thread_
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )

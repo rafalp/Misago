@@ -66,12 +66,12 @@ def test_users_quick_search_view_shows_search_result(user_client, other_user):
 
 
 def test_users_quick_search_view_shows_search_result_with_group(
-    user_client, members_group, other_user
+    user_client, registered_group, other_user
 ):
-    members_group.is_page = True
-    members_group.is_hidden = False
-    members_group.color = "#ff0000"
-    members_group.save()
+    registered_group.is_page = True
+    registered_group.is_hidden = False
+    registered_group.color = "#ff0000"
+    registered_group.save()
 
     response = user_client.get(
         reverse("misago:users-quick-search") + f"?query={other_user.username}",
@@ -85,7 +85,7 @@ def test_users_quick_search_view_shows_search_result_with_group(
             "misago:user", kwargs={"user_id": other_user.id, "slug": other_user.slug}
         ),
     )
-    assert_contains(response, members_group.name)
+    assert_contains(response, registered_group.name)
     assert_not_contains(response, "No users found")
 
 

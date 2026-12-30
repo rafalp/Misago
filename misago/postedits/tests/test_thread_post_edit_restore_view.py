@@ -167,10 +167,10 @@ def test_thread_post_edit_restore_view_returns_error_404_if_thread_doesnt_exist(
 
 
 def test_thread_post_edit_restore_view_returns_error_404_if_user_cant_see_thread_category(
-    thread_reply_factory, user_client, members_group, user, thread
+    thread_reply_factory, user_client, registered_group, user, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     ).delete()
 
@@ -192,10 +192,10 @@ def test_thread_post_edit_restore_view_returns_error_404_if_user_cant_see_thread
 
 
 def test_thread_post_edit_restore_view_returns_error_404_if_user_cant_browse_thread_category(
-    thread_reply_factory, user_client, members_group, user, thread
+    thread_reply_factory, user_client, registered_group, user, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     ).delete()
 
@@ -316,10 +316,10 @@ def test_thread_post_edit_restore_view_returns_error_403_if_user_cant_see_thread
 
 
 def test_thread_post_edit_restore_view_returns_error_403_if_user_cant_see_other_users_post_edits_history(
-    thread_reply_factory, user_client, members_group, user, thread
+    thread_reply_factory, user_client, registered_group, user, thread
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(thread)
     post_edit = create_post_edit(post=post, user=user)
@@ -341,10 +341,10 @@ def test_thread_post_edit_restore_view_returns_error_403_if_user_cant_see_other_
 
 
 def test_thread_post_edit_restore_view_returns_error_403_if_user_can_see_other_users_post_edits_count_only(
-    thread_reply_factory, user_client, members_group, user, thread
+    thread_reply_factory, user_client, registered_group, user, thread
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(thread)
     post_edit = create_post_edit(post=post, user=user)

@@ -75,10 +75,10 @@ def test_private_thread_event_unhide_view_returns_404_error_for_user(
 
 
 def test_private_thread_event_unhide_view_checks_private_threads_permission(
-    user_client, members_group, user_private_thread, hidden_user_private_thread_event
+    user_client, registered_group, user_private_thread, hidden_user_private_thread_event
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.post(
         reverse(
@@ -327,10 +327,10 @@ def test_private_thread_event_unhide_view_returns_404_error_for_user_in_htmx(
 
 
 def test_private_thread_event_unhide_view_checks_private_threads_permission_in_htmx(
-    user_client, members_group, user_private_thread, hidden_user_private_thread_event
+    user_client, registered_group, user_private_thread, hidden_user_private_thread_event
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.post(
         reverse(

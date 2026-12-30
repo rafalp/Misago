@@ -13,10 +13,10 @@ def test_check_see_user_profile_permission_passes_if_user_has_permission(
 
 
 def test_check_see_user_profile_permission_fails_if_user_has_no_permission(
-    user_permissions_factory, user, other_user, members_group
+    user_permissions_factory, user, other_user, registered_group
 ):
-    members_group.can_see_user_profiles = PermissionValue.NO
-    members_group.save()
+    registered_group.can_see_user_profiles = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -25,10 +25,10 @@ def test_check_see_user_profile_permission_fails_if_user_has_no_permission(
 
 
 def test_check_see_user_profile_permission_passes_user_without_permission_for_their_own_profile(
-    user_permissions_factory, user, members_group
+    user_permissions_factory, user, registered_group
 ):
-    members_group.can_see_user_profiles = PermissionValue.NO
-    members_group.save()
+    registered_group.can_see_user_profiles = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -64,10 +64,14 @@ def test_check_see_user_profile_permission_fails_if_anonymous_user_has_no_permis
 )
 @pytest.mark.parametrize("is_hiding_presence", (True, False))
 def test_can_see_user_status_returns_true_if_user_views_their_own_status(
-    user_permissions_factory, user, members_group, permission_value, is_hiding_presence
+    user_permissions_factory,
+    user,
+    registered_group,
+    permission_value,
+    is_hiding_presence,
 ):
-    members_group.can_see_user_statuses = permission_value
-    members_group.save()
+    registered_group.can_see_user_statuses = permission_value
+    registered_group.save()
 
     user.is_hiding_presence = is_hiding_presence
     user.save()
@@ -84,10 +88,10 @@ def test_can_see_user_status_returns_true_if_user_views_other_user_status(
 
 
 def test_can_see_user_status_returns_true_if_user_views_other_user_hidden_status_with_permission(
-    user_permissions_factory, user, other_user, members_group
+    user_permissions_factory, user, other_user, registered_group
 ):
-    members_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
-    members_group.save()
+    registered_group.can_see_user_statuses = CanSeeUserStatuses.ALWAYS
+    registered_group.save()
 
     other_user.is_hiding_presence = True
     other_user.save()

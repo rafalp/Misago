@@ -41,10 +41,10 @@ def test_private_thread_edit_view_displays_login_required_page_to_anonymous_user
 
 
 def test_private_thread_edit_view_shows_error_403_to_users_without_private_threads_permission(
-    user_client, members_group, user_private_thread
+    user_client, registered_group, user_private_thread
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -74,10 +74,10 @@ def test_private_thread_edit_view_shows_error_404_to_users_who_cant_see_thread(
 
 
 def test_private_thread_edit_view_shows_error_403_to_users_who_cant_edit_threads(
-    user_client, members_group, user_private_thread
+    user_client, registered_group, user_private_thread
 ):
-    members_group.can_edit_own_threads = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_threads = CanEditOwnContent.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -627,10 +627,10 @@ def test_private_thread_edit_view_hides_attachments_form_if_uploads_are_disabled
 
 
 def test_private_thread_edit_view_hides_attachments_form_if_user_has_no_group_permission(
-    members_group, user_client, user_private_thread
+    registered_group, user_client, user_private_thread
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -1134,10 +1134,10 @@ def test_private_thread_edit_view_displays_associated_attachment_if_uploads_are_
 
 
 def test_private_thread_edit_view_displays_associated_attachment_for_user_without_upload_permission(
-    members_group, user_client, user_private_thread, text_attachment
+    registered_group, user_client, user_private_thread, text_attachment
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     text_attachment.associate_with_post(user_private_thread.first_post)
     text_attachment.save()
@@ -1258,10 +1258,10 @@ def test_private_thread_edit_view_adds_existing_attachment_to_deleted_list_if_up
 
 
 def test_private_thread_edit_view_adds_existing_attachment_to_deleted_list_for_user_without_upload_permission(
-    members_group, user_client, user_private_thread, text_attachment
+    registered_group, user_client, user_private_thread, text_attachment
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     text_attachment.associate_with_post(user_private_thread.first_post)
     text_attachment.save()
@@ -1405,10 +1405,10 @@ def test_private_thread_edit_view_deletes_existing_attachment_on_submit_if_uploa
 
 
 def test_private_thread_edit_view_deletes_existing_attachment_on_submit_for_user_without_upload_permission(
-    members_group, user_client, user_private_thread, text_attachment
+    registered_group, user_client, user_private_thread, text_attachment
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     text_attachment.associate_with_post(user_private_thread.first_post)
     text_attachment.save()

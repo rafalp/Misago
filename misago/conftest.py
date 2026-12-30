@@ -203,9 +203,9 @@ def other_admin(db, user_password):
 
 
 @pytest.fixture
-def secondary_admin(db, user_password, admins_group, members_group):
+def secondary_admin(db, user_password, admins_group, registered_group):
     user = create_test_user("Second_Admin", "secondary@example.com", user_password)
-    user.set_groups(members_group, [admins_group])
+    user.set_groups(registered_group, [admins_group])
     user.save()
     return user
 
@@ -246,7 +246,7 @@ def moderators_group(db):
 
 
 @pytest.fixture
-def members_group(db):
+def registered_group(db):
     return Group.objects.get(id=DefaultGroupId.REGISTERED)
 
 
