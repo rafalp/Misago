@@ -73,11 +73,11 @@
             <div>
               {% if poster_group.is_page %}
                 <a href="todo" class="post-feed-item-post-side-bit-title">
-                  {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
+                  {{ poster.title|default:poster_group.translated_user_title|default:poster_group.name }}
                 </a>
               {% else %}
                 <span class="post-feed-item-post-side-bit-title">
-                  {{ poster.title|default:poster_group.user_title|default:poster_group.name }}
+                  {{ poster.title|default:poster_group.translated_user_title|default:poster_group.name }}
                 </span>
               {% endif %}
             </div>

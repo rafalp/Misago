@@ -31,8 +31,9 @@ def _get_profile_header_action(request: HttpRequest, user: "User") -> dict:
         meta.append(
             TextMetadata(
                 id="user-title",
-                text=user.title or group.user_title or group.name,
+                text=user.title or group.translated_user_title() or group.name,
                 icon=group.icon or "tabler/users.svg",
+                url=group.get_absolute_url(),
                 attrs={"style": f"--color: {group.color};"} if group.color else None,
             )
         )

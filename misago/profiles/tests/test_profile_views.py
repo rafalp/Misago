@@ -647,3 +647,21 @@ def test_profile_view_shows_user_followers_stat(client, user, link_name):
     assert_not_contains(response, "meta-item-user-posts")
     assert_not_contains(response, "meta-item-user-following")
     assert_contains(response, "meta-item-user-followers")
+
+
+@pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
+def test_profile_view_returns_response_to_owner(user_client, user, link_name):
+    response = user_client.get(
+        reverse(link_name, kwargs={"user_id": user.id, "slug": user.slug})
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("link_name", USER_PROFILE_PAGES)
+def test_profile_view_returns_response_to_other_user(
+    user_client, other_user, link_name
+):
+    response = user_client.get(
+        reverse(link_name, kwargs={"user_id": other_user.id, "slug": other_user.slug})
+    )
+    assert response.status_code == 200
