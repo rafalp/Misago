@@ -164,7 +164,7 @@ class Command(BaseCommand):
         cache_versions = get_cache_versions()
         settings = DynamicSettings(cache_versions)
         default_rank = Rank.objects.get_default()
-        members_group = Group.objects.get(id=DefaultGroupId.MEMBERS)
+        registered_group = Group.objects.get(id=DefaultGroupId.REGISTERED)
 
         moderator = User.objects.create_user(
             "Moderator",
@@ -182,7 +182,7 @@ class Command(BaseCommand):
             "User",
             "user@example.com",
             "password",
-            group=members_group,
+            group=registered_group,
             rank=default_rank,
         )
 
@@ -193,7 +193,7 @@ class Command(BaseCommand):
             "OtherUser",
             "other@example.com",
             "password",
-            group=members_group,
+            group=registered_group,
             rank=default_rank,
         )
 
@@ -204,7 +204,7 @@ class Command(BaseCommand):
             "Banned",
             "banned@example.com",
             "password",
-            group=members_group,
+            group=registered_group,
             rank=default_rank,
         )
 

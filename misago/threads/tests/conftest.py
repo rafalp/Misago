@@ -20,11 +20,11 @@ def notify_on_new_thread_reply_mock(mocker):
 
 
 @pytest.fixture
-def child_category(default_category, guests_group, members_group, moderators_group):
+def child_category(default_category, guests_group, registered_group, moderators_group):
     child_category = Category(name="Child Category", slug="child-category")
     child_category.insert_at(default_category, position="last-child", save=True)
 
-    for group in (guests_group, members_group, moderators_group):
+    for group in (guests_group, registered_group, moderators_group):
         grant_category_group_permissions(
             child_category,
             group,

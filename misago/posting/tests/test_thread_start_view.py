@@ -553,10 +553,10 @@ def test_thread_start_view_hides_attachments_form_if_uploads_are_disabled(
 
 
 def test_thread_start_view_hides_attachments_form_if_user_has_no_group_permission(
-    members_group, user_client, default_category
+    registered_group, user_client, default_category
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -570,11 +570,11 @@ def test_thread_start_view_hides_attachments_form_if_user_has_no_group_permissio
 
 
 def test_thread_start_view_hides_attachments_form_if_user_has_no_category_permission(
-    members_group, user_client, default_category
+    registered_group, user_client, default_category
 ):
     CategoryGroupPermission.objects.filter(
         category=default_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -971,10 +971,10 @@ def test_thread_start_view_displays_poll_form(user_client, default_category):
 
 
 def test_thread_start_view_hides_poll_form_for_user_without_permission(
-    user_client, members_group, default_category
+    user_client, registered_group, default_category
 ):
-    members_group.can_start_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_start_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -1091,10 +1091,10 @@ def test_thread_start_view_starts_thread_with_poll(user_client, user, default_ca
 
 
 def test_thread_start_view_starts_thread_with_poll_form_disabled(
-    user_client, members_group, default_category
+    user_client, registered_group, default_category
 ):
-    members_group.can_start_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_start_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.post(
         reverse(

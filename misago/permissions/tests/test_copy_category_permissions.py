@@ -5,10 +5,10 @@ from ..models import CategoryGroupPermission
 
 
 def test_copy_category_permissions_copies_category_permission(
-    members_group, sibling_category, other_category
+    registered_group, sibling_category, other_category
 ):
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=sibling_category,
         permission="test",
     )
@@ -16,17 +16,17 @@ def test_copy_category_permissions_copies_category_permission(
     copy_category_permissions(sibling_category, other_category)
 
     CategoryGroupPermission.objects.get(
-        group=members_group,
+        group=registered_group,
         category=other_category,
         permission="test",
     )
 
 
 def test_copy_category_permissions_deletes_previous_category_permission(
-    members_group, sibling_category, other_category
+    registered_group, sibling_category, other_category
 ):
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=other_category,
         permission="deleted",
     )
@@ -35,7 +35,7 @@ def test_copy_category_permissions_deletes_previous_category_permission(
 
     with pytest.raises(CategoryGroupPermission.DoesNotExist):
         CategoryGroupPermission.objects.get(
-            group=members_group,
+            group=registered_group,
             category=other_category,
             permission="deleted",
         )

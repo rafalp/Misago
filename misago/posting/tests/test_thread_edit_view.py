@@ -88,10 +88,10 @@ def test_thread_edit_view_shows_error_404_to_users_who_cant_see_thread(
 
 
 def test_thread_edit_view_shows_error_403_to_users_who_cant_edit_threads(
-    user_client, members_group, user_thread
+    user_client, registered_group, user_thread
 ):
-    members_group.can_edit_own_threads = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_threads = CanEditOwnContent.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -601,10 +601,10 @@ def test_thread_edit_view_hides_attachments_form_if_uploads_are_disabled(
 
 
 def test_thread_edit_view_hides_attachments_form_if_user_has_no_group_permission(
-    members_group, user_client, user_thread
+    registered_group, user_client, user_thread
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -621,11 +621,11 @@ def test_thread_edit_view_hides_attachments_form_if_user_has_no_group_permission
 
 
 def test_thread_edit_view_hides_attachments_form_if_user_has_no_category_permission(
-    members_group, user_client, user_thread
+    registered_group, user_client, user_thread
 ):
     CategoryGroupPermission.objects.filter(
         category=user_thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -1130,10 +1130,10 @@ def test_thread_edit_view_displays_associated_attachment_if_uploads_are_disabled
 
 
 def test_thread_edit_view_displays_associated_attachment_for_user_without_upload_permission(
-    members_group, user_client, user_thread, text_attachment
+    registered_group, user_client, user_thread, text_attachment
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     text_attachment.associate_with_post(user_thread.first_post)
     text_attachment.save()
@@ -1165,11 +1165,11 @@ def test_thread_edit_view_displays_associated_attachment_for_user_without_upload
 
 
 def test_thread_edit_view_displays_associated_attachment_for_user_without_category_permission(
-    members_group, user_client, user_thread, text_attachment
+    registered_group, user_client, user_thread, text_attachment
 ):
     CategoryGroupPermission.objects.filter(
         category=user_thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -1292,10 +1292,10 @@ def test_thread_edit_view_adds_existing_attachment_to_deleted_list_if_uploads_ar
 
 
 def test_thread_edit_view_adds_existing_attachment_to_deleted_list_for_user_without_upload_permission(
-    members_group, user_client, user_thread, text_attachment
+    registered_group, user_client, user_thread, text_attachment
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     text_attachment.associate_with_post(user_thread.first_post)
     text_attachment.save()
@@ -1433,10 +1433,10 @@ def test_thread_edit_view_deletes_existing_attachment_on_submit_if_uploads_are_d
 
 
 def test_thread_edit_view_deletes_existing_attachment_on_submit_for_user_without_upload_permission(
-    members_group, user_client, user_thread, text_attachment
+    registered_group, user_client, user_thread, text_attachment
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     text_attachment.associate_with_post(user_thread.first_post)
     text_attachment.save()
@@ -1472,11 +1472,11 @@ def test_thread_edit_view_deletes_existing_attachment_on_submit_for_user_without
 
 
 def test_thread_edit_view_deletes_existing_attachment_on_submit_for_user_without_category_permission(
-    members_group, user_client, user_thread, text_attachment
+    registered_group, user_client, user_thread, text_attachment
 ):
     CategoryGroupPermission.objects.filter(
         category=user_thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 

@@ -148,9 +148,9 @@ def test_search_by_email_content_excludes_users_with_different_email(
 
 
 def test_search_finds_user_with_main_group(
-    admin_client, users_admin_link, other_user, members_group
+    admin_client, users_admin_link, other_user, registered_group
 ):
-    response = admin_client.get(f"{users_admin_link}&main_group={members_group.id}")
+    response = admin_client.get(f"{users_admin_link}&main_group={registered_group.id}")
     assert_contains(response, other_user.username)
 
 
@@ -162,9 +162,9 @@ def test_staff_users_search_excludes_user_without_main_group(
 
 
 def test_search_finds_user_with_group(
-    admin_client, users_admin_link, other_user, moderators_group, members_group
+    admin_client, users_admin_link, other_user, moderators_group, registered_group
 ):
-    other_user.set_groups(members_group, [moderators_group])
+    other_user.set_groups(registered_group, [moderators_group])
     other_user.save()
 
     response = admin_client.get(f"{users_admin_link}&group={moderators_group.id}")

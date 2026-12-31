@@ -31,10 +31,10 @@ def test_check_start_thread_poll_permission_fails_if_user_is_anonymous(
 
 
 def test_check_start_thread_poll_permission_fails_if_user_has_no_permission(
-    user, members_group, user_permissions_factory, default_category, user_thread
+    user, registered_group, user_permissions_factory, default_category, user_thread
 ):
-    members_group.can_start_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_start_polls = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -43,10 +43,10 @@ def test_check_start_thread_poll_permission_fails_if_user_has_no_permission(
 
 
 def test_check_start_thread_poll_permission_fails_if_user_has_never_permission(
-    user, members_group, user_permissions_factory, default_category, user_thread
+    user, registered_group, user_permissions_factory, default_category, user_thread
 ):
-    members_group.can_start_polls = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_start_polls = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -163,13 +163,13 @@ def test_check_edit_thread_poll_permission_passes_if_user_has_permission(
 def test_check_edit_thread_poll_permission_fails_if_user_has_no_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_edit_own_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_edit_own_polls = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -182,13 +182,13 @@ def test_check_edit_thread_poll_permission_fails_if_user_has_no_permission(
 def test_check_edit_thread_poll_permission_fails_if_user_has_never_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_edit_own_polls = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_edit_own_polls = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -200,13 +200,13 @@ def test_check_edit_thread_poll_permission_fails_if_user_has_never_permission(
 
 def test_check_edit_thread_poll_permission_passes_category_moderator(
     category_moderator_permissions,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_edit_own_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_edit_own_polls = PermissionValue.NO
+    registered_group.save()
 
     check_edit_thread_poll_permission(
         category_moderator_permissions, default_category, user_thread, user_poll
@@ -387,7 +387,7 @@ def test_check_edit_thread_poll_permission_passes_for_global_moderator_if_poll_i
 def test_check_edit_thread_poll_permission_fails_if_poll_edit_time_has_expired(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     poll_factory,
@@ -395,8 +395,8 @@ def test_check_edit_thread_poll_permission_fails_if_poll_edit_time_has_expired(
 ):
     poll = poll_factory(user_thread, starter=user, started_at=day_seconds * -2)
 
-    members_group.own_polls_edit_time_limit = 60 * 24
-    members_group.save()
+    registered_group.own_polls_edit_time_limit = 60 * 24
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -409,7 +409,7 @@ def test_check_edit_thread_poll_permission_fails_if_poll_edit_time_has_expired(
 def test_check_edit_thread_poll_permission_passes_for_category_moderator_if_poll_edit_time_has_expired(
     category_moderator,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     poll_factory,
@@ -419,8 +419,8 @@ def test_check_edit_thread_poll_permission_passes_for_category_moderator_if_poll
         user_thread, starter=category_moderator, started_at=day_seconds * -2
     )
 
-    members_group.own_polls_edit_time_limit = 60 * 24
-    members_group.save()
+    registered_group.own_polls_edit_time_limit = 60 * 24
+    registered_group.save()
 
     permissions = user_permissions_factory(category_moderator)
 
@@ -449,13 +449,13 @@ def test_check_edit_thread_poll_permission_passes_for_global_moderator_if_poll_e
 def test_check_close_thread_poll_permission_passes_if_user_has_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -467,13 +467,13 @@ def test_check_close_thread_poll_permission_passes_if_user_has_permission(
 def test_check_close_thread_poll_permission_fails_if_user_has_no_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_close_own_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -486,13 +486,13 @@ def test_check_close_thread_poll_permission_fails_if_user_has_no_permission(
 def test_check_close_thread_poll_permission_fails_if_user_has_never_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_close_own_polls = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -505,13 +505,13 @@ def test_check_close_thread_poll_permission_fails_if_user_has_never_permission(
 def test_check_close_thread_poll_permission_passes_category_moderator(
     category_moderator,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
 ):
-    members_group.can_close_own_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(category_moderator)
 
@@ -558,13 +558,13 @@ def test_check_close_thread_poll_permission_fails_if_user_is_anonymous(
 def test_check_close_thread_poll_permission_fails_if_user_is_not_thread_starter(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     other_user_thread,
     poll_factory,
 ):
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.save()
 
     poll = poll_factory(other_user_thread, starter=user)
     permissions = user_permissions_factory(user)
@@ -579,13 +579,13 @@ def test_check_close_thread_poll_permission_fails_if_user_is_not_poll_starter(
     user,
     other_user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     poll_factory,
 ):
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.save()
 
     poll = poll_factory(user_thread, starter=other_user)
     permissions = user_permissions_factory(user)
@@ -599,7 +599,7 @@ def test_check_close_thread_poll_permission_fails_if_user_is_not_poll_starter(
 def test_check_close_thread_poll_permission_fails_if_thread_is_locked(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
@@ -607,8 +607,8 @@ def test_check_close_thread_poll_permission_fails_if_thread_is_locked(
     user_thread.is_locked = True
     user_thread.save()
 
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -621,7 +621,7 @@ def test_check_close_thread_poll_permission_fails_if_thread_is_locked(
 def test_check_close_thread_poll_permission_passes_for_category_moderator_if_thread_is_locked(
     category_moderator,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     user_poll,
@@ -629,8 +629,8 @@ def test_check_close_thread_poll_permission_passes_for_category_moderator_if_thr
     user_thread.is_locked = True
     user_thread.save()
 
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.save()
 
     permissions = user_permissions_factory(category_moderator)
 
@@ -663,7 +663,7 @@ def test_check_close_thread_poll_permission_passes_for_global_moderator_if_threa
 def test_check_close_thread_poll_permission_fails_if_poll_close_time_has_expired(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     poll_factory,
@@ -671,9 +671,9 @@ def test_check_close_thread_poll_permission_fails_if_poll_close_time_has_expired
 ):
     poll = poll_factory(user_thread, starter=user, started_at=day_seconds * -2)
 
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.own_polls_close_time_limit = 60 * 24
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.own_polls_close_time_limit = 60 * 24
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -686,7 +686,7 @@ def test_check_close_thread_poll_permission_fails_if_poll_close_time_has_expired
 def test_check_close_thread_poll_permission_passes_for_category_moderator_if_poll_close_time_has_expired(
     category_moderator,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     user_thread,
     poll_factory,
@@ -696,9 +696,9 @@ def test_check_close_thread_poll_permission_passes_for_category_moderator_if_pol
         user_thread, starter=category_moderator, started_at=day_seconds * -2
     )
 
-    members_group.can_close_own_polls = PermissionValue.YES
-    members_group.own_polls_close_time_limit = 60 * 24
-    members_group.save()
+    registered_group.can_close_own_polls = PermissionValue.YES
+    registered_group.own_polls_close_time_limit = 60 * 24
+    registered_group.save()
 
     permissions = user_permissions_factory(category_moderator)
 
@@ -865,13 +865,13 @@ def test_check_vote_in_thread_poll_permission_fails_if_user_is_anonymous(
 def test_check_vote_in_thread_poll_permission_fails_if_user_has_no_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     thread,
     poll,
 ):
-    members_group.can_vote_in_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -884,13 +884,13 @@ def test_check_vote_in_thread_poll_permission_fails_if_user_has_no_permission(
 def test_check_vote_in_thread_poll_permission_fails_if_user_has_never_permission(
     user,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     thread,
     poll,
 ):
-    members_group.can_vote_in_polls = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -903,13 +903,13 @@ def test_check_vote_in_thread_poll_permission_fails_if_user_has_never_permission
 def test_check_vote_in_thread_poll_permission_fails_if_category_moderator_has_no_permission(
     category_moderator,
     user_permissions_factory,
-    members_group,
+    registered_group,
     default_category,
     thread,
     poll,
 ):
-    members_group.can_vote_in_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(category_moderator)
 

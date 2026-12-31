@@ -794,7 +794,7 @@ def test_thread_list_view_move_moderation_action_validates_category_moderator_pe
     thread_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     default_category,
     sibling_category,
     other_category,
@@ -802,13 +802,13 @@ def test_thread_list_view_move_moderation_action_validates_category_moderator_pe
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
     grant_category_group_permissions(
         other_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )
@@ -1320,7 +1320,7 @@ def test_thread_list_view_merge_moderation_action_validates_category_browse_perm
 def test_thread_list_view_merge_moderation_action_validates_category_moderator_permission(
     user_client,
     user,
-    members_group,
+    registered_group,
     default_category,
     sibling_category,
     thread,
@@ -1330,7 +1330,7 @@ def test_thread_list_view_merge_moderation_action_validates_category_moderator_p
 ):
     grant_category_group_permissions(
         sibling_category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
     )

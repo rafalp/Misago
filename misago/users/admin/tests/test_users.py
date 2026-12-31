@@ -28,7 +28,7 @@ def test_new_user_form_renders(admin_client):
     assert response.status_code == 200
 
 
-def test_new_user_can_be_created(admin_client, members_group):
+def test_new_user_can_be_created(admin_client, registered_group):
     default_rank = Rank.objects.get_default()
     authenticated_role = Role.objects.get(special_role="authenticated")
 
@@ -36,7 +36,7 @@ def test_new_user_can_be_created(admin_client, members_group):
         reverse("misago:admin:users:new"),
         data={
             "username": "User",
-            "group": str(members_group.id),
+            "group": str(registered_group.id),
             "rank": str(default_rank.pk),
             "roles": str(authenticated_role.pk),
             "email": "user@example.com",
@@ -46,8 +46,8 @@ def test_new_user_can_be_created(admin_client, members_group):
 
     user = User.objects.get_by_email("user@example.com")
     assert user.username == "User"
-    assert user.group == members_group
-    assert user.groups_ids == [members_group.id]
+    assert user.group == registered_group
+    assert user.groups_ids == [registered_group.id]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
     assert user.rank == default_rank
     assert authenticated_role in user.roles.all()
@@ -56,7 +56,7 @@ def test_new_user_can_be_created(admin_client, members_group):
 
 
 def test_new_user_can_be_created_with_whitespace_around_password(
-    admin_client, members_group
+    admin_client, registered_group
 ):
     default_rank = Rank.objects.get_default()
     authenticated_role = Role.objects.get(special_role="authenticated")
@@ -65,7 +65,7 @@ def test_new_user_can_be_created_with_whitespace_around_password(
         reverse("misago:admin:users:new"),
         data={
             "username": "User",
-            "group": str(members_group.id),
+            "group": str(registered_group.id),
             "rank": str(default_rank.pk),
             "roles": str(authenticated_role.pk),
             "email": "user@example.com",
@@ -78,7 +78,7 @@ def test_new_user_can_be_created_with_whitespace_around_password(
 
 
 def test_new_user_can_be_created_with_secondary_groups(
-    admin_client, moderators_group, members_group, guests_group
+    admin_client, moderators_group, registered_group, guests_group
 ):
     default_rank = Rank.objects.get_default()
     authenticated_role = Role.objects.get(special_role="authenticated")
@@ -87,7 +87,7 @@ def test_new_user_can_be_created_with_secondary_groups(
         reverse("misago:admin:users:new"),
         data={
             "username": "User",
-            "group": str(members_group.id),
+            "group": str(registered_group.id),
             "secondary_groups": [str(moderators_group.id), str(guests_group.id)],
             "rank": str(default_rank.pk),
             "roles": str(authenticated_role.pk),
@@ -98,8 +98,12 @@ def test_new_user_can_be_created_with_secondary_groups(
 
     user = User.objects.get_by_email("user@example.com")
     assert user.username == "User"
-    assert user.group == members_group
-    assert user.groups_ids == [moderators_group.id, members_group.id, guests_group.id]
+    assert user.group == registered_group
+    assert user.groups_ids == [
+        moderators_group.id,
+        registered_group.id,
+        guests_group.id,
+    ]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
     assert user.rank == default_rank
     assert authenticated_role in user.roles.all()
@@ -137,7 +141,7 @@ def test_root_admin_can_create_user_with_admin_main_group(
 
 
 def test_root_admin_can_create_user_with_admin_secondary_group(
-    root_admin_client, admins_group, members_group
+    root_admin_client, admins_group, registered_group
 ):
     default_rank = Rank.objects.get_default()
     authenticated_role = Role.objects.get(special_role="authenticated")
@@ -146,7 +150,7 @@ def test_root_admin_can_create_user_with_admin_secondary_group(
         reverse("misago:admin:users:new"),
         data={
             "username": "User",
-            "group": str(members_group.id),
+            "group": str(registered_group.id),
             "secondary_groups": [str(admins_group.id)],
             "rank": str(default_rank.pk),
             "roles": str(authenticated_role.pk),
@@ -157,8 +161,8 @@ def test_root_admin_can_create_user_with_admin_secondary_group(
 
     user = User.objects.get_by_email("user@example.com")
     assert user.username == "User"
-    assert user.group == members_group
-    assert user.groups_ids == [admins_group.id, members_group.id]
+    assert user.group == registered_group
+    assert user.groups_ids == [admins_group.id, registered_group.id]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
     assert user.rank == default_rank
     assert authenticated_role in user.roles.all()
@@ -217,7 +221,7 @@ def test_new_user_creation_fails_because_admin_user_cant_set_admin_group(
 
 
 def test_new_user_creation_fails_because_admin_user_cant_set_secondary_admin_group(
-    admin_client, admins_group, members_group
+    admin_client, admins_group, registered_group
 ):
     default_rank = Rank.objects.get_default()
     authenticated_role = Role.objects.get(special_role="authenticated")
@@ -226,7 +230,7 @@ def test_new_user_creation_fails_because_admin_user_cant_set_secondary_admin_gro
         reverse("misago:admin:users:new"),
         data={
             "username": "User",
-            "group": str(members_group.id),
+            "group": str(registered_group.id),
             "secondary_groups": [str(admins_group.id)],
             "rank": str(default_rank.pk),
             "roles": str(authenticated_role.pk),
@@ -247,7 +251,7 @@ def test_new_user_creation_fails_because_admin_user_cant_set_secondary_admin_gro
 
 
 def test_new_user_creation_fails_because_user_was_not_given_authenticated_role(
-    admin_client, members_group
+    admin_client, registered_group
 ):
     default_rank = Rank.objects.get_default()
     guest_role = Role.objects.get(special_role="anonymous")
@@ -256,7 +260,7 @@ def test_new_user_creation_fails_because_user_was_not_given_authenticated_role(
         reverse("misago:admin:users:new"),
         data={
             "username": "User",
-            "group": str(members_group.id),
+            "group": str(registered_group.id),
             "rank": str(default_rank.pk),
             "roles": str(guest_role.pk),
             "email": "user@example.com",
@@ -663,7 +667,7 @@ def test_root_admin_can_change_other_user_main_group_to_admin(
 
 
 def test_root_admin_can_change_other_user_secondary_group_to_admin(
-    root_admin_client, user, admins_group, members_group
+    root_admin_client, user, admins_group, registered_group
 ):
     form_data = get_default_edit_form_data(user)
     form_data["secondary_groups"] = [str(admins_group.id)]
@@ -673,13 +677,13 @@ def test_root_admin_can_change_other_user_secondary_group_to_admin(
     )
 
     user.refresh_from_db()
-    assert user.group_id == members_group.id
-    assert user.groups_ids == [admins_group.id, members_group.id]
+    assert user.group_id == registered_group.id
+    assert user.groups_ids == [admins_group.id, registered_group.id]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
 def test_admin_cant_change_other_user_main_group_to_admin(
-    admin_client, user, admins_group, members_group
+    admin_client, user, admins_group, registered_group
 ):
     form_data = get_default_edit_form_data(user)
     form_data["group"] = str(admins_group.id)
@@ -696,13 +700,13 @@ def test_admin_cant_change_other_user_main_group_to_admin(
     )
 
     user.refresh_from_db()
-    assert user.group_id == members_group.id
-    assert user.groups_ids == [members_group.id]
+    assert user.group_id == registered_group.id
+    assert user.groups_ids == [registered_group.id]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
 def test_admin_cant_change_other_user_secondary_group_to_admin(
-    admin_client, user, admins_group, members_group
+    admin_client, user, admins_group, registered_group
 ):
     form_data = get_default_edit_form_data(user)
     form_data["secondary_groups"] = [str(admins_group.id)]
@@ -719,29 +723,29 @@ def test_admin_cant_change_other_user_secondary_group_to_admin(
     )
 
     user.refresh_from_db()
-    assert user.group_id == members_group.id
-    assert user.groups_ids == [members_group.id]
+    assert user.group_id == registered_group.id
+    assert user.groups_ids == [registered_group.id]
     assert user.permissions_id == get_permissions_id(user.groups_ids)
 
 
 def test_root_admin_can_change_other_user_main_group_from_admin(
-    root_admin_client, admin, members_group
+    root_admin_client, admin, registered_group
 ):
     form_data = get_default_edit_form_data(admin)
-    form_data["group"] = str(members_group.id)
+    form_data["group"] = str(registered_group.id)
 
     root_admin_client.post(
         reverse("misago:admin:users:edit", kwargs={"pk": admin.pk}), data=form_data
     )
 
     admin.refresh_from_db()
-    assert admin.group_id == members_group.id
-    assert admin.groups_ids == [members_group.id]
+    assert admin.group_id == registered_group.id
+    assert admin.groups_ids == [registered_group.id]
     assert admin.permissions_id == get_permissions_id(admin.groups_ids)
 
 
 def test_root_admin_can_change_other_user_secondary_group_from_admin(
-    root_admin_client, secondary_admin, members_group
+    root_admin_client, secondary_admin, registered_group
 ):
     form_data = get_default_edit_form_data(secondary_admin)
     form_data.pop("secondary_groups")
@@ -752,18 +756,18 @@ def test_root_admin_can_change_other_user_secondary_group_from_admin(
     )
 
     secondary_admin.refresh_from_db()
-    assert secondary_admin.group_id == members_group.id
-    assert secondary_admin.groups_ids == [members_group.id]
+    assert secondary_admin.group_id == registered_group.id
+    assert secondary_admin.groups_ids == [registered_group.id]
     assert secondary_admin.permissions_id == get_permissions_id(
         secondary_admin.groups_ids
     )
 
 
 def test_admin_cant_change_other_user_main_group_from_admin(
-    admin_client, other_admin, admins_group, members_group
+    admin_client, other_admin, admins_group, registered_group
 ):
     form_data = get_default_edit_form_data(other_admin)
-    form_data["group"] = str(members_group.id)
+    form_data["group"] = str(registered_group.id)
 
     response = admin_client.post(
         reverse("misago:admin:users:edit", kwargs={"pk": other_admin.pk}),
@@ -784,7 +788,7 @@ def test_admin_cant_change_other_user_main_group_from_admin(
 
 
 def test_admin_cant_change_other_user_secondary_group_from_admin(
-    admin_client, secondary_admin, admins_group, members_group
+    admin_client, secondary_admin, admins_group, registered_group
 ):
     form_data = get_default_edit_form_data(secondary_admin)
     form_data.pop("secondary_groups")
@@ -802,8 +806,8 @@ def test_admin_cant_change_other_user_secondary_group_from_admin(
     )
 
     secondary_admin.refresh_from_db()
-    assert secondary_admin.group_id == members_group.id
-    assert secondary_admin.groups_ids == [admins_group.id, members_group.id]
+    assert secondary_admin.group_id == registered_group.id
+    assert secondary_admin.groups_ids == [admins_group.id, registered_group.id]
     assert secondary_admin.permissions_id == get_permissions_id(
         secondary_admin.groups_ids
     )
@@ -829,7 +833,7 @@ def test_admin_can_change_other_admin_main_group(
 
 
 def test_admin_can_add_other_admin_secondary_group(
-    admin_client, secondary_admin, admins_group, moderators_group, members_group
+    admin_client, secondary_admin, admins_group, moderators_group, registered_group
 ):
     form_data = get_default_edit_form_data(secondary_admin)
     form_data["secondary_groups"] = [str(admins_group.id), str(moderators_group.id)]
@@ -840,11 +844,11 @@ def test_admin_can_add_other_admin_secondary_group(
     )
 
     secondary_admin.refresh_from_db()
-    assert secondary_admin.group_id == members_group.id
+    assert secondary_admin.group_id == registered_group.id
     assert secondary_admin.groups_ids == [
         admins_group.id,
         moderators_group.id,
-        members_group.id,
+        registered_group.id,
     ]
     assert secondary_admin.permissions_id == get_permissions_id(
         secondary_admin.groups_ids
@@ -852,9 +856,9 @@ def test_admin_can_add_other_admin_secondary_group(
 
 
 def test_admin_can_remove_other_admin_secondary_group(
-    admin_client, secondary_admin, admins_group, moderators_group, members_group
+    admin_client, secondary_admin, admins_group, moderators_group, registered_group
 ):
-    secondary_admin.set_groups(members_group, [admins_group, moderators_group])
+    secondary_admin.set_groups(registered_group, [admins_group, moderators_group])
     secondary_admin.save()
 
     form_data = get_default_edit_form_data(secondary_admin)
@@ -866,8 +870,8 @@ def test_admin_can_remove_other_admin_secondary_group(
     )
 
     secondary_admin.refresh_from_db()
-    assert secondary_admin.group_id == members_group.id
-    assert secondary_admin.groups_ids == [admins_group.id, members_group.id]
+    assert secondary_admin.group_id == registered_group.id
+    assert secondary_admin.groups_ids == [admins_group.id, registered_group.id]
     assert secondary_admin.permissions_id == get_permissions_id(
         secondary_admin.groups_ids
     )

@@ -145,10 +145,10 @@ class SimpleUploadedFileWithForcedSize(SimpleUploadedFile):
 
 
 def test_handle_attachments_upload_validates_attachments_storage(
-    rf, user, members_group, dynamic_settings, cache_versions, teardown_attachments
+    rf, user, registered_group, dynamic_settings, cache_versions, teardown_attachments
 ):
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     request = rf.post("/upload/")
     request.cache_versions = cache_versions
@@ -177,10 +177,10 @@ def test_handle_attachments_upload_validates_attachments_storage(
 
 
 def test_handle_attachments_upload_validates_storage_for_multiple_uploads(
-    rf, user, members_group, dynamic_settings, cache_versions, teardown_attachments
+    rf, user, registered_group, dynamic_settings, cache_versions, teardown_attachments
 ):
-    members_group.unused_attachments_storage_limit = 1
-    members_group.save()
+    registered_group.unused_attachments_storage_limit = 1
+    registered_group.save()
 
     request = rf.post("/upload/")
     request.cache_versions = cache_versions

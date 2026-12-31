@@ -118,9 +118,9 @@ def create_default_groups(apps, schema_editor):
                 can_change_username=PermissionValue.YES,
             ),
             Group(
-                id=DefaultGroupId.MEMBERS,
-                name=pgettext("default user group", "Members"),
-                slug="members",
+                id=DefaultGroupId.REGISTERED,
+                name=pgettext("default user group", "Registered"),
+                slug="registered",
                 is_hidden=True,
                 is_default=True,
                 ordering=2,
@@ -191,11 +191,11 @@ def set_users_default_groups(apps, schema_editor):
     # Set all superusers as root admins
     User.objects.filter(is_superuser=True).update(is_misago_root=True)
 
-    # Put all non-staff users in members group
+    # Put all non-staff users in registered group
     User.objects.filter(is_staff=False).update(
-        group_id=DefaultGroupId.MEMBERS,
-        groups_ids=[DefaultGroupId.MEMBERS],
-        permissions_id=get_permissions_id([DefaultGroupId.MEMBERS.value]),
+        group_id=DefaultGroupId.REGISTERED,
+        groups_ids=[DefaultGroupId.REGISTERED],
+        permissions_id=get_permissions_id([DefaultGroupId.REGISTERED.value]),
     )
 
 

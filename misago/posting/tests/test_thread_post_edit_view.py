@@ -139,12 +139,12 @@ def test_thread_post_edit_view_shows_error_404_if_post_is_not_part_of_thread(
 
 
 def test_thread_post_edit_view_shows_error_403_to_users_who_cant_edit_posts(
-    thread_reply_factory, user_client, user, members_group, thread
+    thread_reply_factory, user_client, user, registered_group, thread
 ):
     post = thread_reply_factory(thread, poster=user)
 
-    members_group.can_edit_own_posts = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_posts = CanEditOwnContent.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -643,12 +643,12 @@ def test_thread_post_edit_view_hides_attachments_form_if_uploads_are_disabled(
 
 
 def test_thread_post_edit_view_hides_attachments_form_if_user_has_no_group_permission(
-    thread_reply_factory, members_group, user_client, user, thread
+    thread_reply_factory, registered_group, user_client, user, thread
 ):
     post = thread_reply_factory(thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -665,13 +665,13 @@ def test_thread_post_edit_view_hides_attachments_form_if_user_has_no_group_permi
 
 
 def test_thread_post_edit_view_hides_attachments_form_if_user_has_no_category_permission(
-    thread_reply_factory, members_group, user_client, user, thread
+    thread_reply_factory, registered_group, user_client, user, thread
 ):
     post = thread_reply_factory(thread, poster=user)
 
     CategoryGroupPermission.objects.filter(
         category=thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -1200,12 +1200,12 @@ def test_thread_post_edit_view_displays_associated_attachment_if_uploads_are_dis
 
 
 def test_thread_post_edit_view_displays_associated_attachment_for_user_without_upload_permission(
-    thread_reply_factory, user_client, user, members_group, thread, text_attachment
+    thread_reply_factory, user_client, user, registered_group, thread, text_attachment
 ):
     post = thread_reply_factory(thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     text_attachment.associate_with_post(post)
     text_attachment.save()
@@ -1237,13 +1237,13 @@ def test_thread_post_edit_view_displays_associated_attachment_for_user_without_u
 
 
 def test_thread_post_edit_view_displays_associated_attachment_for_user_without_category_permission(
-    thread_reply_factory, user_client, user, members_group, thread, text_attachment
+    thread_reply_factory, user_client, user, registered_group, thread, text_attachment
 ):
     post = thread_reply_factory(thread, poster=user)
 
     CategoryGroupPermission.objects.filter(
         category=thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -1368,12 +1368,12 @@ def test_thread_post_edit_view_adds_existing_attachment_to_deleted_list_if_uploa
 
 
 def test_thread_post_edit_view_adds_existing_attachment_to_deleted_list_for_user_without_upload_permission(
-    thread_reply_factory, user_client, user, members_group, thread, text_attachment
+    thread_reply_factory, user_client, user, registered_group, thread, text_attachment
 ):
     post = thread_reply_factory(thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     text_attachment.associate_with_post(post)
     text_attachment.save()
@@ -1417,13 +1417,13 @@ def test_thread_post_edit_view_adds_existing_attachment_to_deleted_list_for_user
 
 
 def test_thread_post_edit_view_adds_existing_attachment_to_deleted_list_for_user_without_category_permission(
-    thread_reply_factory, user_client, user, members_group, thread, text_attachment
+    thread_reply_factory, user_client, user, registered_group, thread, text_attachment
 ):
     post = thread_reply_factory(thread, poster=user)
 
     CategoryGroupPermission.objects.filter(
         category=thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 
@@ -1572,12 +1572,12 @@ def test_thread_post_edit_view_deletes_existing_attachment_on_submit_if_uploads_
 
 
 def test_thread_post_edit_view_deletes_existing_attachment_on_submit_for_user_without_upload_permission(
-    thread_reply_factory, user_client, user, members_group, thread, text_attachment
+    thread_reply_factory, user_client, user, registered_group, thread, text_attachment
 ):
     post = thread_reply_factory(thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     text_attachment.associate_with_post(post)
     text_attachment.save()
@@ -1616,13 +1616,13 @@ def test_thread_post_edit_view_deletes_existing_attachment_on_submit_for_user_wi
 
 
 def test_thread_post_edit_view_deletes_existing_attachment_on_submit_for_user_without_category_permission(
-    thread_reply_factory, user_client, user, members_group, thread, text_attachment
+    thread_reply_factory, user_client, user, registered_group, thread, text_attachment
 ):
     post = thread_reply_factory(thread, poster=user)
 
     CategoryGroupPermission.objects.filter(
         category=thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 

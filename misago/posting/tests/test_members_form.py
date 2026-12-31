@@ -13,10 +13,10 @@ def test_members_form_sets_request(rf, user, cache_versions, dynamic_settings):
 
 
 def test_members_form_sets_field_max_choices(
-    rf, user, members_group, cache_versions, dynamic_settings
+    rf, user, registered_group, cache_versions, dynamic_settings
 ):
-    members_group.private_thread_members_limit = 12
-    members_group.save()
+    registered_group.private_thread_members_limit = 12
+    registered_group.save()
 
     request = rf.get("/")
     request.settings = dynamic_settings
@@ -24,22 +24,23 @@ def test_members_form_sets_field_max_choices(
 
     form = MembersForm(request=request)
     assert (
-        form.fields["users"].max_choices == members_group.private_thread_members_limit
+        form.fields["users"].max_choices
+        == registered_group.private_thread_members_limit
     )
 
 
 def test_members_form_validates_max_choices(
     rf,
     user,
-    members_group,
+    registered_group,
     cache_versions,
     dynamic_settings,
     admin,
     moderator,
     other_user,
 ):
-    members_group.private_thread_members_limit = 2
-    members_group.save()
+    registered_group.private_thread_members_limit = 2
+    registered_group.save()
 
     request = rf.post(
         "/", {"users": f"{admin.username}, {moderator.username}, {other_user.username}"}

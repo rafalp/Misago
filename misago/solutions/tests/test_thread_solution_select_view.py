@@ -180,7 +180,7 @@ def test_thread_solution_select_view_returns_error_403_if_user_has_no_select_sol
 def test_thread_solution_select_view_returns_error_403_if_user_has_no_change_solution_permission(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     user,
     other_user,
     default_category,
@@ -189,8 +189,8 @@ def test_thread_solution_select_view_returns_error_403_if_user_has_no_change_sol
     default_category.enable_solutions = True
     default_category.save()
 
-    members_group.can_change_own_thread_solutions = PermissionValue.NO
-    members_group.save()
+    registered_group.can_change_own_thread_solutions = PermissionValue.NO
+    registered_group.save()
 
     old_solution = thread_reply_factory(user_thread, poster=other_user)
     select_thread_solution(user_thread, old_solution, user)

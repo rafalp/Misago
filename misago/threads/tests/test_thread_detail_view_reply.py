@@ -105,10 +105,10 @@ def test_thread_detail_view_shows_reply_button_to_user_with_permission(
 
 
 def test_thread_detail_view_doesnt_show_reply_button_to_user_without_permission(
-    user_client, members_group, thread
+    user_client, registered_group, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.REPLY,
     ).delete()
 
@@ -138,10 +138,10 @@ def test_thread_detail_view_shows_quick_reply_to_user_with_permission(
 
 
 def test_thread_detail_view_doesnt_show_quick_reply_to_user_without_permission(
-    user_client, members_group, thread
+    user_client, registered_group, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.REPLY,
     ).delete()
 
@@ -195,7 +195,7 @@ def test_thread_detail_view_shows_reply_button_to_category_moderator_with_permis
 
 
 def test_thread_detail_view_doesnt_show_reply_button_to_category_moderator_without_permission(
-    user_client, members_group, user, thread
+    user_client, registered_group, user, thread
 ):
     Moderator.objects.create(
         user=user,
@@ -203,7 +203,7 @@ def test_thread_detail_view_doesnt_show_reply_button_to_category_moderator_witho
         categories=[thread.category_id],
     )
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.REPLY,
     ).delete()
 
@@ -238,7 +238,7 @@ def test_thread_detail_view_shows_quick_reply_to_category_moderator_with_permiss
 
 
 def test_thread_detail_view_doesnt_show_quick_reply_to_category_moderator_without_permission(
-    user_client, members_group, user, thread
+    user_client, registered_group, user, thread
 ):
     Moderator.objects.create(
         user=user,
@@ -247,7 +247,7 @@ def test_thread_detail_view_doesnt_show_quick_reply_to_category_moderator_withou
     )
 
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.REPLY,
     ).delete()
 

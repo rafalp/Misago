@@ -31,10 +31,10 @@ def test_validate_new_private_thread_member_fails_for_banned_user(
 
 
 def test_validate_new_private_thread_member_fails_for_user_without_private_threads_permission(
-    user, other_user, members_group, cache_versions
+    user, other_user, registered_group, cache_versions
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     with pytest.raises(ValidationError) as exc_info:
         validate_new_private_thread_member(

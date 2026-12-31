@@ -36,10 +36,10 @@ def test_check_access_category_permission_passes_user_with_permission_to_use_pri
 
 
 def test_check_access_category_permission_fails_user_without_private_threads_permission(
-    user, members_group, cache_versions, private_threads_category
+    user, registered_group, cache_versions, private_threads_category
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     permissions = UserPermissionsProxy(user, cache_versions)
 

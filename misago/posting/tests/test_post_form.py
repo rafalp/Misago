@@ -723,10 +723,10 @@ def test_post_form_attachments_limit_returns_hard_post_attachments_limit_setting
 
 
 def test_post_form_attachment_size_limit_returns_size_limit_from_user_permissions(
-    rf, user, members_group, dynamic_settings, cache_versions
+    rf, user, registered_group, dynamic_settings, cache_versions
 ):
-    members_group.attachment_size_limit = 42
-    members_group.save()
+    registered_group.attachment_size_limit = 42
+    registered_group.save()
 
     request = rf.get("/")
     request.settings = dynamic_settings
@@ -737,7 +737,7 @@ def test_post_form_attachment_size_limit_returns_size_limit_from_user_permission
         request=request,
         can_upload_attachments=False,
     )
-    assert form.attachment_size_limit == members_group.attachment_size_limit * 1024
+    assert form.attachment_size_limit == registered_group.attachment_size_limit * 1024
 
 
 @override_dynamic_settings(allowed_attachment_types=AllowedAttachments.ALL.value)

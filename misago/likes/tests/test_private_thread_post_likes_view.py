@@ -267,10 +267,10 @@ def test_private_thread_post_likes_view_displays_last_page_from_out_of_range_las
 
 
 def test_private_thread_post_likes_view_returns_error_403_if_user_has_no_private_threads_permission(
-    user_client, members_group, user_private_thread
+    user_client, registered_group, user_private_thread
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     post = user_private_thread.first_post
 
@@ -354,10 +354,10 @@ def test_private_thread_post_likes_view_displays_login_required_page_to_anonymou
 
 
 def test_private_thread_post_likes_view_returns_error_403_if_user_cant_see_posts_likes(
-    user_client, members_group, other_user_private_thread
+    user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -377,10 +377,10 @@ def test_private_thread_post_likes_view_returns_error_403_if_user_cant_see_posts
 
 
 def test_private_thread_post_likes_view_returns_error_403_if_user_can_see_posts_likes_count_only(
-    user_client, members_group, other_user_private_thread
+    user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 

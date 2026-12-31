@@ -112,10 +112,10 @@ def test_private_thread_post_edit_restore_view_shows_error_403_if_post_edit_cant
 
 
 def test_private_thread_post_edit_restore_view_shows_error_403_if_post_is_not_editable(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
-    members_group.can_edit_own_posts = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_posts = CanEditOwnContent.NO
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
@@ -160,10 +160,10 @@ def test_private_thread_post_edit_restore_view_shows_login_required_page_to_anon
 
 
 def test_private_thread_post_edit_restore_view_returns_error_403_if_user_has_no_private_threads_permission(
-    user_client, members_group, other_user_private_thread
+    user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -296,10 +296,10 @@ def test_private_thread_post_edit_restore_view_returns_error_403_if_user_cant_se
 
 
 def test_private_thread_post_edit_restore_view_returns_error_403_if_user_cant_see_other_users_post_edits_history(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     post_edit = create_post_edit(post=post, user=user)
@@ -321,10 +321,10 @@ def test_private_thread_post_edit_restore_view_returns_error_403_if_user_cant_se
 
 
 def test_private_thread_post_edit_restore_view_returns_error_403_if_user_can_see_other_users_post_edits_count_only(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
     post_edit = create_post_edit(post=post, user=user)

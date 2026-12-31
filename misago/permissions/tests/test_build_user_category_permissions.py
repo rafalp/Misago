@@ -187,7 +187,7 @@ def test_build_user_category_permissions_child_category_is_visible_under_visible
 
 
 def test_build_user_category_permissions_combines_multiple_groups_permissions(
-    members_group,
+    registered_group,
     custom_group,
     default_category,
     category,
@@ -197,7 +197,7 @@ def test_build_user_category_permissions_combines_multiple_groups_permissions(
     child_category_custom_see_permission,
     child_category_custom_browse_permission,
 ):
-    permissions = build_user_category_permissions([members_group, custom_group], {})
+    permissions = build_user_category_permissions([registered_group, custom_group], {})
     assert permissions == {
         CategoryPermission.SEE: [
             default_category.id,

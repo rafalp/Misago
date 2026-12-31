@@ -19,9 +19,9 @@ def test_poll_vote_view_shows_error_if_guest_has_no_category_permission(
 
 
 def test_poll_vote_view_shows_error_if_user_has_no_category_permission(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
-    CategoryGroupPermission.objects.filter(group=members_group).delete()
+    CategoryGroupPermission.objects.filter(group=registered_group).delete()
 
     response = user_client.get(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
@@ -105,10 +105,10 @@ def test_poll_vote_view_doesnt_show_for_guest_if_they_have_no_permission(
 
 
 def test_poll_vote_view_doesnt_show_for_user_if_they_have_no_permission(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
-    members_group.can_vote_in_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
@@ -140,9 +140,9 @@ def test_poll_vote_view_post_shows_error_if_guest_has_no_category_permission(
 
 
 def test_poll_vote_view_post_shows_error_if_user_has_no_category_permission(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
-    CategoryGroupPermission.objects.filter(group=members_group).delete()
+    CategoryGroupPermission.objects.filter(group=registered_group).delete()
 
     response = user_client.post(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
@@ -212,10 +212,10 @@ def test_poll_vote_view_post_vote_shows_error_404_for_user_if_thread_has_no_poll
 
 
 def test_poll_vote_view_post_vote_shows_error_403_for_user_if_they_have_no_permission(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
-    members_group.can_vote_in_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.post(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})

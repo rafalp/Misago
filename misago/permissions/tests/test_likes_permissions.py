@@ -27,10 +27,10 @@ def test_check_like_post_permission_fails_if_user_is_anonymous(
 
 
 def test_check_like_post_permission_fails_if_user_has_no_permission(
-    user, members_group, user_permissions_factory, default_category, thread, post
+    user, registered_group, user_permissions_factory, default_category, thread, post
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -39,10 +39,10 @@ def test_check_like_post_permission_fails_if_user_has_no_permission(
 
 
 def test_check_like_post_permission_fails_if_user_has_never_permission(
-    user, members_group, user_permissions_factory, default_category, thread, post
+    user, registered_group, user_permissions_factory, default_category, thread, post
 ):
-    members_group.can_like_posts = PermissionValue.NEVER
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -67,10 +67,10 @@ def test_check_unlike_post_permission_fails_if_user_is_anonymous(
 
 
 def test_check_unlike_post_permission_fails_if_user_has_no_permission(
-    user, members_group, user_permissions_factory, default_category, thread, post
+    user, registered_group, user_permissions_factory, default_category, thread, post
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -79,33 +79,48 @@ def test_check_unlike_post_permission_fails_if_user_has_no_permission(
 
 
 def test_can_see_post_likes_count_returns_true_if_user_has_count_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.COUNT
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.COUNT
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_likes_count(permissions, default_category, thread, user_reply)
 
 
 def test_can_see_post_likes_count_returns_true_if_user_has_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_likes_count(permissions, default_category, thread, user_reply)
 
 
 def test_can_see_post_likes_count_returns_false_if_user_has_no_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_likes_count(
@@ -114,11 +129,16 @@ def test_can_see_post_likes_count_returns_false_if_user_has_no_permission_to_own
 
 
 def test_can_see_post_likes_count_returns_false_if_user_has_never_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NEVER
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NEVER
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_likes_count(
@@ -128,15 +148,15 @@ def test_can_see_post_likes_count_returns_false_if_user_has_never_permission_to_
 
 def test_can_see_post_likes_count_returns_true_if_user_has_count_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_likes_count(
@@ -146,15 +166,15 @@ def test_can_see_post_likes_count_returns_true_if_user_has_count_permission_to_o
 
 def test_can_see_post_likes_count_returns_true_if_user_has_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_likes_count(
@@ -164,15 +184,15 @@ def test_can_see_post_likes_count_returns_true_if_user_has_permission_to_other_u
 
 def test_can_see_post_likes_count_returns_false_if_user_has_no_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_likes_count(
@@ -182,15 +202,15 @@ def test_can_see_post_likes_count_returns_false_if_user_has_no_permission_to_oth
 
 def test_can_see_post_likes_count_returns_false_if_user_has_never_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NEVER
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_likes_count(
@@ -199,33 +219,33 @@ def test_can_see_post_likes_count_returns_false_if_user_has_never_permission_to_
 
 
 def test_can_see_post_likes_count_returns_true_if_user_has_count_permission_to_deleted_users_posts(
-    user, members_group, user_permissions_factory, default_category, thread, post
+    user, registered_group, user_permissions_factory, default_category, thread, post
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_likes_count(permissions, default_category, thread, post)
 
 
 def test_can_see_post_likes_count_returns_true_if_user_has_permission_to_deleted_users_posts(
-    user, members_group, user_permissions_factory, default_category, thread, post
+    user, registered_group, user_permissions_factory, default_category, thread, post
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_likes_count(permissions, default_category, thread, post)
 
 
 def test_can_see_post_likes_count_returns_false_if_user_has_no_permission_to_deled_users_posts(
-    user, members_group, user_permissions_factory, default_category, thread, post
+    user, registered_group, user_permissions_factory, default_category, thread, post
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_likes_count(permissions, default_category, thread, post)
@@ -334,22 +354,32 @@ def test_can_see_post_likes_count_returns_false_if_anonymous_user_has_no_permiss
 
 
 def test_check_see_post_likes_permission_passes_if_user_has_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     check_see_post_likes_permission(permissions, default_category, thread, user_reply)
 
 
 def test_check_see_post_likes_permission_fails_if_user_has_count_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.COUNT
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.COUNT
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -360,11 +390,16 @@ def test_check_see_post_likes_permission_fails_if_user_has_count_permission_to_o
 
 
 def test_check_see_post_likes_permission_fails_if_user_has_no_permission_to_own_posts(
-    user, members_group, user_permissions_factory, default_category, thread, user_reply
+    user,
+    registered_group,
+    user_permissions_factory,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -376,15 +411,15 @@ def test_check_see_post_likes_permission_fails_if_user_has_no_permission_to_own_
 
 def test_check_see_post_likes_permission_passes_if_user_has_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     check_see_post_likes_permission(
@@ -394,15 +429,15 @@ def test_check_see_post_likes_permission_passes_if_user_has_permission_to_other_
 
 def test_check_see_post_likes_permission_passes_if_user_has_permission_to_deleted_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     post,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.NO
-    members_group.can_see_others_post_likes = CanSeePostLikes.USERS
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.NO
+    registered_group.can_see_others_post_likes = CanSeePostLikes.USERS
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     check_see_post_likes_permission(permissions, default_category, thread, post)
@@ -410,15 +445,15 @@ def test_check_see_post_likes_permission_passes_if_user_has_permission_to_delete
 
 def test_check_see_post_likes_permission_fails_if_user_has_count_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -430,15 +465,15 @@ def test_check_see_post_likes_permission_fails_if_user_has_count_permission_to_o
 
 def test_check_see_post_likes_permission_fails_if_user_has_count_permission_to_deleted_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     post,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.COUNT
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.COUNT
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -448,15 +483,15 @@ def test_check_see_post_likes_permission_fails_if_user_has_count_permission_to_d
 
 def test_check_see_post_likes_permission_fails_if_user_has_no_permission_to_other_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     other_user_reply,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -468,15 +503,15 @@ def test_check_see_post_likes_permission_fails_if_user_has_no_permission_to_othe
 
 def test_check_see_post_likes_permission_fails_if_user_has_no_permission_to_deleted_users_posts(
     user,
-    members_group,
+    registered_group,
     user_permissions_factory,
     default_category,
     thread,
     post,
 ):
-    members_group.can_see_own_post_likes = CanSeePostLikes.USERS
-    members_group.can_see_others_post_likes = CanSeePostLikes.NO
-    members_group.save()
+    registered_group.can_see_own_post_likes = CanSeePostLikes.USERS
+    registered_group.can_see_others_post_likes = CanSeePostLikes.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 

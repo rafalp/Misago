@@ -652,16 +652,16 @@ def test_private_thread_detail_view_limits_displayed_thread_events_count(
 
 
 def test_private_thread_detail_view_displays_thread_event_with_other_category_context(
-    user_client, members_group, user, other_user_private_thread, other_category
+    user_client, registered_group, user, other_user_private_thread, other_category
 ):
     CategoryGroupPermission.objects.create(
         category=other_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
     CategoryGroupPermission.objects.create(
         category=other_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     )
 

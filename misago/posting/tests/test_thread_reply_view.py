@@ -1015,10 +1015,10 @@ def test_thread_reply_view_hides_attachments_form_if_uploads_are_disabled(
 
 
 def test_thread_reply_view_hides_attachments_form_if_user_has_no_group_permission(
-    members_group, user_client, thread
+    registered_group, user_client, thread
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.NO
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -1035,11 +1035,11 @@ def test_thread_reply_view_hides_attachments_form_if_user_has_no_group_permissio
 
 
 def test_thread_reply_view_hides_attachments_form_if_user_has_no_category_permission(
-    members_group, user_client, thread
+    registered_group, user_client, thread
 ):
     CategoryGroupPermission.objects.filter(
         category=thread.category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 

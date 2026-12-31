@@ -143,10 +143,10 @@ def test_attachment_details_view_renders_page_for_admin_if_attachment_is_deleted
 
 
 def test_attachment_details_view_checks_user_permissions(
-    other_user_text_attachment, members_group, user_client, post
+    other_user_text_attachment, registered_group, user_client, post
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.ATTACHMENTS,
     ).delete()
 

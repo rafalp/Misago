@@ -110,10 +110,10 @@ def test_private_thread_post_unlike_view_does_nothing_for_not_liked_post_in_htmx
 
 
 def test_private_thread_post_like_view_returns_error_403_if_user_has_no_private_threads_permission(
-    user_client, user, members_group, other_user_private_thread
+    user_client, user, registered_group, other_user_private_thread
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -243,10 +243,10 @@ def test_private_thread_post_like_view_returns_error_403_if_user_is_anonymous(
 
 
 def test_private_thread_post_like_view_returns_error_404_if_user_cant_like_posts(
-    user_client, user, members_group, other_user_private_thread
+    user_client, user, registered_group, other_user_private_thread
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 

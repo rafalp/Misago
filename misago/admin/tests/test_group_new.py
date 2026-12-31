@@ -23,17 +23,17 @@ def test_new_group_form_creates_new_group(admin_client):
 
 
 def test_new_group_form_copies_group_permissions(
-    admin_client, members_group, other_category
+    admin_client, registered_group, other_category
 ):
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=other_category,
         permission="copied",
     )
 
     response = admin_client.post(
         reverse("misago:admin:groups:new"),
-        {"name": "New Group", "copy_permissions": str(members_group.id)},
+        {"name": "New Group", "copy_permissions": str(registered_group.id)},
     )
     assert response.status_code == 302
 

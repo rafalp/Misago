@@ -19,19 +19,19 @@ def get_group_proxy(group: Group) -> GroupProxy:
     )
 
 
-def test_groups_proxy_loads_groups(members_group, cache_versions):
+def test_groups_proxy_loads_groups(registered_group, cache_versions):
     proxy = GroupsProxy(cache_versions)
-    assert members_group in proxy
+    assert registered_group in proxy
 
 
 def test_groups_proxy_skips_database_read_if_cache_exists(
-    mocker, django_assert_num_queries, admins_group, members_group, cache_versions
+    mocker, django_assert_num_queries, admins_group, registered_group, cache_versions
 ):
     cache_get = mocker.patch(
         "django.core.cache.cache.get",
         return_value=[
             get_group_proxy(admins_group).as_dict(),
-            get_group_proxy(members_group).as_dict(),
+            get_group_proxy(registered_group).as_dict(),
         ],
     )
 
@@ -57,17 +57,17 @@ def test_groups_proxy_evaluates_to_true_if_it_contains_groups(db, cache_versions
 
 
 def test_groups_proxy_contains_returns_true_for_contained_group(
-    members_group, cache_versions
+    registered_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
     assert proxy
 
-    assert members_group in proxy
-    assert members_group.id in proxy
+    assert registered_group in proxy
+    assert registered_group.id in proxy
 
 
 def test_groups_proxy_contains_returns_false_for_non_contained_group(
-    members_group, cache_versions
+    registered_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
     assert proxy
@@ -79,11 +79,11 @@ def test_groups_proxy_contains_returns_false_for_non_contained_group(
 
 
 def test_groups_proxy_getitem_returns_group_proxy_object_by_id(
-    members_group, cache_versions
+    registered_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
 
-    assert proxy[members_group.id] == get_group_proxy(members_group)
+    assert proxy[registered_group.id] == get_group_proxy(registered_group)
 
 
 def test_groups_proxy_getitem_raises_key_error_for_nonexisting_id(
@@ -96,14 +96,14 @@ def test_groups_proxy_getitem_raises_key_error_for_nonexisting_id(
 
 
 def test_groups_proxy_iter_returns_groups_ids_iterator(
-    admins_group, moderators_group, members_group, guests_group, cache_versions
+    admins_group, moderators_group, registered_group, guests_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
 
     assert list(proxy) == [
         admins_group.id,
         moderators_group.id,
-        members_group.id,
+        registered_group.id,
         guests_group.id,
     ]
 
@@ -115,48 +115,48 @@ def test_groups_proxy_len_returns_groups_number(db, cache_versions):
 
 
 def test_groups_proxy_keys_returns_groups_ids_view(
-    admins_group, moderators_group, members_group, guests_group, cache_versions
+    admins_group, moderators_group, registered_group, guests_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
 
     assert list(proxy.keys()) == [
         admins_group.id,
         moderators_group.id,
-        members_group.id,
+        registered_group.id,
         guests_group.id,
     ]
 
 
 def test_groups_proxy_values_returns_category_proxies_view(
-    admins_group, moderators_group, members_group, guests_group, cache_versions
+    admins_group, moderators_group, registered_group, guests_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
 
     assert list(proxy.values()) == [
         get_group_proxy(admins_group),
         get_group_proxy(moderators_group),
-        get_group_proxy(members_group),
+        get_group_proxy(registered_group),
         get_group_proxy(guests_group),
     ]
 
 
 def test_groups_proxy_items_returns_groups_id_and_proxy_view(
-    admins_group, moderators_group, members_group, guests_group, cache_versions
+    admins_group, moderators_group, registered_group, guests_group, cache_versions
 ):
     proxy = GroupsProxy(cache_versions)
 
     assert list(proxy.items()) == [
         (admins_group.id, get_group_proxy(admins_group)),
         (moderators_group.id, get_group_proxy(moderators_group)),
-        (members_group.id, get_group_proxy(members_group)),
+        (registered_group.id, get_group_proxy(registered_group)),
         (guests_group.id, get_group_proxy(guests_group)),
     ]
 
 
-def test_groups_proxy_get_returns_group_proxy(members_group, cache_versions):
+def test_groups_proxy_get_returns_group_proxy(registered_group, cache_versions):
     proxy = GroupsProxy(cache_versions)
 
-    assert proxy.get(members_group.id) == get_group_proxy(members_group)
+    assert proxy.get(registered_group.id) == get_group_proxy(registered_group)
 
 
 def test_groups_proxy_get_returns_none_for_nonexisting_group(

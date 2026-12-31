@@ -54,10 +54,10 @@ def test_thread_detail_view_doesnt_show_start_poll_button_to_user_with_permissio
 
 
 def test_thread_detail_view_doesnt_show_start_poll_button_to_thread_starter_without_permission(
-    user_client, members_group, user_thread
+    user_client, registered_group, user_thread
 ):
-    members_group.can_start_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_start_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(

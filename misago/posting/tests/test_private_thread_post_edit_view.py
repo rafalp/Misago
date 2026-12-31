@@ -42,12 +42,12 @@ def test_private_thread_post_edit_view_displays_login_required_page_to_anonymous
 
 
 def test_private_thread_post_edit_view_shows_error_403_to_users_without_private_threads_permission(
-    thread_reply_factory, user_client, members_group, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread)
 
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -115,12 +115,12 @@ def test_private_thread_post_edit_view_shows_error_404_if_post_is_not_part_of_th
 
 
 def test_private_thread_post_edit_view_shows_error_403_to_users_who_cant_edit_posts(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_edit_own_posts = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_posts = CanEditOwnContent.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -661,12 +661,12 @@ def test_private_thread_post_edit_view_hides_attachments_form_if_uploads_are_dis
 
 
 def test_private_thread_post_edit_view_hides_attachments_form_if_user_has_no_group_permission(
-    thread_reply_factory, members_group, user_client, user, other_user_private_thread
+    thread_reply_factory, registered_group, user_client, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     response = user_client.get(
         reverse(
@@ -1252,14 +1252,14 @@ def test_private_thread_post_edit_view_displays_associated_attachment_for_user_w
     thread_reply_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     other_user_private_thread,
     text_attachment,
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     text_attachment.associate_with_post(post)
     text_attachment.save()
@@ -1388,14 +1388,14 @@ def test_private_thread_post_edit_view_adds_existing_attachment_to_deleted_list_
     thread_reply_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     other_user_private_thread,
     text_attachment,
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     text_attachment.associate_with_post(post)
     text_attachment.save()
@@ -1552,14 +1552,14 @@ def test_private_thread_post_edit_view_deletes_existing_attachment_on_submit_for
     thread_reply_factory,
     user_client,
     user,
-    members_group,
+    registered_group,
     other_user_private_thread,
     text_attachment,
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     text_attachment.associate_with_post(post)
     text_attachment.save()

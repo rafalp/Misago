@@ -21,10 +21,10 @@ def test_private_thread_list_view_displays_login_required_page_to_anonymous_user
 
 
 def test_private_thread_list_view_shows_error_403_to_users_without_private_threads_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.get(reverse("misago:private-thread-list"))
     assert_contains(response, "You can&#x27;t use private threads.", status_code=403)

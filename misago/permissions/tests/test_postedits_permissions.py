@@ -18,50 +18,55 @@ from ..postedits import (
 
 
 def test_can_see_post_edit_count_always_returns_true_if_user_is_post_owner(
-    user_permissions_factory, user, members_group, default_category, thread, user_reply
+    user_permissions_factory,
+    user,
+    registered_group,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_edit_count(permissions, default_category, thread, user_reply)
 
 
 def test_can_see_post_edit_count_always_returns_true_if_user_has_count_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_edit_count(permissions, default_category, thread, post)
 
 
 def test_can_see_post_edit_count_always_returns_true_if_user_has_history_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.HISTORY
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.HISTORY
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert can_see_post_edit_count(permissions, default_category, thread, post)
 
 
 def test_can_see_post_edit_count_always_returns_false_if_user_has_no_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NO
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NO
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_edit_count(permissions, default_category, thread, post)
 
 
 def test_can_see_post_edit_count_always_returns_false_if_user_has_never_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     assert not can_see_post_edit_count(permissions, default_category, thread, post)
@@ -119,10 +124,15 @@ def test_check_restore_post_edit_permission_fails_if_post_edit_has_no_contents(
 
 
 def test_check_see_post_edit_history_permission_always_passes_if_user_is_post_owner(
-    user_permissions_factory, user, members_group, default_category, thread, user_reply
+    user_permissions_factory,
+    user,
+    registered_group,
+    default_category,
+    thread,
+    user_reply,
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     check_see_post_edit_history_permission(
@@ -131,20 +141,20 @@ def test_check_see_post_edit_history_permission_always_passes_if_user_is_post_ow
 
 
 def test_check_see_post_edit_history_permission_passes_if_user_has_history_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.HISTORY
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.HISTORY
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
     check_see_post_edit_history_permission(permissions, default_category, thread, post)
 
 
 def test_check_see_post_edit_history_permission_fails_if_user_has_count_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -155,10 +165,10 @@ def test_check_see_post_edit_history_permission_fails_if_user_has_count_permissi
 
 
 def test_check_see_post_edit_history_permission_fails_if_user_has_no_permission(
-    user_permissions_factory, user, members_group, default_category, thread, post
+    user_permissions_factory, user, registered_group, default_category, thread, post
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     permissions = user_permissions_factory(user)
 
@@ -241,10 +251,10 @@ def test_check_hide_post_edit_permission_fails_user_for_other_user_post_edit(
 
 
 def test_check_hide_post_edit_permission_passes_user_with_hide_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -253,10 +263,10 @@ def test_check_hide_post_edit_permission_passes_user_with_hide_permission_for_ow
 
 
 def test_check_hide_post_edit_permission_fails_user_with_never_hide_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -267,10 +277,10 @@ def test_check_hide_post_edit_permission_fails_user_with_never_hide_permission_f
 
 
 def test_check_hide_post_edit_permission_fails_user_with_no_hide_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NO
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NO
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -281,10 +291,10 @@ def test_check_hide_post_edit_permission_fails_user_with_no_hide_permission_for_
 
 
 def test_check_hide_post_edit_permission_passes_user_with_delete_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -293,11 +303,11 @@ def test_check_hide_post_edit_permission_passes_user_with_delete_permission_for_
 
 
 def test_check_hide_post_edit_permission_passes_user_with_hide_permission_for_own_post_edit_if_its_within_time_limit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.own_post_edits_hide_time_limit = 90
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.own_post_edits_hide_time_limit = 90
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
     post_edit.edited_at -= timedelta(minutes=30)
@@ -307,11 +317,11 @@ def test_check_hide_post_edit_permission_passes_user_with_hide_permission_for_ow
 
 
 def test_check_hide_post_edit_permission_fails_user_with_hide_permission_for_own_post_edit_if_its_too_old(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.own_post_edits_hide_time_limit = 30
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.own_post_edits_hide_time_limit = 30
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
     post_edit.edited_at -= timedelta(hours=6)
@@ -456,10 +466,10 @@ def test_check_delete_post_edit_permission_fails_user_for_other_user_post_edit(
 
 
 def test_check_delete_post_edit_permission_fails_user_with_hide_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -470,10 +480,10 @@ def test_check_delete_post_edit_permission_fails_user_with_hide_permission_for_o
 
 
 def test_check_delete_post_edit_permission_fails_user_without_hide_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -484,10 +494,10 @@ def test_check_delete_post_edit_permission_fails_user_without_hide_permission_fo
 
 
 def test_check_delete_post_edit_permission_passes_user_with_delete_permission_for_own_post_edit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
 
@@ -496,11 +506,11 @@ def test_check_delete_post_edit_permission_passes_user_with_delete_permission_fo
 
 
 def test_check_delete_post_edit_permission_passes_user_with_delete_permission_for_own_post_edit_if_its_within_time_limit(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.own_post_edits_hide_time_limit = 90
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.own_post_edits_hide_time_limit = 90
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
     post_edit.edited_at -= timedelta(minutes=30)
@@ -510,11 +520,11 @@ def test_check_delete_post_edit_permission_passes_user_with_delete_permission_fo
 
 
 def test_check_delete_post_edit_permission_fails_user_with_delete_permission_for_own_post_edit_if_its_too_old(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.own_post_edits_hide_time_limit = 30
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.own_post_edits_hide_time_limit = 30
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
     post_edit.edited_at -= timedelta(hours=6)
@@ -526,10 +536,10 @@ def test_check_delete_post_edit_permission_fails_user_with_delete_permission_for
 
 
 def test_check_delete_post_edit_permission_fails_user_with_delete_permission_for_own_post_edit_if_it_hidden_by_other_user(
-    user_permissions_factory, user, moderator, members_group, post
+    user_permissions_factory, user, moderator, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
     hide_post_edit(post_edit, moderator)
@@ -541,10 +551,10 @@ def test_check_delete_post_edit_permission_fails_user_with_delete_permission_for
 
 
 def test_check_delete_post_edit_permission_fails_user_with_delete_permission_for_own_post_edit_if_it_hidden_by_deleted_user(
-    user_permissions_factory, user, members_group, post
+    user_permissions_factory, user, registered_group, post
 ):
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     post_edit = create_post_edit(post=post, user=user)
     hide_post_edit(post_edit, "Moderator")

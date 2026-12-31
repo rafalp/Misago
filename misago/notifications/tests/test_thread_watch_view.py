@@ -343,10 +343,10 @@ def test_thread_watch_view_returns_error_404_if_thread_doesnt_exist(user_client)
 
 
 def test_thread_watch_view_returns_error_404_if_user_cant_see_thread_category(
-    user_client, members_group, user, thread
+    user_client, registered_group, user, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     ).delete()
 
@@ -363,10 +363,10 @@ def test_thread_watch_view_returns_error_404_if_user_cant_see_thread_category(
 
 
 def test_thread_watch_view_returns_error_404_if_user_cant_browse_thread_category(
-    user_client, members_group, user, thread
+    user_client, registered_group, user, thread
 ):
     CategoryGroupPermission.objects.filter(
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.BROWSE,
     ).delete()
 

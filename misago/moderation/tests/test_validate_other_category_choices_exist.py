@@ -39,25 +39,25 @@ def test_validate_other_category_choices_exist_fails_if_other_browseable_categor
 
 def test_validate_other_category_choices_exist_fails_if_other_moderator_categories_dont_exist(
     cache_versions,
-    members_group,
+    registered_group,
     user,
     default_category,
     sibling_category,
     user_permissions_factory,
 ):
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=sibling_category,
         permission=CategoryPermission.SEE,
     )
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=sibling_category,
         permission=CategoryPermission.BROWSE,
     )
 
     Moderator.objects.create(
-        group=members_group,
+        group=registered_group,
         is_global=False,
         categories=[default_category.id],
     )
@@ -71,25 +71,25 @@ def test_validate_other_category_choices_exist_fails_if_other_moderator_categori
 
 def test_validate_other_category_choices_exist_passes_if_other_accessible_moderator_categories_exist(
     cache_versions,
-    members_group,
+    registered_group,
     user,
     default_category,
     sibling_category,
     user_permissions_factory,
 ):
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=sibling_category,
         permission=CategoryPermission.SEE,
     )
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=sibling_category,
         permission=CategoryPermission.BROWSE,
     )
 
     Moderator.objects.create(
-        group=members_group,
+        group=registered_group,
         is_global=False,
         categories=[default_category.id, sibling_category.id],
     )

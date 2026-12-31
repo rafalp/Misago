@@ -1435,10 +1435,10 @@ def test_private_thread_post_edits_view_doesnt_show_restore_edit_option_to_other
 
 
 def test_thread_post_edits_view_doesnt_show_restore_edit_option_to_user_non_editable_post(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
-    members_group.can_edit_own_posts = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_posts = CanEditOwnContent.NO
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
@@ -1477,10 +1477,10 @@ def test_thread_post_edits_view_doesnt_show_restore_edit_option_to_user_non_edit
 
 
 def test_thread_post_edits_view_doesnt_show_restore_edit_option_to_user_non_editable_post_in_htmx(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
-    members_group.can_edit_own_posts = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_posts = CanEditOwnContent.NO
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
@@ -1520,10 +1520,10 @@ def test_thread_post_edits_view_doesnt_show_restore_edit_option_to_user_non_edit
 
 
 def test_thread_post_edits_view_doesnt_show_restore_edit_option_to_user_non_editable_post_in_modal(
-    thread_reply_factory, user_client, user, members_group, other_user_private_thread
+    thread_reply_factory, user_client, user, registered_group, other_user_private_thread
 ):
-    members_group.can_edit_own_posts = CanEditOwnContent.NO
-    members_group.save()
+    registered_group.can_edit_own_posts = CanEditOwnContent.NO
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
@@ -2296,12 +2296,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_other_user_edit_option_
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_edit_option_to_user_without_permission(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -2338,12 +2338,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_edit_option_to_use
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_edit_option_to_user_without_permission_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -2381,12 +2381,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_edit_option_to_use
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_edit_option_to_user_without_permission_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -2425,12 +2425,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_edit_option_to_use
 
 
 def test_private_thread_post_edits_view_shows_hide_user_edit_option_to_user_with_permission(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -2467,12 +2467,12 @@ def test_private_thread_post_edits_view_shows_hide_user_edit_option_to_user_with
 
 
 def test_private_thread_post_edits_view_shows_hide_user_edit_option_to_user_with_permission_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -2510,12 +2510,12 @@ def test_private_thread_post_edits_view_shows_hide_user_edit_option_to_user_with
 
 
 def test_private_thread_post_edits_view_shows_hide_user_edit_option_to_user_with_permission_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3046,12 +3046,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_other_user_hidden_edit_
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option_to_user_without_permission(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3090,12 +3090,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option_to_user_without_permission_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3135,12 +3135,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option_to_user_without_permission_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3181,12 +3181,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option_to_user_with_permission(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3225,12 +3225,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option_to_user_with_permission_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3270,12 +3270,12 @@ def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option
 
 
 def test_private_thread_post_edits_view_doesnt_show_hide_user_hidden_edit_option_to_user_with_permission_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3682,12 +3682,12 @@ def test_private_thread_post_edits_view_doesnt_show_unhide_other_user_edit_optio
 
 
 def test_private_thread_post_edits_view_doesnt_show_unhide_user_edit_option_to_user(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3724,12 +3724,12 @@ def test_private_thread_post_edits_view_doesnt_show_unhide_user_edit_option_to_u
 
 
 def test_private_thread_post_edits_view_doesnt_show_unhide_user_edit_option_to_user_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -3767,12 +3767,12 @@ def test_private_thread_post_edits_view_doesnt_show_unhide_user_edit_option_to_u
 
 
 def test_private_thread_post_edits_view_doesnt_show_unhide_user_edit_option_to_user_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.HIDE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -4303,12 +4303,12 @@ def test_private_thread_post_edits_view_doesnt_show_unhide_hidden_other_user_edi
 
 
 def test_private_thread_post_edits_view_doesnt_show_unhide_hidden_user_edit_option_to_user(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -4347,12 +4347,12 @@ def test_private_thread_post_edits_view_doesnt_show_unhide_hidden_user_edit_opti
 
 
 def test_private_thread_post_edits_view_doesnt_show_unhide_hidden_user_edit_option_to_user_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -4392,12 +4392,12 @@ def test_private_thread_post_edits_view_doesnt_show_unhide_hidden_user_edit_opti
 
 
 def test_private_thread_post_edits_view_doesnt_show_unhide_hidden_user_edit_option_to_user_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -4690,12 +4690,12 @@ def test_private_thread_post_edits_view_shows_unhide_hidden_user_edit_option_to_
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_deleted_user_edit_option_to_user(
-    thread_reply_factory, user_client, members_group, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster="Delete")
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user="Delete")
     post_edit = create_post_edit(
@@ -4732,12 +4732,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_deleted_user_edit_opt
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_deleted_user_edit_option_to_user_in_htmx(
-    thread_reply_factory, user_client, members_group, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster="Delete")
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user="Delete")
     post_edit = create_post_edit(
@@ -4775,12 +4775,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_deleted_user_edit_opt
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_deleted_user_edit_option_to_user_in_modal(
-    thread_reply_factory, user_client, members_group, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster="Delete")
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user="Delete")
     post_edit = create_post_edit(
@@ -4821,14 +4821,14 @@ def test_private_thread_post_edits_view_doesnt_show_delete_deleted_user_edit_opt
 def test_private_thread_post_edits_view_doesnt_show_delete_other_user_edit_option_to_user(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     other_user,
     other_user_private_thread,
 ):
     post = thread_reply_factory(other_user_private_thread, poster=other_user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=other_user)
     post_edit = create_post_edit(
@@ -4867,14 +4867,14 @@ def test_private_thread_post_edits_view_doesnt_show_delete_other_user_edit_optio
 def test_private_thread_post_edits_view_doesnt_show_delete_other_user_edit_option_to_user_in_htmx(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     other_user,
     other_user_private_thread,
 ):
     post = thread_reply_factory(other_user_private_thread, poster=other_user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=other_user)
     post_edit = create_post_edit(
@@ -4914,14 +4914,14 @@ def test_private_thread_post_edits_view_doesnt_show_delete_other_user_edit_optio
 def test_private_thread_post_edits_view_doesnt_show_delete_other_user_edit_option_to_user_in_modal(
     thread_reply_factory,
     user_client,
-    members_group,
+    registered_group,
     other_user,
     other_user_private_thread,
 ):
     post = thread_reply_factory(other_user_private_thread, poster=other_user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=other_user)
     post_edit = create_post_edit(
@@ -4960,12 +4960,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_other_user_edit_optio
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_user_edit_option_to_user_without_permission(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5002,12 +5002,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_user_edit_option_to_u
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_user_edit_option_to_user_without_permission_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5045,12 +5045,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_user_edit_option_to_u
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_user_edit_option_to_user_without_permission_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.NEVER
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5089,12 +5089,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_user_edit_option_to_u
 
 
 def test_private_thread_post_edits_view_shows_delete_user_edit_option_to_user_with_permission(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5131,12 +5131,12 @@ def test_private_thread_post_edits_view_shows_delete_user_edit_option_to_user_wi
 
 
 def test_private_thread_post_edits_view_shows_delete_user_edit_option_to_user_with_permission_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5174,12 +5174,12 @@ def test_private_thread_post_edits_view_shows_delete_user_edit_option_to_user_wi
 
 
 def test_private_thread_post_edits_view_shows_delete_user_edit_option_to_user_with_permission_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5710,12 +5710,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_hidden_other_user_edi
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_hidden_user_edit_option_to_user(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5754,12 +5754,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_hidden_user_edit_opti
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_hidden_user_edit_option_to_user_in_htmx(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -5799,12 +5799,12 @@ def test_private_thread_post_edits_view_doesnt_show_delete_hidden_user_edit_opti
 
 
 def test_private_thread_post_edits_view_doesnt_show_delete_hidden_user_edit_option_to_user_in_modal(
-    thread_reply_factory, user_client, members_group, user, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, user, other_user_private_thread
 ):
     post = thread_reply_factory(other_user_private_thread, poster=user)
 
-    members_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
-    members_group.save()
+    registered_group.can_hide_own_post_edits = CanHideOwnPostEdits.DELETE
+    registered_group.save()
 
     create_post_edit(post=post, user=user)
     post_edit = create_post_edit(
@@ -6116,10 +6116,10 @@ def test_private_thread_post_edits_view_shows_login_required_page_to_anonymous_u
 
 
 def test_private_thread_post_edits_view_returns_error_403_if_user_has_no_private_threads_permission(
-    user_client, members_group, other_user_private_thread
+    user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     post = other_user_private_thread.first_post
 
@@ -6249,10 +6249,10 @@ def test_private_thread_post_edits_view_returns_error_403_if_user_cant_see_threa
 
 
 def test_private_thread_post_edits_view_returns_error_403_if_user_cant_see_other_users_post_edits_history(
-    thread_reply_factory, user_client, members_group, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.NEVER
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.NEVER
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
 
@@ -6273,10 +6273,10 @@ def test_private_thread_post_edits_view_returns_error_403_if_user_cant_see_other
 
 
 def test_private_thread_post_edits_view_returns_error_403_if_user_can_see_other_users_post_edits_count_only(
-    thread_reply_factory, user_client, members_group, other_user_private_thread
+    thread_reply_factory, user_client, registered_group, other_user_private_thread
 ):
-    members_group.can_see_others_post_edits = CanSeePostEdits.COUNT
-    members_group.save()
+    registered_group.can_see_others_post_edits = CanSeePostEdits.COUNT
+    registered_group.save()
 
     post = thread_reply_factory(other_user_private_thread)
 

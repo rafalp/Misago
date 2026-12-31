@@ -41,10 +41,10 @@ def test_require_thread_approval_returns_true_for_user_requiring_approval(
 
 
 def test_require_thread_approval_returns_false_for_category_requiring_thread_approval_and_user_bypass_approval(
-    members_group, user_request, default_category
+    registered_group, user_request, default_category
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     default_category.require_thread_approval = True
     default_category.save()
@@ -54,10 +54,10 @@ def test_require_thread_approval_returns_false_for_category_requiring_thread_app
 
 
 def test_require_thread_approval_returns_true_for_user_requiring_approval_with_bypass_approval(
-    members_group, user_request, user, default_category
+    registered_group, user_request, user, default_category
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     user.require_content_approval = True
     user.save()
@@ -104,10 +104,10 @@ def test_require_thread_reply_approval_returns_true_for_user_requiring_approval(
 
 
 def test_require_thread_reply_approval_returns_false_for_category_requiring_thread_approval_and_user_bypass_approval(
-    members_group, user_request, thread
+    registered_group, user_request, thread
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     thread.category.require_reply_approval = True
     thread.category.save()
@@ -117,10 +117,10 @@ def test_require_thread_reply_approval_returns_false_for_category_requiring_thre
 
 
 def test_require_thread_reply_approval_returns_false_for_thread_requiring_thread_approval_and_user_bypass_approval(
-    members_group, user_request, thread
+    registered_group, user_request, thread
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     thread.require_reply_approval = True
     thread.save()
@@ -130,10 +130,10 @@ def test_require_thread_reply_approval_returns_false_for_thread_requiring_thread
 
 
 def test_require_thread_reply_approval_returns_true_for_user_requiring_approval_with_bypass_approval(
-    members_group, user_request, user, thread
+    registered_group, user_request, user, thread
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     user.require_content_approval = True
     user.save()
@@ -160,10 +160,10 @@ def test_require_private_thread_approval_returns_true_for_user_requiring_approva
 
 
 def test_require_private_thread_approval_returns_true_for_user_requiring_approval_with_bypass_approval(
-    members_group, user_request, user, private_threads_category
+    registered_group, user_request, user, private_threads_category
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     user.require_content_approval = True
     user.save()
@@ -190,10 +190,10 @@ def test_require_private_thread_reply_approval_returns_true_for_user_requiring_a
 
 
 def test_require_private_thread_reply_approval_returns_true_for_user_requiring_approval_with_bypass_approval(
-    members_group, user_request, user, other_user_private_thread
+    registered_group, user_request, user, other_user_private_thread
 ):
-    members_group.bypass_content_approval = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_content_approval = PermissionValue.YES
+    registered_group.save()
 
     user.require_content_approval = True
     user.save()

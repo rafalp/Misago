@@ -244,13 +244,13 @@ def test_edit_group_form_updates_appearance_settings(admin_client, custom_group)
 
 
 def test_edit_group_form_copies_group_permissions(
-    admin_client, custom_group, members_group, other_category
+    admin_client, custom_group, registered_group, other_category
 ):
     form_data = get_form_data(custom_group)
-    form_data["copy_permissions"] = str(members_group.id)
+    form_data["copy_permissions"] = str(registered_group.id)
 
     CategoryGroupPermission.objects.create(
-        group=members_group,
+        group=registered_group,
         category=other_category,
         permission="copied",
     )

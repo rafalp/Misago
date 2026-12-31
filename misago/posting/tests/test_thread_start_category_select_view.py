@@ -9,7 +9,7 @@ from ...testutils import grant_category_group_permissions
 
 
 @pytest.fixture
-def sibling_category(root_category, guests_group, members_group):
+def sibling_category(root_category, guests_group, registered_group):
     category = Category(name="Sibling Category", slug="sibling-category")
     category.insert_at(root_category, position="last-child", save=True)
 
@@ -22,7 +22,7 @@ def sibling_category(root_category, guests_group, members_group):
     )
     grant_category_group_permissions(
         category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
         CategoryPermission.START,
@@ -32,7 +32,7 @@ def sibling_category(root_category, guests_group, members_group):
 
 
 @pytest.fixture
-def child_category(default_category, guests_group, members_group):
+def child_category(default_category, guests_group, registered_group):
     category = Category(name="Sibling Category", slug="sibling-category")
     category.insert_at(default_category, position="last-child", save=True)
 
@@ -45,7 +45,7 @@ def child_category(default_category, guests_group, members_group):
     )
     grant_category_group_permissions(
         category,
-        members_group,
+        registered_group,
         CategoryPermission.SEE,
         CategoryPermission.BROWSE,
         CategoryPermission.START,

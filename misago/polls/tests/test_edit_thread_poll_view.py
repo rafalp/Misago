@@ -38,9 +38,9 @@ def test_edit_thread_poll_view_shows_error_if_guest_has_no_category_permission_i
 
 
 def test_edit_thread_poll_view_shows_error_if_user_has_no_category_permission(
-    user_client, members_group, user_thread, user_poll
+    user_client, registered_group, user_thread, user_poll
 ):
-    CategoryGroupPermission.objects.filter(group=members_group).delete()
+    CategoryGroupPermission.objects.filter(group=registered_group).delete()
 
     response = user_client.get(
         reverse(
@@ -52,9 +52,9 @@ def test_edit_thread_poll_view_shows_error_if_user_has_no_category_permission(
 
 
 def test_edit_thread_poll_view_shows_error_if_user_has_no_category_permission_in_htmx(
-    user_client, members_group, user_thread, user_poll
+    user_client, registered_group, user_thread, user_poll
 ):
-    CategoryGroupPermission.objects.filter(group=members_group).delete()
+    CategoryGroupPermission.objects.filter(group=registered_group).delete()
 
     response = user_client.get(
         reverse(

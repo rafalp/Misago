@@ -219,10 +219,10 @@ def test_private_thread_leave_view_shows_error_if_non_member_thread_moderator_le
 
 
 def test_private_thread_leave_view_returns_403_if_user_cant_use_private_threads(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.post(
         reverse(

@@ -37,9 +37,9 @@ def test_flood_control_passes_user_if_their_last_post_is_old(user_request, user_
 
 
 def test_flood_control_passes_user_if_they_bypass_flood_control(
-    user_request, user_reply, members_group
+    user_request, user_reply, registered_group
 ):
-    members_group.bypass_flood_control = PermissionValue.YES
-    members_group.save()
+    registered_group.bypass_flood_control = PermissionValue.YES
+    registered_group.save()
 
     flood_control(user_request)

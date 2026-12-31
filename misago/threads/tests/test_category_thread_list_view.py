@@ -89,11 +89,11 @@ def test_category_thread_list_view_returns_error_403_if_guest_cant_browse_it(
 
 
 def test_category_thread_list_view_returns_error_403_if_user_cant_browse_it(
-    user_client, members_group, sibling_category
+    user_client, registered_group, sibling_category
 ):
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
 
@@ -155,11 +155,11 @@ def test_category_thread_list_view_renders_if_guest_cant_browse_it_but_check_is_
 
 
 def test_category_thread_list_view_renders_if_user_cant_browse_it_but_check_is_delayed(
-    user_client, members_group, sibling_category
+    user_client, registered_group, sibling_category
 ):
     CategoryGroupPermission.objects.create(
         category=sibling_category,
-        group=members_group,
+        group=registered_group,
         permission=CategoryPermission.SEE,
     )
 

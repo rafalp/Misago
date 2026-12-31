@@ -20,9 +20,9 @@ def test_poll_voters_view_shows_error_if_guest_has_no_category_permission(
 
 
 def test_poll_voters_view_shows_error_if_user_has_no_category_permission(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
-    CategoryGroupPermission.objects.filter(group=members_group).delete()
+    CategoryGroupPermission.objects.filter(group=registered_group).delete()
 
     response = user_client.get(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
@@ -268,13 +268,13 @@ def test_poll_voters_shows_vote_button_to_user_who_didnt_vote_in_htmx(
 
 
 def test_poll_voters_doesnt_show_vote_button_to_user_who_has_no_permission(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
     poll.is_public = True
     poll.save()
 
-    members_group.can_vote_in_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})
@@ -285,13 +285,13 @@ def test_poll_voters_doesnt_show_vote_button_to_user_who_has_no_permission(
 
 
 def test_poll_voters_doesnt_show_vote_button_to_user_who_has_no_permission_in_htmx(
-    user_client, members_group, thread, poll
+    user_client, registered_group, thread, poll
 ):
     poll.is_public = True
     poll.save()
 
-    members_group.can_vote_in_polls = PermissionValue.NO
-    members_group.save()
+    registered_group.can_vote_in_polls = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(
         reverse("misago:thread", kwargs={"thread_id": thread.id, "slug": thread.slug})

@@ -33,20 +33,20 @@ def test_private_thread_start_view_displays_login_required_page_to_anonymous_use
 
 
 def test_private_thread_start_view_shows_error_403_to_users_without_private_threads_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_use_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_use_private_threads = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(reverse("misago:private-thread-start"))
     assert_contains(response, "You can&#x27;t use private threads.", 403)
 
 
 def test_private_thread_start_view_shows_error_403_to_users_without_start_private_threads_permission(
-    user_client, members_group
+    user_client, registered_group
 ):
-    members_group.can_start_private_threads = PermissionValue.NO
-    members_group.save()
+    registered_group.can_start_private_threads = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.get(reverse("misago:private-thread-start"))
     assert_contains(
@@ -446,10 +446,10 @@ def test_private_thread_start_view_hides_attachments_form_if_uploads_are_disable
 
 
 def test_private_thread_start_view_hides_attachments_form_if_user_has_no_group_permission(
-    members_group, user_client
+    registered_group, user_client
 ):
-    members_group.can_upload_attachments = CanUploadAttachments.THREADS
-    members_group.save()
+    registered_group.can_upload_attachments = CanUploadAttachments.THREADS
+    registered_group.save()
 
     response = user_client.get(reverse("misago:private-thread-start"))
     assert_contains(response, "Start new private thread")

@@ -249,7 +249,7 @@ def test_notify_on_new_private_thread_notifies_member_if_old_notification_is_rea
 
 
 def test_notify_on_new_private_thread_skips_member_if_they_have_no_permission(
-    user, other_user, members_group, user_private_thread, mailoutbox
+    user, other_user, registered_group, user_private_thread, mailoutbox
 ):
     other_user.notify_new_private_threads_by_followed = ThreadNotifications.NONE
     other_user.notify_new_private_threads_by_other_users = (
@@ -259,8 +259,8 @@ def test_notify_on_new_private_thread_skips_member_if_they_have_no_permission(
 
     PrivateThreadMember.objects.create(user=other_user, thread=user_private_thread)
 
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     notify_on_new_private_thread(user.id, user_private_thread.id, [other_user.id])
 

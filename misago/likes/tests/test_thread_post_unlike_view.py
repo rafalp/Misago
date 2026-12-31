@@ -219,10 +219,10 @@ def test_thread_post_unlike_view_returns_error_403_if_user_is_anonymous(
 
 
 def test_thread_post_unlike_view_returns_error_403_if_user_cant_like_posts(
-    user_client, user, members_group, thread, post
+    user_client, user, registered_group, thread, post
 ):
-    members_group.can_like_posts = PermissionValue.NO
-    members_group.save()
+    registered_group.can_like_posts = PermissionValue.NO
+    registered_group.save()
 
     response = user_client.post(
         reverse(

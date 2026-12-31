@@ -231,10 +231,10 @@ def test_private_thread_owner_change_view_does_nothing_if_member_is_already_owne
 
 
 def test_private_thread_owner_change_view_returns_403_if_user_cant_use_private_threads(
-    user_client, members_group, other_user
+    user_client, registered_group, other_user
 ):
-    members_group.can_use_private_threads = False
-    members_group.save()
+    registered_group.can_use_private_threads = False
+    registered_group.save()
 
     response = user_client.post(
         reverse(
