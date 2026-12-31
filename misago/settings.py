@@ -13,6 +13,7 @@ __all__ = [
     "MISAGO_DEFAULT_OG_IMAGE_WIDTH",
     "MISAGO_DEFAULT_OG_IMAGE",
     "MISAGO_EMAIL_CHANGE_TOKEN_EXPIRES",
+    "MISAGO_ICON_PATHS",
     "MISAGO_MIDDLEWARE",
     "MISAGO_NOTIFICATIONS_RETRY_DELAY",
     "MISAGO_PARSER_CLEAN_AST",
@@ -83,7 +84,7 @@ INSTALLED_APPS = [
     "misago.postgres",
     "misago.posting",
     "misago.privatethreads",
-    "misago.profile",
+    "misago.profiles",
     "misago.readtracker",
     "misago.search",
     "misago.socialauth",
@@ -196,6 +197,8 @@ MISAGO_POST_LAST_LIKES_LIMIT = 25
 
 MISAGO_POST_MENTIONS_LIMIT = 50
 MISAGO_QUOTED_POSTS_LIMIT = 20
+
+MISAGO_ICON_PATHS = ("tabler",)
 
 # Choices: https://pygments.org/styles/
 MISAGO_PYGMENTS_STYLE = "default"

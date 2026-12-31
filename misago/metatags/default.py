@@ -25,7 +25,6 @@ def _get_default_metatags_action(request: HttpRequest) -> dict[str, MetaTag]:
             {
                 "image": MetaTag(
                     property="og:image",
-                    name="twitter:image",
                     content=request.build_absolute_uri(og_image["value"]),
                 ),
                 "image:width": MetaTag(
@@ -45,7 +44,6 @@ def _get_default_metatags_action(request: HttpRequest) -> dict[str, MetaTag]:
             {
                 "image": MetaTag(
                     property="og:image",
-                    name="twitter:image",
                     content=og_image_url,
                 ),
                 "image:width": MetaTag(

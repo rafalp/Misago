@@ -63,22 +63,6 @@ class Menu:
         return BoundMenu(bound_items)
 
 
-class BoundMenu:
-    __slots__ = ("active", "items")
-
-    active: Optional["BoundMenuItem"]
-    items: list["BoundMenuItem"]
-
-    def __init__(self, items: list["BoundMenuItem"]):
-        self.active: Optional["BoundMenuItem"] = None
-        self.items: list["BoundMenuItem"] = items
-
-        for item in items:
-            if item.active:
-                self.active = item
-                break
-
-
 @dataclass(frozen=True)
 class MenuItem:
     __slots__ = ("key", "url_name", "label", "icon", "visible")
@@ -102,6 +86,22 @@ class MenuItem:
             label=str(self.label),
             icon=self.icon,
         )
+
+
+class BoundMenu:
+    __slots__ = ("active", "items")
+
+    active: Optional["BoundMenuItem"]
+    items: list["BoundMenuItem"]
+
+    def __init__(self, items: list["BoundMenuItem"]):
+        self.active: Optional["BoundMenuItem"] = None
+        self.items: list["BoundMenuItem"] = items
+
+        for item in items:
+            if item.active:
+                self.active = item
+                break
 
 
 @dataclass(frozen=True)

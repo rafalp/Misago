@@ -4,7 +4,7 @@
     <div class="dropdown-subheader">{% translate "Started" context "poll details dropdown" %}</div>
     <div class="dropdown-menu-item-body poll-details-info">
       {% if poll.starter_id %}
-        <a href="{% url 'misago:user' pk=poll.starter_id slug=poll.starter_slug %}" class="item-title">{{ poll.starter_name }}</a>
+        <a href="{% url 'misago:user' user_id=poll.starter_id slug=poll.starter_slug %}" class="item-title">{{ poll.starter_name }}</a>
       {% else %}
         <span class="item-title">{{ poll.starter_name }}</span>
       {% endif %}
@@ -23,7 +23,7 @@
       <div class="dropdown-subheader">{% translate "Closed" context "poll details dropdown" %}</div>
       <div class="dropdown-menu-item-body poll-details-info">
         {% if poll.closed_by_id and poll.closed_by_slug %}
-          <a href="{% url 'misago:user' pk=poll.closed_by_id slug=poll.closed_by_slug %}" class="item-title">{{ poll.closed_by_name }}</a>
+          <a href="{% url 'misago:user' user_id=poll.closed_by_id slug=poll.closed_by_slug %}" class="item-title">{{ poll.closed_by_name }}</a>
         {% else %}
           <span class="item-title">{{ poll.closed_by_name }}</span>
         {% endif %}

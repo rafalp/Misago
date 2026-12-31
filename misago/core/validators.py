@@ -1,7 +1,11 @@
 import re
+from pathlib import Path
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
+from django.template import TemplateDoesNotExist, TemplateSyntaxError
+from django.template.loader import get_template
 from django.utils.translation import pgettext_lazy
 
 from .utils import slugify
@@ -51,3 +55,48 @@ validate_css_name = RegexValidator(
     ),
     "invalid",
 )
+
+
+def validate_icon(value: str):
+    if not value.lower().endswith(".svg"):
+        raise ValidationError(
+            message=pgettext_lazy("group icon validation", "Must be an SVG file."),
+            code="invalid",
+        )
+
+    if "./" in value or ".\\" in value:
+        raise ValidationError(
+            message=pgettext_lazy(
+                "group icon validation", "Icon path can't contain dot path segments."
+            ),
+            code="invalid",
+        )
+
+    try:
+        icon_path = Path(value)
+    except (TypeError, ValueError) as error:
+        raise ValidationError(
+            message=pgettext_lazy("group icon validation", "Invalid icon path."),
+            code="invalid",
+        ) from error
+
+    if icon_path.parts[0] not in settings.MISAGO_ICON_PATHS:
+        raise ValidationError(
+            message=pgettext_lazy(
+                "group icon validation", 'Invalid icon path: "%(path)s"'
+            ),
+            params={"path": icon_path.parts[0]},
+            code="invalid",
+        )
+
+    try:
+        get_template(value)
+    except (TemplateDoesNotExist, TemplateSyntaxError) as error:
+        raise ValidationError(
+            message=pgettext_lazy(
+                "group icon validation",
+                "Icon doesn't exist or is not a valid SVG file.",
+            ),
+            params={"path": icon_path.parts[0]},
+            code="invalid",
+        )

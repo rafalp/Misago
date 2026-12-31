@@ -1,4 +1,4 @@
-# `check_see_user_profile_permission_hook`
+# `check_see_profile_permission_hook`
 
 This hook wraps a Misago function used to check if a user has permission to see another user's profile. Raises Django's PermissionDenied if they don't.
 
@@ -8,15 +8,15 @@ This hook wraps a Misago function used to check if a user has permission to see 
 This hook can be imported from `misago.permissions.hooks`:
 
 ```python
-from misago.permissions.hooks import check_see_user_profile_permission_hook
+from misago.permissions.hooks import check_see_profile_permission_hook
 ```
 
 
 ## Filter
 
 ```python
-def custom_check_see_user_profile_permission_filter(
-    action: CheckSeeUserProfilePermissionHookAction,
+def custom_check_see_profile_permission_filter(
+    action: CheckSeeProfilePermissionHookAction,
     permissions: 'UserPermissionsProxy',
     user: 'User',
 ) -> None:
@@ -28,7 +28,7 @@ A function implemented by a plugin that can be registered in this hook.
 
 ### Arguments
 
-#### `action: CheckSeeUserProfilePermissionHookAction`
+#### `action: CheckSeeProfilePermissionHookAction`
 
 Next function registered in this hook, either a custom function or Misago's standard one.
 
@@ -48,7 +48,7 @@ The user whose profile is being accessed.
 ## Action
 
 ```python
-def check_see_user_profile_permission_action(permissions: 'UserPermissionsProxy', user: 'User') -> None:
+def check_see_profile_permission_action(permissions: 'UserPermissionsProxy', user: 'User') -> None:
     ...
 ```
 
@@ -74,12 +74,12 @@ Block a user from seeing another user's profile if it's private:
 ```python
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import pgettext
-from misago.permissions.hooks import check_see_user_profile_permission_hook
+from misago.permissions.hooks import check_see_profile_permission_hook
 from misago.permissions.proxy import UserPermissionsProxy
 from misago.users.models import User
 
-@check_see_user_profile_permission_hook.append_filter
-def check_user_can_see_user_profile(
+@check_see_profile_permission_hook.append_filter
+def check_user_can_see_profile(
     action, permissions: UserPermissionsProxy, user: User
 ) -> None:
     # Run standard permission checks

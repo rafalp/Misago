@@ -11,7 +11,7 @@ def test_get_private_threads_breadcrumbs_returns_private_threads_list_breadcrumb
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/private_threads_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/private_threads.html",
         "items": [
             {
                 "type": "private_threads",
@@ -27,7 +27,7 @@ def test_get_private_thread_breadcrumbs_returns_thread_breadcrumbs(private_threa
 
     assert data == {
         "id": "breadcrumbs",
-        "template_name": "misago/private_thread_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/private_thread.html",
         "items": [
             {
                 "type": "private_threads",

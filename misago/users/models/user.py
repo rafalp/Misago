@@ -430,7 +430,7 @@ class User(AbstractBaseUser, PluginDataModel, PermissionsMixin):
         return is_user_signature_valid(self)
 
     def get_absolute_url(self):
-        return reverse("misago:user", kwargs={"slug": self.slug, "pk": self.pk})
+        return reverse("misago:user", kwargs={"user_id": self.id, "slug": self.slug})
 
     def get_username(self):
         """dirty hack: return real username instead of normalized slug"""

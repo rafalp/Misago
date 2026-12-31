@@ -34,99 +34,218 @@
 
   list-style: none;
 
-  color: @gray-600;
+  &-item {
+    display: flex;
+    align-items: center;
+
+    min-height: 24px;
+
+    overflow-wrap: anywhere;
+
+    color: var(--color, @gray-600);
+
+    &-icon {
+      margin-right: 6px;
+
+      width: 24px;
+      height: 24px;
+
+      color: var(--icon-color, var(--color, @gray-500));
+
+      &:last-child {
+        margin: 0;
+      }
+    }
+
+    &-text strong,
+    &-text-strong {
+      color: var(--color, @gray-900);
+      font-weight: bold;
+    }
+
+    a&-text,
+    a&-text-strong {
+      &,
+      &:link,
+      &:visited {
+        color: var(--color, @gray-600);
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: var(--color, @gray-900);
+        text-decoration: underline;
+      }
+    }
+
+    &-avatar {
+      margin-right: 8px;
+
+      line-height: 0;
+
+      border-radius: @border-radius-small;
+      overflow: hidden;
+
+      img {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    &-user {
+      color: var(--color, @gray-700);
+      font-weight: bold;
+    }
+
+    a&-user {
+      &,
+      &:link,
+      &:visited {
+        color: var(--color, @gray-900);
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: var(--color, @gray-900);
+        text-decoration: underline;
+      }
+    }
+
+    &-user-title {
+      font-weight: bold;
+    }
+
+    &-timestamp {
+      color: var(--color, @gray-600);
+    }
+
+    a&-timestamp {
+      &,
+      &:link,
+      &:visited {
+        color: var(--color, @gray-600);
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: var(--color, @gray-900);
+        text-decoration: underline;
+      }
+    }
+  }
 }
 
-.page-header-meta-item {
+.page-header-stats-meta {
   display: flex;
-  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: @padding-small-vertical @padding-base-horizontal;
 
-  min-height: 24px;
+  max-width: 100%;
 
-  overflow-wrap: anywhere;
-}
+  margin: @line-height-computed 0 ceil(@line-height-computed * -0.5) 0;
+  padding: 0;
 
-.page-header-meta-item-icon {
-  margin-right: 6px;
+  font-size: @font-size-small;
 
-  width: 24px;
-  height: 24px;
-
-  color: @gray-500;
-
-  &:last-child {
-    margin: 0;
-  }
-}
-
-.page-header-meta-item-text strong {
-  color: @gray-900;
-}
-
-a.page-header-meta-item-text {
-  &,
-  &:link,
-  &:visited {
-    color: @gray-600;
-  }
-
-  &:focus,
-  &:hover,
-  &:active {
-    color: @gray-900;
-    text-decoration: underline;
-  }
-}
-
-.page-header-meta-item-avatar {
-  margin-right: 8px;
-
-  line-height: 0;
-
-  border-radius: @border-radius-small;
-  overflow: hidden;
-
-  img {
-    width: 24px;
-    height: 24px;
-  }
-}
-
-.page-header-meta-item-user {
-  color: @gray-700;
-  font-weight: bold;
-}
-
-a.page-header-meta-item-user {
-  &,
-  &:link,
-  &:visited {
-    color: @gray-900;
-  }
-
-  &:focus,
-  &:hover,
-  &:active {
-    color: @gray-900;
-    text-decoration: underline;
-  }
-}
-
-.page-header-meta-item-timestamp {
   color: @gray-600;
-}
+  list-style: none;
 
-a.page-header-meta-item-timestamp {
-  &,
-  &:link,
-  &:visited {
-    color: @gray-600;
-  }
+  &-item {
+    display: flex;
+    align-items: center;
 
-  &:focus,
-  &:hover,
-  &:active {
-    color: @gray-900;
-    text-decoration: underline;
+    min-height: 16px;
+
+    overflow-wrap: anywhere;
+
+    &-icon {
+      margin-right: 4px;
+
+      width: 16px;
+      height: 16px;
+
+      color: @gray-500;
+
+      &:last-child {
+        margin: 0;
+      }
+    }
+
+    &-text strong {
+      color: @gray-900;
+    }
+
+    a&-text {
+      &,
+      &:link,
+      &:visited {
+        color: @gray-600;
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: @gray-900;
+        text-decoration: underline;
+      }
+    }
+
+    &-avatar {
+      margin-right: 6px;
+
+      line-height: 0;
+
+      border-radius: @border-radius-small;
+      overflow: hidden;
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    &-user {
+      color: @gray-700;
+      font-weight: bold;
+    }
+
+    a&-user {
+      &,
+      &:link,
+      &:visited {
+        color: @gray-900;
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: @gray-900;
+        text-decoration: underline;
+      }
+    }
+
+    &-timestamp {
+      color: @gray-600;
+    }
+
+    a&-timestamp {
+      &,
+      &:link,
+      &:visited {
+        color: @gray-600;
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: @gray-900;
+        text-decoration: underline;
+      }
+    }
   }
 }

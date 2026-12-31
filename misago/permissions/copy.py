@@ -79,7 +79,7 @@ COPY_GROUP_PERMISSIONS = (
     "private_thread_members_limit",
     "bypass_flood_control",
     "bypass_content_approval",
-    "can_see_user_profiles",
+    "can_see_profiles",
     "can_see_user_statuses",
     "can_search",
     "can_search_users",

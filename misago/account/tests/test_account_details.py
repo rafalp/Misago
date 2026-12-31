@@ -13,7 +13,7 @@ def test_account_details_renders_form(user_client):
     assert_contains(response, "Update profile details")
 
 
-def test_account_details_form_clears_user_profile_fields(user, user_client):
+def test_account_details_form_clears_profile_fields(user, user_client):
     response = user_client.post(reverse("misago:account-details"))
     assert response.status_code == 302
     assert_has_success_message(response, "Profile updated")
@@ -22,7 +22,7 @@ def test_account_details_form_clears_user_profile_fields(user, user_client):
     assert user.profile_fields == {}
 
 
-def test_account_details_form_sets_user_profile_fields(user, user_client):
+def test_account_details_form_sets_profile_fields(user, user_client):
     response = user_client.post(
         reverse("misago:account-details"),
         {
@@ -111,7 +111,7 @@ def test_account_details_form_skips_extra_profile_fields(user, user_client):
     }
 
 
-def test_account_details_form_sets_user_profile_fields_in_htmx(user, user_client):
+def test_account_details_form_sets_profile_fields_in_htmx(user, user_client):
     response = user_client.post(
         reverse("misago:account-details"),
         {

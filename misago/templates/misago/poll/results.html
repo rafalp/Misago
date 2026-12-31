@@ -48,7 +48,7 @@
           <li class="poll-results-choice-voters">
             {% for voter in choice.voters %}
               {% if voter.id %}
-                <a href="{% url 'misago:user' pk=voter.id slug=voter.slug %}" class="poll-voter">{{ voter.username }}</a>{% if not forloop.last %}, {% endif %}
+                <a href="{% url 'misago:user' user_id=voter.id slug=voter.slug %}" class="poll-voter">{{ voter.username }}</a>{% if not forloop.last %}, {% endif %}
               {% else %}
                 <span class="poll-voter">{{ voter.username }}</span>{% if not forloop.last %}, {% endif %}
               {% endif %}

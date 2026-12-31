@@ -89,9 +89,9 @@ from .check_see_private_thread_permission import (
 from .check_see_private_thread_post_permission import (
     check_see_private_thread_post_permission_hook,
 )
+from .check_see_profile_permission import check_see_profile_permission_hook
 from .check_see_thread_permission import check_see_thread_permission_hook
 from .check_see_thread_post_permission import check_see_thread_post_permission_hook
-from .check_see_user_profile_permission import check_see_user_profile_permission_hook
 from .check_select_thread_solution_permission import (
     check_select_thread_solution_permission_hook,
 )
@@ -191,9 +191,9 @@ __all__ = [
     "check_see_post_likes_permission_hook",
     "check_see_private_thread_permission_hook",
     "check_see_private_thread_post_permission_hook",
+    "check_see_profile_permission_hook",
     "check_see_thread_permission_hook",
     "check_see_thread_post_permission_hook",
-    "check_see_user_profile_permission_hook",
     "check_select_thread_solution_permission_hook",
     "check_start_poll_permission_hook",
     "check_start_private_threads_permission_hook",

@@ -137,7 +137,7 @@
               {% if attachment.user_id %}
                 <li>
                   <div class="edit-diff-attachment-info-bullet" aria-hidden="true">&bull;</div>
-                  <a href="{% url 'misago:user' pk=attachment.user_id slug=attachment.user_slug %}">
+                  <a href="{% url 'misago:user' user_id=attachment.user_id slug=attachment.user_slug %}">
                     {{ attachment.user_name }}
                   </a>
                 </li>

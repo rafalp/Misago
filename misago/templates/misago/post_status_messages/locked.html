@@ -17,7 +17,7 @@
             {% capture trimmed as locked_by_html %}
               {% if locked_by_id and locked_by_slug %}
                 <a
-                  href="{% url 'misago:user' pk=locked_by_id slug=locked_by_slug %}"
+                  href="{% url 'misago:user' user_id=locked_by_id slug=locked_by_slug %}"
                   class="item-title"
                 >{{ locked_by_name }}</a>
               {% else %}

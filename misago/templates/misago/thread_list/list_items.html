@@ -91,7 +91,7 @@
             <div class="threads-list-item-col-posters">
               {% if thread_data.starter %}
                 <a
-                  href="{% url 'misago:user' slug=thread_data.starter.slug pk=thread_data.starter.id  %}"
+                  href="{% url 'misago:user' user_id=thread_data.starter.id slug=thread_data.starter.slug  %}"
                   class="threads-list-item-starter"
                   title="{% blocktranslate trimmed with starter=thread_data.starter.username context 'threads list' %}
                   {{ starter }} - original poster
@@ -112,7 +112,7 @@
               {% if thread.starter_name != thread.last_poster_name %}
                 {% if thread_data.last_poster %}
                   <a
-                    href="{% url 'misago:user' slug=thread_data.last_poster.slug pk=thread_data.last_poster.id %}"
+                    href="{% url 'misago:user' user_id=thread_data.last_poster.id slug=thread_data.last_poster.slug %}"
                     class="threads-list-item-last-poster"
                     title="{% blocktranslate trimmed with last_poster=thread_data.last_poster.username context 'threads list' %}
                     {{ last_poster }} - latest poster
@@ -148,7 +148,7 @@
               {% if thread.starter_name != thread.last_poster_name %}
                 {% if thread_data.starter %}
                   <a
-                    href="{% url 'misago:user' slug=thread_data.starter.slug pk=thread_data.starter.id %}"
+                    href="{% url 'misago:user' user_id=thread_data.starter.id slug=thread_data.starter.slug %}"
                     class="threads-list-item-starter"
                     title="{% blocktranslate trimmed with starter=thread_data.starter.username context 'threads list' %}
                     {{ starter }} - original poster
@@ -169,7 +169,7 @@
               {% endif %}
               {% if thread_data.last_poster %}
                 <a
-                  href="{% url 'misago:user' slug=thread_data.last_poster.slug pk=thread_data.last_poster.id %}"
+                  href="{% url 'misago:user' user_id=thread_data.last_poster.id slug=thread_data.last_poster.slug %}"
                   class="threads-list-item-last-poster"
                   title="{% blocktranslate trimmed with last_poster=thread_data.last_poster.username context 'threads list' %}
                   {{ last_poster }} - latest poster

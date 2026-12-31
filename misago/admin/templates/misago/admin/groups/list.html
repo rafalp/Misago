@@ -75,9 +75,9 @@
     {% endif %}
   {% endif %}
 </td>
-<td class="small">
-  {% if item.user_icon %}
-    <pre class="m-0">{{ item.user_icon }}</pre>
+<td class="small"{% if item.icon and item.color %} style="color: {{ item.color }};"{% endif %}>
+  {% if item.icon %}
+    {% include item.icon %}
   {% endif %}
 </td>
 <td class="small">

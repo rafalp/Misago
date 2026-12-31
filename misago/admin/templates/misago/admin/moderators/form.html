@@ -59,6 +59,14 @@
 
   </fieldset>
 </div>
+<div class="form-fieldset form-fieldset-dynamic{% if target.is_global %} d-none{% endif %}">
+  <fieldset>
+    <legend>{% translate "Profiles" context "admin moderator form" %}</legend>
+
+    {% form_row form.profiles %}
+
+  </fieldset>
+</div>
 {% endblock form-body %}
 
 

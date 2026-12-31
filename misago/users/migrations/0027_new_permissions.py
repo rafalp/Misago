@@ -103,7 +103,7 @@ class Migration(migrations.Migration):
                 ),
                 ("bypass_flood_control", models.PositiveIntegerField(default=0)),
                 ("bypass_content_approval", models.PositiveIntegerField(default=0)),
-                ("can_see_user_profiles", models.PositiveIntegerField(default=0)),
+                ("can_see_profiles", models.PositiveIntegerField(default=0)),
                 ("can_see_user_statuses", models.PositiveIntegerField(default=0)),
                 ("can_search", models.PositiveIntegerField(default=0)),
                 ("can_search_users", models.PositiveIntegerField(default=0)),

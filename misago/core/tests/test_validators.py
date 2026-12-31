@@ -1,7 +1,31 @@
 import pytest
 from django.core.exceptions import ValidationError
 
-from ..validators import validate_image_square, validate_sluggable
+from ..validators import validate_icon, validate_image_square, validate_sluggable
+
+
+def test_validate_icon_raises_error_if_value_doesnt_end_with_svg():
+    with pytest.raises(ValidationError):
+        validate_icon("misago/LICENSE")
+
+
+def test_validate_icon_raises_error_if_value_contains_dot_segment():
+    with pytest.raises(ValidationError):
+        validate_icon("tabler/./shield.svg")
+
+
+def test_validate_icon_raises_error_if_value_is_in_wrong_directory():
+    with pytest.raises(ValidationError):
+        validate_icon("misago/shield.svg")
+
+
+def test_validate_icon_raises_error_if_file_doesnt_exist():
+    with pytest.raises(ValidationError):
+        validate_icon("tabler/nope.svg")
+
+
+def test_validate_icon_passes_for_valid_icon():
+    validate_icon("tabler/shield.svg")
 
 
 def test_sluggable_validator_raises_error_if_result_slug_will_be_empty():

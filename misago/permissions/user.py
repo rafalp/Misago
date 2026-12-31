@@ -121,7 +121,7 @@ PERMISSION_RESOLVERS = {
     "private_thread_members_limit": max,
     "bypass_flood_control": yes_no_never,
     "bypass_content_approval": yes_no_never,
-    "can_see_user_profiles": yes_no_never,
+    "can_see_profiles": yes_no_never,
     "can_see_user_statuses": can_see_user_statuses,
     "can_search": yes_no_never,
     "can_search_users": yes_no_never,
@@ -191,7 +191,7 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         "private_thread_members_limit": {1},
         "bypass_flood_control": set(),
         "bypass_content_approval": set(),
-        "can_see_user_profiles": set(),
+        "can_see_profiles": set(),
         "can_see_user_statuses": set(),
         "can_search": set(),
         "can_search_users": set(),
@@ -302,7 +302,7 @@ def _build_user_permissions_action(groups: list[Group]) -> dict:
         )
         groups_permissions["bypass_flood_control"].add(group.bypass_flood_control)
         groups_permissions["bypass_content_approval"].add(group.bypass_content_approval)
-        groups_permissions["can_see_user_profiles"].add(group.can_see_user_profiles)
+        groups_permissions["can_see_profiles"].add(group.can_see_profiles)
         groups_permissions["can_see_user_statuses"].add(group.can_see_user_statuses)
         groups_permissions["can_search"].add(group.can_search)
         groups_permissions["can_search_users"].add(group.can_search_users)

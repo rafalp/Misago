@@ -5,6 +5,7 @@ from functools import cached_property
 from typing import Any
 
 from django.core.cache import cache
+from django.urls import reverse
 from django.utils.translation import pgettext
 
 from ..cache.enums import CacheName
@@ -44,6 +45,13 @@ class GroupProxy:
     def translated_user_title(self) -> str | None:
         if self.user_title:
             return pgettext("default user group", self.user_title)
+
+        return None
+
+    def get_absolute_url(self) -> str | None:
+        if self.is_page:
+            return reverse("misago:index") + f"todo-group-url/{self.id}/"
+
         return None
 
     def as_dict(self) -> dict[str, Any]:

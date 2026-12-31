@@ -19,7 +19,7 @@ def get_private_threads_breadcrumbs(request: HttpRequest) -> dict:
 def _get_private_threads_breadcrumbs_action(request: HttpRequest) -> dict:
     return {
         "id": "breadcrumbs",
-        "template_name": "misago/private_threads_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/private_threads.html",
         "items": [
             {
                 "type": "private_threads",
@@ -41,7 +41,7 @@ def _get_private_thread_breadcrumbs_action(
 ) -> dict:
     return {
         "id": "breadcrumbs",
-        "template_name": "misago/private_thread_breadcrumbs.html",
+        "template_name": "misago/breadcrumbs/private_thread.html",
         "items": [
             {
                 "type": "private_threads",

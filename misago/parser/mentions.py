@@ -53,7 +53,7 @@ def get_mentioned_users(slugs: list[str]) -> list[dict]:
             "username": user_name,
             "url": reverse(
                 "misago:user",
-                kwargs={"pk": user_id, "slug": user_slug},
+                kwargs={"user_id": user_id, "slug": user_slug},
             ),
         }
 
