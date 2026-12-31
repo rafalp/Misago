@@ -119,8 +119,8 @@ def create_default_groups(apps, schema_editor):
             ),
             Group(
                 id=DefaultGroupId.REGISTERED,
-                name=pgettext("default user group", "Members"),
-                slug="members",
+                name=pgettext("default user group", "Registered"),
+                slug="registered",
                 is_hidden=True,
                 is_default=True,
                 ordering=2,
