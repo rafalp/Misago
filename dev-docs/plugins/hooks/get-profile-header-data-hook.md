@@ -1,4 +1,4 @@
-# `get_profile_header_hook`
+# `get_profile_header_data_hook`
 
 This hook allows plugins to replace or extend the logic used to retrieve user profile header component.
 
@@ -8,15 +8,17 @@ This hook allows plugins to replace or extend the logic used to retrieve user pr
 This hook can be imported from `misago.profiles.hooks`:
 
 ```python
-from misago.profiles.hooks import get_profile_header_hook
+from misago.profiles.hooks import get_profile_header_data_hook
 ```
 
 
 ## Filter
 
 ```python
-def custom_get_profile_header_filter(
-    action: GetProfileHeaderHookAction, request: HttpRequest, user: 'User'
+def custom_get_profile_header_data_filter(
+    action: GetProfileHeaderDataHookAction,
+    request: HttpRequest,
+    user: 'User',
 ) -> dict:
     ...
 ```
@@ -51,7 +53,7 @@ A `dict` with the user profile header component.
 ## Action
 
 ```python
-def get_profile_header_action(request: HttpRequest, user: 'User') -> dict:
+def get_profile_header_data_action(request: HttpRequest, user: 'User') -> dict:
     ...
 ```
 
@@ -85,7 +87,7 @@ from misago.metadata import NumberMetadata
 from misago.users.models import User
 
 
-@get_profile_header_hook.append_filter
+@get_profile_header_data_hook.append_filter
 def add_profile_activity_link(
     action,
     request: HttpRequest,

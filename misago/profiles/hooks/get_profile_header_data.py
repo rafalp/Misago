@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from ...users.models import User
 
 
-class GetProfileHeaderHookAction(Protocol):
+class GetProfileHeaderDataHookAction(Protocol):
     """
     Misago function for retrieving user profile header component.
 
@@ -34,7 +34,7 @@ class GetProfileHeaderHookAction(Protocol):
     ) -> dict: ...
 
 
-class GetProfileHeaderHookFilter(Protocol):
+class GetProfileHeaderDataHookFilter(Protocol):
     """
     A function implemented by a plugin that can be registered in this hook.
 
@@ -62,16 +62,16 @@ class GetProfileHeaderHookFilter(Protocol):
 
     def __call__(
         self,
-        action: GetProfileHeaderHookAction,
+        action: GetProfileHeaderDataHookAction,
         request: HttpRequest,
         user: "User",
     ) -> dict: ...
 
 
-class GetProfileHeaderHook(
+class GetProfileHeaderDataHook(
     FilterHook[
-        GetProfileHeaderHookAction,
-        GetProfileHeaderHookFilter,
+        GetProfileHeaderDataHookAction,
+        GetProfileHeaderDataHookFilter,
     ]
 ):
     """
@@ -88,7 +88,7 @@ class GetProfileHeaderHook(
     from misago.users.models import User
 
 
-    @get_profile_header_hook.append_filter
+    @get_profile_header_data_hook.append_filter
     def add_profile_activity_link(
         action,
         request: HttpRequest,
@@ -113,11 +113,11 @@ class GetProfileHeaderHook(
 
     def __call__(
         self,
-        action: GetProfileHeaderHookAction,
+        action: GetProfileHeaderDataHookAction,
         request: HttpRequest,
         user: "User",
     ) -> dict:
         return super().__call__(action, request, user)
 
 
-get_profile_header_hook = GetProfileHeaderHook()
+get_profile_header_data_hook = GetProfileHeaderDataHook()

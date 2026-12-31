@@ -266,7 +266,7 @@ Hooks instances are importable from the following Python modules:
 
 `misago.profiles.hooks` defines the following hooks:
 
-- [`get_profile_header_hook`](./get-profile-header-hook.md)
+- [`get_profile_header_data_hook`](./get-profile-header-data-hook.md)
 - [`get_profile_menu_hook`](./get-profile-menu-hook.md)
 - [`get_profile_metatags_hook`](./get-profile-metatags-hook.md)
 
