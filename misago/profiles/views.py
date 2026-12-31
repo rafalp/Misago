@@ -10,7 +10,7 @@ from django.views import View
 from ..metatags.metatag import MetaTag
 from ..permissions.profiles import check_see_profile_permission
 from ..users.breadcrumbs import get_user_breadcrumbs
-from .header import get_profile_header
+from .header import get_profile_header_data
 from .menu import get_profile_menu
 from .metatags import get_profile_metatags
 
@@ -95,7 +95,7 @@ class ProfileView(View):
         return get_user_breadcrumbs(self.request, user)
 
     def get_header_data(self, user: "User") -> dict:
-        return get_profile_header(self.request, user)
+        return get_profile_header_data(self.request, user)
 
 
 class IndexProfileView(ProfileView):
